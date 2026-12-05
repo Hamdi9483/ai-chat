@@ -226,7 +226,6 @@ dialog h2{margin-bottom:16px;font-size:20px}
   border:1px solid var(--border);
   border-radius:6px;
 }
-/* ===== جدول الكيانات مع شارة الثقة ===== */
 .entity-table-wrap{
   overflow-x:auto;
   max-height:380px;
@@ -690,6 +689,18 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       ${p.phone ? `<div><strong>الهاتف:</strong> ${escapeHtml(p.phone)}</div>` : ''}
       ${p.primary_parent_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.primary_parent_code)}</div>` : ''}
       ${p.notes ? `<div><strong>ملاحظات:</strong> ${escapeHtml(p.notes)}</div>` : ''}
+    `;
+  } else if (proposal.proposal_type === 'add_partner_account') {
+    const kindLabelMap = {
+      supplier: 'مورد',
+      customer: 'زبون',
+      both: 'مورد وعميل'
+    };
+    const kindText = kindLabelMap[p.secondary_kind] || p.secondary_kind || '-';
+    rowsHtml = `
+      <div><strong>الشريك:</strong> ${escapeHtml(p.partner_name || '-')} ${p.partner_code ? `(${escapeHtml(p.partner_code)})` : ''}</div>
+      <div><strong>نوع الحساب الإضافي:</strong> ${escapeHtml(kindText)}</div>
+      ${p.parent_account_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.parent_account_code)}</div>` : ''}
     `;
   } else if (proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account') {
     const isUpdate = proposal.proposal_type === 'update_account';
