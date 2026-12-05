@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الوكيل الذكي — تصميم المبرمج حمدي إدلبي</title>
+<title>الوكيل الذكي - تصميم المبرمج حمدي إدلبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -46,7 +46,8 @@ body.light{
   --danger:#404040;
   --shadow:0 4px 24px rgba(0,0,0,.08);
 }
-*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
 body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;transition:background .2s,color .2s}
 .sidebar{width:260px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;transition:transform .3s,margin-right .3s;flex-shrink:0}
 .sidebar.hidden{margin-right:-260px}
@@ -55,10 +56,12 @@ body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);dis
 .new-chat-btn:hover{background:var(--accent2)}
 .chat-list{flex:1;overflow-y:auto;padding:8px}
 .chat-item{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .15s}
-.chat-item:hover{background:var(--hover)}.chat-item.active{background:var(--bg3);border:1px solid var(--border)}
+.chat-item:hover{background:var(--hover)}
+.chat-item.active{background:var(--bg3);border:1px solid var(--border)}
 .chat-item-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .chat-item-del{background:none;border:none;color:var(--dim);cursor:pointer;padding:4px;border-radius:4px;opacity:0;transition:opacity .15s,color .15s;font-family:inherit;font-size:12px}
-.chat-item:hover .chat-item-del{opacity:1}.chat-item-del:hover{color:var(--text)}
+.chat-item:hover .chat-item-del{opacity:1}
+.chat-item-del:hover{color:var(--text)}
 .sidebar-footer{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px}
 .sidebar-footer button{flex:1;padding:10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:background .15s}
 .sidebar-footer button:hover{background:var(--hover)}
@@ -77,7 +80,9 @@ body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);dis
 .message-content{flex:1;min-width:0;padding:12px 16px;border-radius:12px;line-height:1.75;font-size:15px;word-wrap:break-word;overflow-wrap:break-word}
 .message.user .message-content{background:var(--user);color:var(--user-text);border:1px solid var(--border)}
 .message.assistant .message-content{background:var(--bot);border:1px solid var(--border)}
-.message-content p{margin:8px 0}.message-content p:first-child{margin-top:0}.message-content p:last-child{margin-bottom:0}
+.message-content p{margin:8px 0}
+.message-content p:first-child{margin-top:0}
+.message-content p:last-child{margin-bottom:0}
 .message-content pre{background:#0d0d0d;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:10px 0;direction:ltr;text-align:left;position:relative;color:#e5e5e5}
 .message-content code{font-family:'Fira Code',Consolas,monospace;font-size:13px;direction:ltr;unicode-bidi:embed}
 .message-content :not(pre)>code{background:rgba(128,128,128,.2);padding:2px 6px;border-radius:4px}
@@ -102,7 +107,7 @@ body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);dis
 .empty-subtitle{color:var(--dim);font-size:15px;margin-bottom:8px;line-height:1.7;max-width:520px}
 .welcome-list{color:var(--dim);font-size:14px;margin:14px 0 28px;text-align:right;max-width:440px;line-height:1.9}
 .welcome-list li{list-style:none;padding-right:4px}
-.welcome-list li::before{content:'—';color:var(--text);margin-left:8px;font-size:12px}
+.welcome-list li::before{content:'-';color:var(--text);margin-left:8px;font-size:12px}
 .agent-signature{
   display:inline-flex;align-items:center;gap:8px;
   font-size:12px;color:var(--dim);margin-top:10px;
@@ -120,7 +125,8 @@ body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);dis
 .input-form:focus-within{border-color:var(--text)}
 .input-form textarea{flex:1;background:none;border:none;color:var(--text);font-size:15px;font-family:inherit;resize:none;outline:none;padding:8px;max-height:200px;min-height:24px;line-height:1.5}
 .send-btn{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);border-radius:8px;padding:0 16px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;transition:background .15s,opacity .15s;flex-shrink:0}
-.send-btn:hover:not(:disabled){background:var(--accent2)}.send-btn:disabled{opacity:.5;cursor:not-allowed}
+.send-btn:hover:not(:disabled){background:var(--accent2)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed}
 .footer-note{text-align:center;font-size:11px;color:var(--dim);margin-top:8px}
 dialog{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:16px;padding:24px;max-width:480px;width:calc(100% - 32px);font-family:inherit}
 dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
@@ -132,8 +138,9 @@ dialog h2{margin-bottom:16px;font-size:20px}
 .dialog-hint{font-size:12px;color:var(--dim);margin-top:6px}
 .dialog-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:20px}
 .btn{padding:10px 20px;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:inherit;font-size:14px;transition:background .15s}
-.btn:hover{background:var(--hover)}.btn-primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}.btn-primary:hover{background:var(--accent2)}
-
+.btn:hover{background:var(--hover)}
+.btn-primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent2)}
 .proposal-card{
   background:var(--bg2);
   border:1px solid var(--border);
@@ -219,7 +226,6 @@ dialog h2{margin-bottom:16px;font-size:20px}
   border:1px solid var(--border);
   border-radius:6px;
 }
-
 /* ===== جدول الكيانات مع شارة الثقة ===== */
 .entity-table-wrap{
   overflow-x:auto;
@@ -302,22 +308,23 @@ dialog h2{margin-bottom:16px;font-size:20px}
   line-height:1.7;
 }
 .entity-hint b{color:var(--text)}
-
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--hover)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--hover)}
 @media (max-width:768px){
   .sidebar{position:fixed;top:0;right:0;bottom:0;z-index:100;box-shadow:var(--shadow)}
   .sidebar.hidden{margin-right:0;transform:translateX(100%)}
-  .empty-title{font-size:22px}.messages{padding:16px 12px}
+  .empty-title{font-size:22px}
+  .messages{padding:16px 12px}
   .agent-avatar-large{width:90px;height:90px}
 }
 </style>
 </head>
 <body>
-
 <aside class="sidebar hidden" id="sidebar">
   <div class="sidebar-header">
-    <button class="new-chat-btn" id="newChatBtn">+ محادثة جديدة</button>
+    <button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button>
   </div>
   <div class="chat-list" id="chatList"></div>
   <div class="sidebar-footer">
@@ -325,7 +332,6 @@ dialog h2{margin-bottom:16px;font-size:20px}
     <button id="themeBtn">الوضع الفاتح</button>
   </div>
 </aside>
-
 <main class="main">
   <header class="topbar">
     <button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button>
@@ -334,22 +340,21 @@ dialog h2{margin-bottom:16px;font-size:20px}
   <div class="messages" id="messages"></div>
   <div class="input-area">
     <form class="input-form" id="chatForm">
-      <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+      <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
       <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
     </form>
     <div class="footer-note">مدعوم بـ OpenRouter عبر Cloudflare Worker</div>
   </div>
 </main>
-
 <dialog id="settingsDialog">
   <h2>الإعدادات</h2>
   <div class="dialog-field">
     <label for="backendUrlInput">رابط الخادم الوسيط (Worker URL)</label>
     <input type="url" id="backendUrlInput" placeholder="https://your-worker.workers.dev">
-    <div class="dialog-hint">الصق رابط الـ Worker الذي نشرته على Cloudflare. يبدأ عادةً بـ https://</div>
+    <div class="dialog-hint">الصق رابط الـ Worker الذي نشرته على Cloudflare يبدأ عادة بـ https://</div>
   </div>
   <div class="dialog-field">
-    <label for="companyIdInput">معرّف الشركة (Company UUID)</label>
+    <label for="companyIdInput">معرف الشركة (Company UUID)</label>
     <input type="text" id="companyIdInput" placeholder="00000000-0000-0000-0000-000000000000">
     <div class="dialog-hint">معرّف الشركة لعزل البيانات (Multi-tenant RLS)</div>
   </div>
@@ -358,14 +363,11 @@ dialog h2{margin-bottom:16px;font-size:20px}
     <button class="btn" id="cancelSettings">إلغاء</button>
   </div>
 </dialog>
-
 <script>
 const BACKEND_URL = "https://workers-playground-broad-dawn-56ff.accessexpert2020.workers.dev";
 const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
-
 const AGENT_IMAGE = "assets/me.jpeg";
-const USER_IMAGE  = "assets/user.png";
-
+const USER_IMAGE = "assets/user.png";
 const DEFAULT_MODEL = 'openrouter/free';
 
 const state = {
@@ -375,7 +377,7 @@ const state = {
   chats: JSON.parse(localStorage.getItem('or_chats') || '[]'),
   activeChatId: localStorage.getItem('or_active_chat') || null,
   theme: localStorage.getItem('or_theme') || 'dark',
-  isGenerating: false,
+  isGenerating: false
 };
 
 const $ = (id) => document.getElementById(id);
@@ -387,34 +389,53 @@ const modelSelect = $('modelSelect');
 const sidebar = $('sidebar');
 const settingsDialog = $('settingsDialog');
 
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function escapeHtml(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
-function renderMarkdown(text){
-  if(typeof marked==='undefined') return escapeHtml(text).replace(/\n/g,'<br>');
-  const html=marked.parse(text,{breaks:true,gfm:true});
-  return typeof DOMPurify==='undefined'?html:DOMPurify.sanitize(html);
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
-function saveState(){
-  localStorage.setItem('or_chats',JSON.stringify(state.chats));
-  localStorage.setItem('or_active_chat',state.activeChatId||'');
-  localStorage.setItem('or_model',state.model);
-  localStorage.setItem('or_backend_url',state.backendUrl);
-  localStorage.setItem('or_company_id',state.companyId);
-  localStorage.setItem('or_theme',state.theme);
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s ?? '';
+  return d.innerHTML;
 }
-function getActiveChat(){return state.chats.find(c=>c.id===state.activeChatId)}
-function ensureActiveChat(){
-  let c=getActiveChat();
-  if(!c){c={id:uid(),title:'محادثة جديدة',messages:[],createdAt:Date.now()};state.chats.unshift(c);state.activeChatId=c.id;saveState()}
+
+function renderMarkdown(text) {
+  if (typeof marked === 'undefined') return escapeHtml(text).replace(/\n/g, '<br>');
+  const html = marked.parse(text, { breaks: true, gfm: true });
+  return typeof DOMPurify === 'undefined' ? html : DOMPurify.sanitize(html);
+}
+
+function saveState() {
+  localStorage.setItem('or_chats', JSON.stringify(state.chats));
+  localStorage.setItem('or_active_chat', state.activeChatId || '');
+  localStorage.setItem('or_model', state.model);
+  localStorage.setItem('or_backend_url', state.backendUrl);
+  localStorage.setItem('or_company_id', state.companyId);
+  localStorage.setItem('or_theme', state.theme);
+}
+
+function getActiveChat() {
+  return state.chats.find(c => c.id === state.activeChatId);
+}
+
+function ensureActiveChat() {
+  let c = getActiveChat();
+  if (!c) {
+    c = { id: uid(), title: 'محادثة جديدة', messages: [], createdAt: Date.now() };
+    state.chats.unshift(c);
+    state.activeChatId = c.id;
+    saveState();
+  }
   return c;
 }
-function applyTheme(){
-  document.body.classList.toggle('light',state.theme==='light');
-  $('themeBtn').textContent = state.theme==='light'?'الوضع الداكن':'الوضع الفاتح';
+
+function applyTheme() {
+  document.body.classList.toggle('light', state.theme === 'light');
+  $('themeBtn').textContent = state.theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
 }
 
 async function renderModelSelect() {
-  modelSelect.innerHTML = '<option value="openrouter/free">تلقائي (Free Router - موصى به)</option>';
+  modelSelect.innerHTML = '<option value="openrouter/free">تلقائي (OpenRouter Free - موصى به)</option>';
   try {
     const res = await fetch('https://openrouter.ai/api/v1/models', {
       headers: { 'Accept': 'application/json' }
@@ -444,67 +465,77 @@ async function renderModelSelect() {
   }
 }
 
-function renderChatList(){
-  chatListEl.innerHTML='';
-  if(!state.chats.length){
-    chatListEl.innerHTML='<div style="padding:16px;color:var(--dim);font-size:13px;text-align:center">لا توجد محادثات</div>';
+function renderChatList() {
+  chatListEl.innerHTML = '';
+  if (!state.chats.length) {
+    chatListEl.innerHTML = '<div style="padding:16px;color:var(--dim);font-size:13px;text-align:center">لا توجد محادثات</div>';
     return;
   }
-  for(const chat of state.chats){
-    const item=document.createElement('div');
-    item.className='chat-item'+(chat.id===state.activeChatId?' active':'');
-    item.innerHTML=`<span class="chat-item-title">${escapeHtml(chat.title||'محادثة')}</span><button class="chat-item-del" title="حذف">حذف</button>`;
-    item.querySelector('.chat-item-title').addEventListener('click',()=>switchChat(chat.id));
-    item.querySelector('.chat-item-del').addEventListener('click',(e)=>{e.stopPropagation();deleteChat(chat.id)});
+  for (const chat of state.chats) {
+    const item = document.createElement('div');
+    item.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
+    item.innerHTML = `<span class="chat-item-title">${escapeHtml(chat.title || 'محادثة')}</span><button class="chat-item-del" title="حذف">حذف</button>`;
+    item.querySelector('.chat-item-title').addEventListener('click', () => switchChat(chat.id));
+    item.querySelector('.chat-item-del').addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteChat(chat.id);
+    });
     chatListEl.appendChild(item);
   }
 }
 
-function createMessageEl(role){
-  const d=document.createElement('div');
-  d.className='message '+role;
+function createMessageEl(role) {
+  const d = document.createElement('div');
+  d.className = 'message ' + role;
   const isUser = role === 'user';
   const src = isUser ? USER_IMAGE : AGENT_IMAGE;
   const fallback = isUser ? 'أنت' : 'AI';
   d.innerHTML = `
     <div class="avatar">
-      <img src="${src}" alt="${isUser?'المستخدم':'الوكيل الذكي'}"
-           onerror="this.style.display='none';this.parentElement.textContent='${fallback}'">
+      <img src="${src}" alt="${isUser ? 'المستخدم' : 'الوكيل الذكي'}" onerror="this.style.display='none';this.parentElement.textContent='${fallback}'">
     </div>
     <div class="message-content"></div>`;
   return d;
 }
 
-function postProcessCode(container){
-  container.querySelectorAll('pre').forEach(pre=>{
-    if(pre.querySelector('.code-copy')) return;
-    const btn=document.createElement('button');
-    btn.className='code-copy';btn.textContent='نسخ';
-    btn.addEventListener('click',()=>{
-      const code=pre.querySelector('code')?.innerText||pre.innerText;
-      navigator.clipboard.writeText(code).then(()=>{btn.textContent='تم النسخ';setTimeout(()=>btn.textContent='نسخ',1500)});
+function postProcessCode(container) {
+  container.querySelectorAll('pre').forEach(pre => {
+    if (pre.querySelector('.code-copy')) return;
+    const btn = document.createElement('button');
+    btn.className = 'code-copy';
+    btn.textContent = 'نسخ';
+    btn.addEventListener('click', () => {
+      const code = pre.querySelector('code')?.innerText || pre.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'تم النسخ';
+        setTimeout(() => btn.textContent = 'نسخ', 1500);
+      });
     });
     pre.appendChild(btn);
   });
-  container.querySelectorAll('pre code').forEach(b=>{try{hljs.highlightElement(b)}catch(e){}});
+  container.querySelectorAll('pre code').forEach(b => {
+    try { hljs.highlightElement(b); } catch (e) {}
+  });
 }
 
-function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
+function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
   if (!proposal || typeof proposal !== 'object') return;
-
   const proposalBox = document.createElement('div');
   proposalBox.className = 'proposal-card';
 
   if (proposal.proposal_type === 'missing_info') {
-    const fields = Array.isArray(proposal.missing_fields) && proposal.missing_fields.length
+    const missingList = Array.isArray(proposal.missing_fields) && proposal.missing_fields.length
       ? proposal.missing_fields
-      : [{ key: 'details', label: 'البيانات المطلوبة', type: 'text' }];
+      : (Array.isArray(proposal.payload?.missing_fields) && proposal.payload.missing_fields.length
+          ? proposal.payload.missing_fields
+          : [{ key: 'details', label: 'البيانات المطلوبة', type: 'text' }]);
+    const questionText = proposal.question || proposal.payload?.question || 'يرجى تزويدي بالبيانات الناقصة لإتمام العملية.';
 
     proposalBox.innerHTML = `
       <div class="proposal-title">إكمال البيانات المطلوبة</div>
-      <div class="proposal-body">${escapeHtml(proposal.question || 'يرجى تزويدي بالبيانات الناقصة لإتمام العملية.')}</div>
+      <div class="proposal-body">${escapeHtml(questionText)}</div>
       <div class="proposal-fields">
-        ${fields.map((f, i) => `
+        ${missingList.map((f, i) => `
           <input
             type="${f.type === 'number' ? 'number' : 'text'}"
             step="any"
@@ -519,7 +550,6 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
         <button type="button" class="btn-reject" id="reject-btn">إلغاء</button>
       </div>
     `;
-
     proposalBox.querySelector('#submit-missing-btn').addEventListener('click', () => {
       const inputs = Array.from(proposalBox.querySelectorAll('.proposal-fields input'));
       const parts = inputs
@@ -529,13 +559,11 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
         })
         .filter(Boolean);
       if (!parts.length) return;
-      handleSend(`${sourcePrompt}\n${parts.join(' ، ')}`);
+      handleSend(`${sourcePrompt}\n${parts.join(' ')}`);
     });
-
     proposalBox.querySelector('#reject-btn').addEventListener('click', () => {
-      proposalBox.innerHTML = `<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الطلب.</div>`;
+      proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الطلب.</div>';
     });
-
     assistantContentElement.appendChild(proposalBox);
     return;
   }
@@ -575,37 +603,35 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
       ${(p.lines || []).map(l => `
         <div class="proposal-row">
           <span>صنف: ${escapeHtml(l.item_code)} | وحدة: ${escapeHtml(l.unit_name || '')}</span>
-          <span>كمية: ${l.quantity || 0} × ${l.unit_price ?? l.unit_cost ?? 0}</span>
+          <span>كمية: ${l.quantity || 0} x ${l.unit_price ?? l.unit_cost ?? 0}</span>
         </div>
       `).join('')}
     `;
   } else if (proposal.proposal_type === 'purchase_invoice') {
     const invNo = p.invoice_number || proposal.title || 'فاتورة شراء';
-    const partyName = p.party_name || '—';
-    const date = p.invoice_date || '—';
+    const partyName = p.party_name || '-';
+    const date = p.invoice_date || '-';
     const currency = p.currency || 'SYP';
     const exchangeRate = p.exchange_rate || 1;
-    const warehouse = p.warehouse_code || '—';
+    const warehouse = p.warehouse_code || '-';
     const paymentMethod = p.payment_method || 'نقدي';
-    const paymentAccount = p.payment_account_code || '—';
+    const paymentAccount = p.payment_account_code || '-';
     const totalAmount = p.total_amount ?? 0;
     const lines = Array.isArray(p.lines) ? p.lines : [];
     const extraExpenses = p.extra_expenses || 0;
     const notes = p.notes || '';
-
     rowsHtml = `
       <div style="line-height:1.8;">
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border);">
-          <div><strong style="color:var(--dim); font-size:11px;">رقم الفاتورة</strong><br><span style="font-family:monospace; color:var(--accent);">${escapeHtml(invNo)}</span></div>
+          <div><strong style="color:var(--dim); font-size:11px;">الفاتورة</strong><br><span style="font-family:monospace; color:var(--accent);">${escapeHtml(invNo)}</span></div>
           <div><strong style="color:var(--dim); font-size:11px;">التاريخ</strong><br>${escapeHtml(date)}</div>
           <div><strong style="color:var(--dim); font-size:11px;">المورد</strong><br>${escapeHtml(partyName)}</div>
           <div><strong style="color:var(--dim); font-size:11px;">المستودع</strong><br><span style="font-family:monospace;">${escapeHtml(warehouse)}</span></div>
           <div><strong style="color:var(--dim); font-size:11px;">طريقة السداد</strong><br>${escapeHtml(paymentMethod)}</div>
           <div><strong style="color:var(--dim); font-size:11px;">حساب السداد</strong><br><span style="font-family:monospace;">${escapeHtml(paymentAccount)}</span></div>
-          <div><strong style="color:var(--dim); font-size:11px;">العملة</strong><br>${escapeHtml(currency)} <span style="color:var(--dim); font-size:10px;">(×${Number(exchangeRate).toFixed(4)})</span></div>
+          <div><strong style="color:var(--dim); font-size:11px;">العملة</strong><br>${escapeHtml(currency)} <span style="color:var(--dim); font-size:10px;">(x${Number(exchangeRate).toFixed(4)})</span></div>
           <div><strong style="color:var(--dim); font-size:11px;">الإجمالي</strong><br><strong style="color:var(--accent); font-size:15px;">${Number(totalAmount).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div>
         </div>
-
         ${lines.length > 0 ? `
           <strong style="display:block; margin:12px 0 8px; font-size:13px;">البنود (${lines.length}):</strong>
           <div style="overflow-x:auto; max-height:220px; border:1px solid var(--border); border-radius:8px;">
@@ -628,8 +654,8 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
                   const lineTotal = (qty * price) - disc;
                   return `
                     <tr style="border-bottom:1px solid var(--border);">
-                      <td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(l.item_code || '—')}</td>
-                      <td style="padding:8px;">${escapeHtml(l.unit_name || '—')}</td>
+                      <td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(l.item_code || '-')}</td>
+                      <td style="padding:8px;">${escapeHtml(l.unit_name || '-')}</td>
                       <td style="padding:8px; text-align:center;">${qty.toLocaleString('en-US')}</td>
                       <td style="padding:8px; text-align:center;">${price.toLocaleString('en-US')}</td>
                       <td style="padding:8px; text-align:center;">${disc.toLocaleString('en-US')}</td>
@@ -641,7 +667,6 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
             </table>
           </div>
         ` : '<div style="color:var(--dim); padding:10px;">لا توجد بنود</div>'}
-
         ${extraExpenses > 0 ? `<div style="margin-top:10px; padding:8px; background:var(--bg); border-radius:6px; font-size:12px;">مصروفات إضافية: <strong>${Number(extraExpenses).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div>` : ''}
         ${notes ? `<div style="margin-top:10px; padding:8px; background:var(--bg); border-radius:6px; font-size:12px; color:var(--dim);"><strong>ملاحظات:</strong> ${escapeHtml(notes)}</div>` : ''}
       </div>
@@ -652,11 +677,25 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
       <div><strong>رقم السجل:</strong> ${escapeHtml(String(p.record_id || ''))}</div>
       <div><strong>السبب:</strong> ${escapeHtml(p.void_reason || '')}</div>
     `;
+  } else if (proposal.proposal_type === 'create_partner' || proposal.proposal_type === 'update_partner') {
+    const kindLabelMap = {
+      supplier: 'مورد',
+      customer: 'زبون',
+      both: 'مورد وعميل'
+    };
+    const kindText = kindLabelMap[p.kind] || p.kind || '-';
+    rowsHtml = `
+      <div><strong>الاسم:</strong> ${escapeHtml(p.name || '-')}</div>
+      <div><strong>النوع:</strong> ${escapeHtml(kindText)}</div>
+      ${p.phone ? `<div><strong>الهاتف:</strong> ${escapeHtml(p.phone)}</div>` : ''}
+      ${p.primary_parent_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.primary_parent_code)}</div>` : ''}
+      ${p.notes ? `<div><strong>ملاحظات:</strong> ${escapeHtml(p.notes)}</div>` : ''}
+    `;
   } else if (proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account') {
     const isUpdate = proposal.proposal_type === 'update_account';
     rowsHtml = `
       <div><strong>رمز الحساب:</strong> ${escapeHtml(p.code || '')}</div>
-      <div><strong>الاسم ${isUpdate ? 'الجديد' : ''}:</strong> ${escapeHtml(p.name || '')}</div>
+      <div><strong>الاسم${isUpdate ? ' الجديد' : ''}:</strong> ${escapeHtml(p.name || '')}</div>
       <div><strong>النوع:</strong> ${escapeHtml(p.type || '')} | <strong>الطبيعة:</strong> ${escapeHtml(p.normal || '')}</div>
       ${p.description ? `<div><strong>الوصف:</strong> ${escapeHtml(p.description)}</div>` : ''}
     `;
@@ -664,7 +703,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
     const isUpdate = proposal.proposal_type === 'update_warehouse';
     rowsHtml = `
       <div><strong>رمز المستودع:</strong> ${escapeHtml(p.code || '')}</div>
-      <div><strong>الاسم ${isUpdate ? 'الجديد' : ''}:</strong> ${escapeHtml(p.name || '')}</div>
+      <div><strong>الاسم${isUpdate ? ' الجديد' : ''}:</strong> ${escapeHtml(p.name || '')}</div>
       ${p.inventory_account_code ? `<div><strong>حساب المخزون:</strong> ${escapeHtml(p.inventory_account_code)}</div>` : ''}
     `;
   } else if (proposal.proposal_type === 'update_item') {
@@ -691,9 +730,9 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
             ${units.map(u => `
               <tr style="border-bottom:1px solid var(--border)">
                 <td style="padding:8px">${escapeHtml(u.unit_name || '')}</td>
-                <td style="padding:8px;font-family:monospace;font-size:11px;color:var(--dim)">${escapeHtml(u.barcode || '—')}</td>
+                <td style="padding:8px;font-family:monospace;font-size:11px;color:var(--dim)">${escapeHtml(u.barcode || '-')}</td>
                 <td style="padding:8px;text-align:center">${u.conversion_factor || 1}</td>
-                <td style="padding:8px;text-align:center">${u.is_base_unit ? '✓' : ''}</td>
+                <td style="padding:8px;text-align:center">${u.is_base_unit ? '✓' : '-'}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -709,18 +748,16 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
   } else if (proposal.proposal_type === 'entity_list') {
     const cols = Array.isArray(p.columns) ? p.columns : [];
     const rows = Array.isArray(p.rows) ? p.rows : [];
-    const entityType = p.entity_type || 'العنصر';
-
+    const entityType = p.entity_type || 'العناصر';
     const thead = cols.length
       ? `<tr><th></th>${cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join('')}</tr>`
       : '';
-
     const tbody = rows.length
       ? rows.map((r, idx) => {
           const conf = r.confidence === true;
           const cells = cols.map(c => {
             const v = r[c.key];
-            return `<td>${v == null || v === '' ? '<span style="color:var(--dim)">—</span>' : escapeHtml(String(v))}</td>`;
+            return `<td>${v == null || v === '' ? '<span style="color:var(--dim)">-</span>' : escapeHtml(String(v))}</td>`;
           }).join('');
           return `<tr data-idx="${idx}" class="entity-row">
             <td><span class="conf-badge ${conf ? 'yes' : 'maybe'}" title="${conf ? 'متأكد' : 'غير متأكد'}">${conf ? '✓' : '?'}</span></td>
@@ -728,13 +765,11 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
           </tr>`;
         }).join('')
       : `<tr><td colspan="${cols.length + 1}" class="entity-empty">لا توجد عناصر لعرضها</td></tr>`;
-
     const yesCount = rows.filter(r => r.confidence === true).length;
     const maybeCount = rows.length - yesCount;
-
     rowsHtml = `
       <div style="line-height:1.8;">
-        <div>${escapeHtml(proposal.question || `هذه قائمة ${entityType}ات المتاحة:`)}</div>
+        <div>${escapeHtml(proposal.question || `هذه قائمة ${entityType} المتاحة:`)}</div>
         <div class="entity-hint">
           <span class="conf-badge yes" style="display:inline-flex;width:18px;height:18px;font-size:11px;">✓</span>
           <b>متأكد</b> (${yesCount}) &nbsp;&nbsp;
@@ -749,30 +784,26 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
         </div>
       </div>
     `;
-
     proposalBox.innerHTML = `
       <div class="proposal-title">${escapeHtml(proposal.title || 'اختر من القائمة')}</div>
       <div class="proposal-body">${rowsHtml}</div>
     `;
-
     proposalBox.querySelectorAll('.entity-row').forEach(tr => {
       tr.addEventListener('click', () => {
         const idx = Number(tr.dataset.idx);
         const row = rows[idx];
         if (!row) return;
-        const parts = cols.map(c => `${c.label}: ${row[c.key] ?? '—'}`).join(' ، ');
+        const parts = cols.map(c => `${c.label}: ${row[c.key] ?? '-'}`).join('، ');
         const primaryName = row.name || row[cols[0]?.key] || '';
         handleSend(`اخترت ${entityType}: ${primaryName} (${parts})`);
-        proposalBox.innerHTML = `<div class="proposal-status">تم اختيار: ${escapeHtml(String(primaryName))}</div>`;
+        proposalBox.innerHTML = `<div class="proposal-status">تم اختيار ${escapeHtml(String(primaryName))}</div>`;
       });
     });
-
     assistantContentElement.appendChild(proposalBox);
     return;
   } else {
     return;
   }
-    
 
   proposalBox.innerHTML = `
     <div class="proposal-title">${escapeHtml(proposal.title || 'مقترح عملية جاهز للتنفيذ')}</div>
@@ -796,7 +827,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
       });
       const result = await res.json().catch(() => ({}));
       if (res.ok && result.ok) {
-        proposalBox.innerHTML = `<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح.</div>`;
+        proposalBox.innerHTML = '<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح.</div>';
       } else {
         throw new Error(result.error || 'فشل تنفيذ العملية');
       }
@@ -806,189 +837,223 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt){
   });
 
   proposalBox.querySelector('#reject-btn').addEventListener('click', () => {
-    proposalBox.innerHTML = `<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم رفض وإلغاء هذا المقترح.</div>`;
+    proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم رفض وإلغاء هذا المقترح.</div>';
   });
 
   assistantContentElement.appendChild(proposalBox);
 }
 
-function renderMessages(){
-  messagesEl.innerHTML='';
-  const chat=getActiveChat();
-  if(!chat||!chat.messages.length){renderEmptyState();return}
-  for(const msg of chat.messages){
-    const el=createMessageEl(msg.role);
-    const content=el.querySelector('.message-content');
-    if(msg.role==='assistant'){
-      content.innerHTML=renderMarkdown(msg.content||'');
-      if(msg.proposal) renderProposalCard(content, msg.proposal, msg.sourcePrompt || '');
+function renderMessages() {
+  messagesEl.innerHTML = '';
+  const chat = getActiveChat();
+  if (!chat || !chat.messages.length) {
+    renderEmptyState();
+    return;
+  }
+  for (const msg of chat.messages) {
+    const el = createMessageEl(msg.role);
+    const content = el.querySelector('.message-content');
+    if (msg.role === 'assistant') {
+      content.innerHTML = renderMarkdown(msg.content || '');
+      if (msg.proposal) renderProposalCard(content, msg.proposal, msg.sourcePrompt || '');
       postProcessCode(content);
-    }
-    else {
-      content.textContent=msg.content;
+    } else {
+      content.textContent = msg.content;
     }
     messagesEl.appendChild(el);
   }
   scrollToBottom();
 }
 
-function renderEmptyState(){
-  messagesEl.innerHTML=`<div class="empty-state">
-    <div class="agent-avatar-large">
-      <img src="${AGENT_IMAGE}" alt="الوكيل الذكي"
-           onerror="this.style.display='none';this.parentElement.textContent='AI'">
-    </div>
-    <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
-    <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP المتكامل — مبني على القيد المزدوج والجرد المستمر</div>
-    <ul class="welcome-list">
-      <li>دعم كامل للمخطط المحاسبي الاحترافي وعزل الشركات (Multi-tenant)</li>
-      <li>تعريف وتعديل المواد، الحسابات الشجرية، المستودعات، والشركاء</li>
-      <li>حماية صارمة للبيانات المالية بدقة numeric(18,4) ومنع التكرار</li>
-    </ul>
-    <div class="agent-signature">
-      <img src="${AGENT_IMAGE}" alt=""
-           onerror="this.style.display='none'">
-      تصميم المبرمج <strong>حمدي إدلبي</strong>
-    </div>
-    <div class="suggestions" style="margin-top:28px">
-      <button class="suggestion" data-prompt="سددنا 50000 من الصندوق لحساب الموردين">سداد لمورد من الصندوق</button>
-      <button class="suggestion" data-prompt="اشترينا 20 قطعة من المستودع الرئيسي">مثال فاتورة مشتريات</button>
-      <button class="suggestion" data-prompt="إخراج مخزني لـ 5 قطع من المستودع الرئيسي">مثال إخراج مخزني</button>
-      <button class="suggestion" data-prompt="ما هي المستودعات والحسابات المتاحة حالياً؟">عرض المستودعات والحسابات</button>
-    </div></div>`;
-  messagesEl.querySelectorAll('.suggestion').forEach(b=>{
-    b.addEventListener('click',()=>{handleSend(b.dataset.prompt)});
+function renderEmptyState() {
+  messagesEl.innerHTML = `
+    <div class="empty-state">
+      <div class="agent-avatar-large">
+        <img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'">
+      </div>
+      <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
+      <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج والجرد المستمر</div>
+      <ul class="welcome-list">
+        <li>دعم كامل للمخطط المحاسبي الاحترافي وعزل الشركات (Multi-tenant)</li>
+        <li>تعريف وتعديل المواد، الحسابات الشجرية، المستودعات، والشركاء</li>
+        <li>حماية صارمة للبيانات المالية بدقة numeric(18,4) ومنع التكرار</li>
+      </ul>
+      <div class="agent-signature">
+        <img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'">
+        <span>تصميم المبرمج <strong>حمدي إدلبي</strong> المتكامل</span>
+      </div>
+      <div class="suggestions" style="margin-top:28px">
+        <button class="suggestion" data-prompt="سددنا 50000 من الصندوق لحساب الموردين">سداد لمورد من الصندوق</button>
+        <button class="suggestion" data-prompt="اشترينا 20 قطعة من المستودع الرئيسي">مثال فاتورة مشتريات</button>
+        <button class="suggestion" data-prompt="إخراج مخزني لـ 5 قطع من المستودع الرئيسي">مثال إخراج مخزني</button>
+        <button class="suggestion" data-prompt="ما هي المستودعات والحسابات المتاحة حالياً؟">عرض المستودعات والحسابات</button>
+      </div>
+    </div>`;
+  messagesEl.querySelectorAll('.suggestion').forEach(b => {
+    b.addEventListener('click', () => {
+      handleSend(b.dataset.prompt);
+    });
   });
 }
 
-function scrollToBottom(){messagesEl.scrollTop=messagesEl.scrollHeight}
-function newChat(){
-  const chat={id:uid(),title:'محادثة جديدة',messages:[],createdAt:Date.now()};
-  state.chats.unshift(chat);state.activeChatId=chat.id;saveState();
-  renderChatList();renderMessages();
-  if(window.innerWidth<=768) sidebar.classList.add('hidden');
+function scrollToBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function newChat() {
+  const chat = { id: uid(), title: 'محادثة جديدة', messages: [], createdAt: Date.now() };
+  state.chats.unshift(chat);
+  state.activeChatId = chat.id;
+  saveState();
+  renderChatList();
+  renderMessages();
+  if (window.innerWidth <= 768) sidebar.classList.add('hidden');
   inputEl.focus();
 }
-function switchChat(id){
-  state.activeChatId=id;saveState();renderChatList();renderMessages();
-  if(window.innerWidth<=768) sidebar.classList.add('hidden');
-}
-function deleteChat(id){
-  if(!confirm('حذف هذه المحادثة؟')) return;
-  state.chats=state.chats.filter(c=>c.id!==id);
-  if(state.activeChatId===id) state.activeChatId=state.chats[0]?.id||null;
-  saveState();renderChatList();renderMessages();
+
+function switchChat(id) {
+  state.activeChatId = id;
+  saveState();
+  renderChatList();
+  renderMessages();
+  if (window.innerWidth <= 768) sidebar.classList.add('hidden');
 }
 
-async function handleSend(overrideText = ''){
-  const text=(typeof overrideText === 'string' && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
-  if(!text||state.isGenerating) return;
-  if(!state.backendUrl){openSettings();return}
+function deleteChat(id) {
+  if (!confirm('حذف هذه المحادثة؟')) return;
+  state.chats = state.chats.filter(c => c.id !== id);
+  if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
+  saveState();
+  renderChatList();
+  renderMessages();
+}
 
-  const chat=ensureActiveChat();
-  if(!overrideText){
-    inputEl.value='';
+async function handleSend(overrideText = '') {
+  const text = (typeof overrideText === 'string' && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
+  if (!text || state.isGenerating) return;
+  if (!state.backendUrl) {
+    openSettings();
+    return;
+  }
+  const chat = ensureActiveChat();
+  if (!overrideText) {
+    inputEl.value = '';
     autoResize();
   }
-  state.isGenerating=true;sendBtn.disabled=true;
-
-  chat.messages.push({role:'user',content:text});
-  if(chat.messages.length===1) chat.title=text.slice(0,40)+(text.length>40?'…':'');
+  state.isGenerating = true;
+  sendBtn.disabled = true;
+  chat.messages.push({ role: 'user', content: text });
+  if (chat.messages.length === 1) chat.title = text.slice(0, 40) + (text.length > 40 ? '...' : '');
   saveState();
-
   renderMessages();
 
-  const assistantEl=createMessageEl('assistant');
-  const assistantContent=assistantEl.querySelector('.message-content');
-  assistantContent.textContent='جارٍ التحليل وتجهيز الرد...';
+  const assistantEl = createMessageEl('assistant');
+  const assistantContent = assistantEl.querySelector('.message-content');
+  assistantContent.textContent = 'جارٍ التحليل وتجهيز الرد...';
   messagesEl.appendChild(assistantEl);
   scrollToBottom();
 
-  try{
+  try {
     const baseUrl = state.backendUrl.replace(/\/+$/, '');
-    const response=await fetch(`${baseUrl}/api/interpret`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
+    const response = await fetch(`${baseUrl}/api/interpret`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         prompt: text,
         company_id: state.companyId,
         model: state.model
-      }),
+      })
     });
-
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok || !data.ok){
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
       throw new Error(data.error || `HTTP ${response.status}`);
     }
-
     const replyText = data.reply || 'تم تحليل الطلب.';
     assistantContent.innerHTML = renderMarkdown(replyText);
     if (data.proposal) {
       renderProposalCard(assistantContent, data.proposal, text);
     }
     postProcessCode(assistantContent);
-
     chat.messages.push({
-      role:'assistant',
-      content:replyText,
-      proposal:data.proposal || null,
-      sourcePrompt:text
+      role: 'assistant',
+      content: replyText,
+      proposal: data.proposal || null,
+      sourcePrompt: text
     });
     saveState();
     renderChatList();
-
-  }catch(err){
-    assistantContent.innerHTML='';
-    const b=document.createElement('div');
-    b.className='error-banner';
-    b.textContent='خطأ: '+err.message;
+  } catch (err) {
+    assistantContent.innerHTML = '';
+    const b = document.createElement('div');
+    b.className = 'error-banner';
+    b.textContent = 'خطأ: ' + err.message;
     assistantContent.appendChild(b);
-  }finally{
-    state.isGenerating=false;sendBtn.disabled=false;inputEl.focus();scrollToBottom();
+  } finally {
+    state.isGenerating = false;
+    sendBtn.disabled = false;
+    inputEl.focus();
+    scrollToBottom();
   }
 }
 
-function openSettings(){
-  $('backendUrlInput').value=state.backendUrl;
-  $('companyIdInput').value=state.companyId;
+function openSettings() {
+  $('backendUrlInput').value = state.backendUrl;
+  $('companyIdInput').value = state.companyId;
   settingsDialog.showModal();
 }
-function saveSettings(){
-  let url=$('backendUrlInput').value.trim();
-  if(url && !url.startsWith('http')) url='https://'+url;
-  const cid=$('companyIdInput').value.trim() || DEFAULT_COMPANY_ID;
-  state.backendUrl=url;
-  state.companyId=cid;
+
+function saveSettings() {
+  let url = $('backendUrlInput').value.trim();
+  if (url && !url.startsWith('http')) url = 'https://' + url;
+  const cid = $('companyIdInput').value.trim() || DEFAULT_COMPANY_ID;
+  state.backendUrl = url;
+  state.companyId = cid;
   saveState();
   settingsDialog.close();
-  if(state.backendUrl && getActiveChat()?.messages.length===0) renderMessages();
+  if (state.backendUrl && getActiveChat()?.messages.length === 0) renderMessages();
 }
-function autoResize(){inputEl.style.height='auto';inputEl.style.height=Math.min(inputEl.scrollHeight,200)+'px'}
 
-async function init(){
+function autoResize() {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + 'px';
+}
+
+async function init() {
   applyTheme();
   await renderModelSelect();
   renderChatList();
-  if(!state.activeChatId && state.chats.length) state.activeChatId=state.chats[0].id;
+  if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
   renderMessages();
-
-  $('newChatBtn').addEventListener('click',newChat);
-  $('settingsBtn').addEventListener('click',openSettings);
-  $('saveSettings').addEventListener('click',saveSettings);
-  $('cancelSettings').addEventListener('click',()=>settingsDialog.close());
-  $('themeBtn').addEventListener('click',()=>{state.theme=state.theme==='light'?'dark':'light';applyTheme();saveState()});
-  $('toggleSidebar').addEventListener('click',()=>sidebar.classList.toggle('hidden'));
-  modelSelect.addEventListener('change',()=>{state.model=modelSelect.value;saveState()});
-  $('chatForm').addEventListener('submit',(e)=>{e.preventDefault();handleSend()});
-  inputEl.addEventListener('input',autoResize);
-  inputEl.addEventListener('keydown',(e)=>{
-    if(e.key==='Enter' && !e.shiftKey){e.preventDefault();handleSend()}
+  $('newChatBtn').addEventListener('click', newChat);
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('saveSettings').addEventListener('click', saveSettings);
+  $('cancelSettings').addEventListener('click', () => settingsDialog.close());
+  $('themeBtn').addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    saveState();
   });
-
-  if(window.innerWidth>768) sidebar.classList.remove('hidden');
-  if(!state.backendUrl) setTimeout(openSettings,400);
+  $('toggleSidebar').addEventListener('click', () => sidebar.classList.toggle('hidden'));
+  modelSelect.addEventListener('change', () => {
+    state.model = modelSelect.value;
+    saveState();
+  });
+  $('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSend();
+  });
+  inputEl.addEventListener('input', autoResize);
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+  if (window.innerWidth > 768) sidebar.classList.remove('hidden');
+  if (!state.backendUrl) setTimeout(openSettings, 400);
   inputEl.focus();
 }
+
 init();
 </script>
 </body>
