@@ -71,7 +71,7 @@ body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);dis
 .icon-btn:hover{background:var(--hover);border-color:var(--border)}
 .model-select{flex:1;max-width:340px;padding:8px 12px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;outline:none}
 .messages{flex:1;overflow-y:auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
-.message{display:flex;gap:12px;max-width:820px;width:100%;margin:0 auto;animation:fade .3s ease}
+.message{display:flex;gap:12px;max-width:860px;width:100%;margin:0 auto;animation:fade .3s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -121,7 +121,7 @@ body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);dis
 .suggestion{padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:right;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .15s,background .15s}
 .suggestion:hover{border-color:var(--text);background:var(--hover)}
 .input-area{padding:16px;border-top:1px solid var(--border);background:var(--bg2)}
-.input-form{max-width:820px;margin:0 auto;display:flex;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:8px;transition:border-color .15s}
+.input-form{max-width:860px;margin:0 auto;display:flex;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:8px;transition:border-color .15s}
 .input-form:focus-within{border-color:var(--text)}
 .input-form textarea{flex:1;background:none;border:none;color:var(--text);font-size:15px;font-family:inherit;resize:none;outline:none;padding:8px;max-height:200px;min-height:24px;line-height:1.5}
 .send-btn{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);border-radius:8px;padding:0 16px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;transition:background .15s,opacity .15s;flex-shrink:0}
@@ -222,6 +222,18 @@ dialog h2{margin-bottom:16px;font-size:20px}
   transition:background .15s,color .15s;
 }
 .btn-reject:hover{background:var(--hover);color:var(--text)}
+.btn-secondary-mini{
+  background:var(--bg3);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+  font-family:inherit;
+  transition:background .15s;
+}
+.btn-secondary-mini:hover{background:var(--hover)}
 .proposal-status{
   color:var(--text);
   font-weight:700;
@@ -233,7 +245,7 @@ dialog h2{margin-bottom:16px;font-size:20px}
 }
 .entity-table-wrap{
   overflow-x:auto;
-  max-height:380px;
+  max-height:360px;
   border:1px solid var(--border);
   border-radius:8px;
   background:var(--bg);
@@ -298,6 +310,18 @@ dialog h2{margin-bottom:16px;font-size:20px}
   background:rgba(158,158,158,.12);
   color:var(--dim);
   border:1px solid var(--border);
+}
+.role-tag{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:12px;
+  font-size:11px;
+  font-weight:700;
+  background:var(--bg3);
+  border:1px solid var(--border);
+}
+.role-tag.dual{
+  border-color:var(--accent);
 }
 .entity-empty{
   padding:24px;
@@ -416,6 +440,120 @@ dialog h2{margin-bottom:16px;font-size:20px}
   margin-bottom:6px;
 }
 
+/* معالج الفاتورة التفاعلي المدمج (شريك / مادة + وحدات / مستودع + عملة + سؤال توليد القيد) */
+.inv-wizard{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.wiz-section{
+  border:1px solid var(--border);
+  background:var(--bg2);
+  border-radius:8px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.wiz-section:last-child{margin-bottom:0}
+.wiz-sec-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+  font-weight:700;
+}
+.wiz-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:8px;
+}
+.wiz-field{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.wiz-field label{
+  font-size:11px;
+  color:var(--dim);
+}
+.wiz-field input,
+.wiz-field select{
+  width:100%;
+  padding:7px 9px;
+  background:var(--bg3);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:6px;
+  font-family:inherit;
+  font-size:12px;
+  outline:none;
+}
+.wiz-field input:focus,
+.wiz-field select:focus{
+  border-color:var(--text);
+}
+.wiz-notice{
+  font-size:11px;
+  color:#eab308;
+  background:rgba(234,179,8,.08);
+  border:1px solid rgba(234,179,8,.3);
+  padding:7px 10px;
+  border-radius:6px;
+  margin-bottom:8px;
+  line-height:1.6;
+}
+.wiz-dup-badge{
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:12px;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  color:var(--dim);
+}
+.wiz-dup-badge.warn{
+  color:#eab308;
+  border-color:rgba(234,179,8,.45);
+}
+.wiz-units-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  margin-top:8px;
+  background:var(--bg3);
+  border-radius:6px;
+  overflow:hidden;
+}
+.wiz-units-table th,
+.wiz-units-table td{
+  padding:7px 8px;
+  border-bottom:1px solid var(--border);
+  text-align:right;
+}
+.wiz-units-table th{
+  background:var(--bg);
+  font-size:11px;
+  color:var(--dim);
+}
+.wiz-journal-ask{
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
@@ -477,6 +615,8 @@ const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
 const AGENT_IMAGE = "assets/me.jpeg";
 const USER_IMAGE = "assets/user.png";
 const DEFAULT_MODEL = 'openrouter/free';
+const AVAILABLE_CURRENCIES = ['SYP', 'TRY', 'USD', 'EUR', 'CNY'];
+
 const state = {
   backendUrl: localStorage.getItem('or_backend_url') || BACKEND_URL,
   companyId: localStorage.getItem('or_company_id') || DEFAULT_COMPANY_ID,
@@ -484,8 +624,13 @@ const state = {
   chats: JSON.parse(localStorage.getItem('or_chats') || '[]'),
   activeChatId: localStorage.getItem('or_active_chat') || null,
   theme: localStorage.getItem('or_theme') || 'dark',
-  isGenerating: false
+  isGenerating: false,
+  // ذاكرة جلسة مساعدة للشركاء والمواد والوحدات والمستودعات لعدّ التكرار وعرض القوائم
+  knownPartners: JSON.parse(localStorage.getItem('erp_known_partners') || '[]'),
+  knownItems: JSON.parse(localStorage.getItem('erp_known_items') || '[]'),
+  knownWarehouses: JSON.parse(localStorage.getItem('erp_known_warehouses') || '[{"code":"WH-01","name":"رئيسي"},{"code":"WH-02","name":"مستودع دمشق"}]')
 };
+
 const $ = (id) => document.getElementById(id);
 const messagesEl = $('messages');
 const chatListEl = $('chatList');
@@ -515,7 +660,11 @@ function saveState() {
   localStorage.setItem('or_backend_url', state.backendUrl);
   localStorage.setItem('or_company_id', state.companyId);
   localStorage.setItem('or_theme', state.theme);
+  localStorage.setItem('erp_known_partners', JSON.stringify(state.knownPartners));
+  localStorage.setItem('erp_known_items', JSON.stringify(state.knownItems));
+  localStorage.setItem('erp_known_warehouses', JSON.stringify(state.knownWarehouses));
 }
+
 function getActiveChat() {
   return state.chats.find(c => c.id === state.activeChatId);
 }
@@ -533,6 +682,7 @@ function applyTheme() {
   document.body.classList.toggle('light', state.theme === 'light');
   $('themeBtn').textContent = state.theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
 }
+
 async function renderModelSelect() {
   modelSelect.innerHTML = '<option value="openrouter/free">تلقائي (OpenRouter Free - موصى به)</option>';
   try {
@@ -563,6 +713,7 @@ async function renderModelSelect() {
     saveState();
   }
 }
+
 function renderChatList() {
   chatListEl.innerHTML = '';
   if (!state.chats.length) {
@@ -581,6 +732,7 @@ function renderChatList() {
     chatListEl.appendChild(item);
   }
 }
+
 function createMessageEl(role) {
   const d = document.createElement('div');
   d.className = 'message ' + role;
@@ -594,6 +746,7 @@ function createMessageEl(role) {
     <div class="message-content"></div>`;
   return d;
 }
+
 function postProcessCode(container) {
   container.querySelectorAll('pre').forEach(pre => {
     if (pre.querySelector('.code-copy')) return;
@@ -612,6 +765,121 @@ function postProcessCode(container) {
   container.querySelectorAll('pre code').forEach(b => {
     try { hljs.highlightElement(b); } catch (e) {}
   });
+}
+
+/**
+ * تحديد صفة الشريك وتوضيح كونه "مورد وزبون" عند وجود حسابين مرتبطين أو نوع both
+ */
+function resolvePartnerRoleLabel(partnerObj) {
+  if (!partnerObj) return '-';
+  const hasPrimary = Boolean(partnerObj.primary_account_code);
+  const hasSecondary = Boolean(partnerObj.secondary_account_code);
+  const kindVal = String(partnerObj.kind || partnerObj.secondary_kind || '').toLowerCase();
+  if ((hasPrimary && hasSecondary) || kindVal === 'both' || kindVal.includes('مورد') && kindVal.includes('زبون')) {
+    return 'مورد وزبون';
+  }
+  if (kindVal === 'supplier' || kindVal === 'مورد') return 'مورد';
+  if (kindVal === 'customer' || kindVal === 'زبون' || kindVal === 'عميل') return 'زبون';
+  return partnerObj.kind || '-';
+}
+
+/**
+ * مزامنة القوائم المرجعية (شركاء، مواد، مستودعات) من استجابات الـ Worker
+ */
+function harvestReferenceEntities(data) {
+  const proposal = data?.proposal;
+  const p = proposal?.payload || {};
+
+  if (proposal?.proposal_type === 'entity_list' && Array.isArray(p.rows)) {
+    const et = String(p.entity_type || '');
+    if (et.includes('شريك') || et.includes('مورد') || et.includes('زبون') || et.includes('عميل')) {
+      for (const r of p.rows) {
+        if (!r || !r.name) continue;
+        const idx = state.knownPartners.findIndex(x => (r.code && x.code === r.code) || x.name === r.name);
+        const merged = { ...(idx >= 0 ? state.knownPartners[idx] : {}), ...r };
+        if (idx >= 0) state.knownPartners[idx] = merged;
+        else state.knownPartners.push(merged);
+      }
+    } else if (et.includes('ماد') || et.includes('صنف') || et.includes('منتج')) {
+      for (const r of p.rows) {
+        if (!r || (!r.name && !r.code)) continue;
+        const idx = state.knownItems.findIndex(x => (r.code && x.code === r.code) || (r.name && x.name === r.name));
+        const merged = { ...(idx >= 0 ? state.knownItems[idx] : {}), ...r };
+        if (idx >= 0) state.knownItems[idx] = merged;
+        else state.knownItems.push(merged);
+      }
+    } else if (et.includes('مستودع')) {
+      for (const r of p.rows) {
+        if (!r || (!r.name && !r.code)) continue;
+        const idx = state.knownWarehouses.findIndex(x => (r.code && x.code === r.code) || x.name === r.name);
+        const merged = { ...(idx >= 0 ? state.knownWarehouses[idx] : {}), ...r };
+        if (idx >= 0) state.knownWarehouses[idx] = merged;
+        else state.knownWarehouses.push(merged);
+      }
+    }
+  }
+
+  if (proposal?.proposal_type === 'create_partner' || proposal?.proposal_type === 'update_partner') {
+    if (p.name) {
+      const idx = state.knownPartners.findIndex(x => (p.code && x.code === p.code) || x.name === p.name);
+      const entry = {
+        code: p.code || (idx >= 0 ? state.knownPartners[idx].code : `PRT-${Date.now().toString().slice(-4)}`),
+        name: p.name,
+        kind: p.kind || 'supplier',
+        phone: p.phone || '',
+        primary_account_code: p.primary_account_code || (idx >= 0 ? state.knownPartners[idx].primary_account_code : ''),
+        secondary_account_code: p.secondary_account_code || (idx >= 0 ? state.knownPartners[idx].secondary_account_code : ''),
+        notes: p.notes || ''
+      };
+      if (idx >= 0) state.knownPartners[idx] = { ...state.knownPartners[idx], ...entry };
+      else state.knownPartners.push(entry);
+    }
+  }
+
+  if (proposal?.proposal_type === 'add_partner_account') {
+    const idx = state.knownPartners.findIndex(x => (p.partner_code && x.code === p.partner_code) || (p.partner_name && x.name === p.partner_name));
+    if (idx >= 0) {
+      state.knownPartners[idx].secondary_account_code = p.parent_account_code || 'SECONDARY';
+      state.knownPartners[idx].kind = 'both';
+    }
+  }
+
+  if (proposal?.proposal_type === 'create_item' || proposal?.proposal_type === 'update_item') {
+    const itemName = p.name || p.item_name;
+    const itemCode = p.code || p.item_code;
+    if (itemName || itemCode) {
+      const idx = state.knownItems.findIndex(x => (itemCode && x.code === itemCode) || (itemName && x.name === itemName));
+      const entry = {
+        code: itemCode || `ITM-${Date.now().toString().slice(-4)}`,
+        name: itemName || itemCode,
+        base_unit: p.base_unit || 'قطعة',
+        units: Array.isArray(p.units) ? p.units : (idx >= 0 ? state.knownItems[idx].units : [])
+      };
+      if (idx >= 0) state.knownItems[idx] = { ...state.knownItems[idx], ...entry };
+      else state.knownItems.push(entry);
+    }
+  }
+
+  saveState();
+}
+
+/**
+ * توليد رمز تلقائي مع حساب عدد التكرارات لنفس الاسم أو الرمز
+ */
+function buildAutoCodeAndDuplicateInfo(nameText) {
+  const cleanName = String(nameText || '').trim();
+  const slug = cleanName
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .toUpperCase()
+    .slice(0, 8) || 'ITEM';
+
+  const matches = state.knownItems.filter(it =>
+    cleanName && String(it.name || '').trim().toLowerCase() === cleanName.toLowerCase()
+  );
+  const dupCount = matches.length;
+  const suggestedCode = dupCount > 0 ? `${slug}-${dupCount + 1}` : `${slug}-01`;
+  return { dupCount, suggestedCode, altCodes: [`${slug}-01`, `ITM-${slug.slice(0, 4)}`, `NEW-${Date.now().toString().slice(-3)}`] };
 }
 
 /**
@@ -645,13 +913,11 @@ function buildProposalFxWidget(proposal) {
   const dailyList = proposal.daily_rates_list || p.daily_rates_list || null;
   const currencyCode = (p.currency || dailyList?.currency_code || 'SYP').toUpperCase();
 
-  // إظهار اللوحة إذا كانت العملة غير SYP أو إذا أرفق الـ Worker قائمة أسعار اليوم
   if (currencyCode === 'SYP' && !dailyList && !p.exchange_rate) {
     return null;
   }
 
   const rawRates = Array.isArray(dailyList?.rates) ? dailyList.rates : [];
-  // ترتيب تصاعدي صارم من الأقدم إلى الأحدث
   const sortedRates = [...rawRates].sort(
     (a, b) => new Date(a.created_at_utc || a.created_at || 0) - new Date(b.created_at_utc || b.created_at || 0) || (Number(a.id || 0) - Number(b.id || 0))
   );
@@ -659,13 +925,11 @@ function buildProposalFxWidget(proposal) {
   const baseAmount = getProposalBaseAmount(proposal);
   const damascusDate = dailyList?.damascus_date || p.invoice_date || p.entry_date || 'اليوم';
 
-  // تهيئة الحالة الابتدائية من الحمولة دون فرض تحويل آلي
   const fxState = {
     mode: p.conversion_mode || (Number(p.exchange_rate) && Number(p.exchange_rate) !== 1 ? 'manual_rate' : 'none'),
     value: p.conversion_factor || (Number(p.exchange_rate) && Number(p.exchange_rate) !== 1 ? Number(p.exchange_rate) : ''),
     direction: p.conversion_direction || 'multiply',
-    selectedRateId: p.currency_rate_id || null,
-    priceSide: 'sell_price'
+    selectedRateId: p.currency_rate_id || null
   };
 
   const box = document.createElement('div');
@@ -724,7 +988,6 @@ function buildProposalFxWidget(proposal) {
     const numVal = Number(fxState.value);
     const valid = fxState.mode !== 'none' && Number.isFinite(numVal) && numVal > 0;
 
-    // تحديث حمولة المقترح مباشرة قبل الإرسال إلى /api/execute-proposal
     proposal.payload = proposal.payload || {};
     if (!valid) {
       proposal.payload.conversion_mode = 'none';
@@ -804,6 +1067,485 @@ function buildProposalFxWidget(proposal) {
   return box;
 }
 
+/**
+ * بناء معالج الفاتورة التفاعلي المدمج:
+ * - عرض جدول الشركاء أو نموذج إضافة/تعديل شريك (مع إظهار "مورد وزبون" عند وجود حسابين مرتبطين)
+ * - عرض المواد أو بطاقة تعريف المادة (الاسم + رمز تلقائي مع عدّ التكرار + جدول وحدات متوسّع مع زر وحدة جديدة ومعاملات وتنبيه من الأصغر إلى الأكبر)
+ * - ربط المستودع + اختيار العملة والمبلغ + سؤال توليد القيد (بسؤال صريح)
+ */
+function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
+  const p = proposal.payload || {};
+  const isSale = p.invoice_type === 'sale' || String(sourcePrompt || '').includes('مبيع');
+  const invKindLabel = isSale ? 'فاتورة مبيعات' : 'فاتورة مشتريات';
+
+  const wizState = {
+    invoiceType: isSale ? 'sale' : 'purchase',
+    partnerName: p.party_name || '',
+    partnerCode: p.party_code || '',
+    partnerKind: p.party_kind || (isSale ? 'customer' : 'supplier'),
+    partnerPrimaryAcc: p.primary_account_code || '',
+    partnerSecondaryAcc: p.secondary_account_code || '',
+    partnerPhone: p.partner_phone || '',
+    showPartnerForm: false,
+
+    warehouseCode: p.warehouse_code || (state.knownWarehouses[0]?.code || 'WH-01'),
+    currency: (p.currency || 'SYP').toUpperCase(),
+    amount: getProposalBaseAmount(proposal) || Number(p.amount || 0) || '',
+
+    itemName: (Array.isArray(p.lines) && p.lines[0]?.item_name) || p.item_name || '',
+    itemCode: (Array.isArray(p.lines) && p.lines[0]?.item_code) || p.item_code || '',
+    qty: (Array.isArray(p.lines) && p.lines[0]?.quantity) || 1,
+    unitPrice: (Array.isArray(p.lines) && (p.lines[0]?.unit_price ?? p.lines[0]?.unit_cost)) || '',
+    showItemCard: false,
+    units: Array.isArray(p.units) && p.units.length ? p.units : [
+      { unit_name: 'قطعة', conversion_factor: 1, barcode: '', is_base_unit: true }
+    ],
+
+    // توليد القيود يكون بسؤال صريح من المستخدم
+    generateJournalEntry: Boolean(p.generate_journal_entry === true)
+  };
+
+  const wrap = document.createElement('div');
+  wrap.className = 'inv-wizard';
+
+  function renderWizard() {
+    const currentPartnerObj = state.knownPartners.find(
+      pt => (wizState.partnerCode && pt.code === wizState.partnerCode) || (wizState.partnerName && pt.name === wizState.partnerName)
+    ) || {
+      name: wizState.partnerName,
+      code: wizState.partnerCode,
+      kind: wizState.partnerKind,
+      primary_account_code: wizState.partnerPrimaryAcc,
+      secondary_account_code: wizState.partnerSecondaryAcc
+    };
+
+    const resolvedRole = resolvePartnerRoleLabel(currentPartnerObj);
+    const isDualRole = resolvedRole === 'مورد وزبون';
+    const dupInfo = buildAutoCodeAndDuplicateInfo(wizState.itemName);
+    if (!wizState.itemCode && wizState.itemName) {
+      wizState.itemCode = dupInfo.suggestedCode;
+    }
+
+    const partnerItems = state.knownItems.filter(it =>
+      !wizState.partnerName || !it.supplier_name || it.supplier_name === wizState.partnerName
+    );
+
+    wrap.innerHTML = `
+      <!-- 1. قسم الشريك: جدول الشركاء + نموذج إضافة/تعديل شريك -->
+      <div class="wiz-section">
+        <div class="wiz-sec-head">
+          <span>1. الشريك (${escapeHtml(invKindLabel)})</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary-mini" data-wiz="toggle-partner-form">
+              ${wizState.showPartnerForm ? 'إغلاق نموذج الشريك' : '+ إضافة / تعديل شريك'}
+            </button>
+          </div>
+        </div>
+
+        <div class="wiz-grid" style="margin-bottom:8px;">
+          <div class="wiz-field">
+            <label>الشريك المحدد</label>
+            <input type="text" data-wiz="partner-name" value="${escapeHtml(wizState.partnerName)}" placeholder="اسم الشريك أو اختر من الجدول">
+          </div>
+          <div class="wiz-field">
+            <label>صفة الحساب (تلقائي عند وجود حسابين)</label>
+            <input type="text" readonly value="${escapeHtml(resolvedRole)}" style="font-weight:700;">
+          </div>
+          <div class="wiz-field">
+            <label>رمز الشريك</label>
+            <input type="text" data-wiz="partner-code" value="${escapeHtml(wizState.partnerCode)}" placeholder="مثال: SUP-0001">
+          </div>
+        </div>
+
+        ${isDualRole ? `
+          <div class="wiz-notice">
+            هذا الشريك مرتبط بحسابين (مورد وزبون) — يظهر كـ <strong>مورد وزبون</strong> ويمكن تعديل حساباته أو نوعه من نموذج الشريك.
+          </div>
+        ` : ''}
+
+        ${wizState.showPartnerForm ? `
+          <div style="padding:10px;border:1px dashed var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg);">
+            <div class="wiz-grid">
+              <div class="wiz-field">
+                <label>اسم الشريك الجديد / المعدّل</label>
+                <input type="text" data-wiz="pf-name" value="${escapeHtml(wizState.partnerName)}" placeholder="أدخل الاسم">
+              </div>
+              <div class="wiz-field">
+                <label>نوع الشريك</label>
+                <select data-wiz="pf-kind">
+                  <option value="supplier" ${wizState.partnerKind === 'supplier' ? 'selected' : ''}>مورد</option>
+                  <option value="customer" ${wizState.partnerKind === 'customer' ? 'selected' : ''}>زبون</option>
+                  <option value="both" ${isDualRole || wizState.partnerKind === 'both' ? 'selected' : ''}>مورد وزبون</option>
+                </select>
+              </div>
+              <div class="wiz-field">
+                <label>حساب أولي (اختياري)</label>
+                <input type="text" data-wiz="pf-acc1" value="${escapeHtml(wizState.partnerPrimaryAcc)}" placeholder="مثال: 2110">
+              </div>
+              <div class="wiz-field">
+                <label>حساب ثانوي مرتبط (اختياري)</label>
+                <input type="text" data-wiz="pf-acc2" value="${escapeHtml(wizState.partnerSecondaryAcc)}" placeholder="مثال: 1120 (يجعله مورد وزبون)">
+              </div>
+              <div class="wiz-field">
+                <label>رقم الهاتف</label>
+                <input type="text" data-wiz="pf-phone" value="${escapeHtml(wizState.partnerPhone)}" placeholder="اختياري">
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:8px;">
+              <button type="button" class="btn-approve" data-wiz="save-partner-btn">اعتماد بيانات الشريك</button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${state.knownPartners.length > 0 ? `
+          <div style="font-size:11px;color:var(--dim);margin-bottom:4px;">جدول الشركاء المتاحين (انقر على أي صف لاختياره فوراً):</div>
+          <div class="entity-table-wrap" style="max-height:150px;">
+            <table class="entity-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>الرمز</th>
+                  <th>الاسم</th>
+                  <th>الصفة</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.knownPartners.map((pt, idx) => {
+                  const lbl = resolvePartnerRoleLabel(pt);
+                  const dual = lbl === 'مورد وزبون';
+                  return `
+                    <tr class="wiz-partner-row" data-pidx="${idx}">
+                      <td><span class="conf-badge yes">✓</span></td>
+                      <td>${escapeHtml(pt.code || '-')}</td>
+                      <td><strong>${escapeHtml(pt.name || '-')}</strong></td>
+                      <td><span class="role-tag ${dual ? 'dual' : ''}">${escapeHtml(lbl)}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- 2. قسم المادة والوحدات: عرض المواد أو بطاقة تعريف المادة + جدول الوحدات -->
+      <div class="wiz-section">
+        <div class="wiz-sec-head">
+          <span>2. المواد والوحدات</span>
+          <button type="button" class="btn-secondary-mini" data-wiz="toggle-item-card">
+            ${wizState.showItemCard ? 'إغلاق بطاقة تعريف المادة' : '+ بطاقة تعريف مادة جديدة / وحدات'}
+          </button>
+        </div>
+
+        <div class="wiz-grid">
+          <div class="wiz-field">
+            <label>اسم المادة</label>
+            <input type="text" data-wiz="item-name" value="${escapeHtml(wizState.itemName)}" placeholder="مثال: شاي">
+          </div>
+          <div class="wiz-field">
+            <label>رمز المادة (تلقائي + اختيارات)</label>
+            <input type="text" list="wiz-code-suggestions-${escapeHtml(wizState.itemCode || 'def')}" data-wiz="item-code" value="${escapeHtml(wizState.itemCode)}" placeholder="يُملأ تلقائياً">
+            <datalist id="wiz-code-suggestions-${escapeHtml(wizState.itemCode || 'def')}">
+              ${dupInfo.altCodes.map(c => `<option value="${escapeHtml(c)}">`).join('')}
+            </datalist>
+          </div>
+          <div class="wiz-field">
+            <label>الوحدة المستخدمة</label>
+            <select data-wiz="active-unit">
+              ${wizState.units.map((u, i) => `<option value="${escapeHtml(u.unit_name || `وحدة ${i + 1}`)}" ${u.unit_name === wizState.activeUnit ? 'selected' : ''}>${escapeHtml(u.unit_name || `وحدة ${i + 1}`)} (معامل: ${escapeHtml(String(u.conversion_factor || 1))})</option>`).join('')}
+            </select>
+          </div>
+          <div class="wiz-field">
+            <label>الكمية</label>
+            <input type="number" step="any" min="0" data-wiz="item-qty" value="${escapeHtml(String(wizState.qty ?? 1))}">
+          </div>
+          <div class="wiz-field">
+            <label>سعر الوحدة</label>
+            <input type="number" step="any" min="0" data-wiz="item-price" value="${escapeHtml(String(wizState.unitPrice ?? ''))}" placeholder="0">
+          </div>
+        </div>
+
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span class="wiz-dup-badge ${dupInfo.dupCount > 0 ? 'warn' : ''}">
+            عدّ التكرار للاسم "${escapeHtml(wizState.itemName || '—')}": <strong>${dupInfo.dupCount}</strong> سجل سابق
+          </span>
+          ${partnerItems.length > 0 ? `<span style="font-size:11px;color:var(--dim);">مواد متاحة: ${partnerItems.slice(0, 6).map(x => `<button type="button" class="btn-secondary-mini wiz-pick-item" data-iname="${escapeHtml(x.name || '')}" data-icode="${escapeHtml(x.code || '')}" style="padding:2px 8px;font-size:11px;">${escapeHtml(x.name || x.code)}</button>`).join(' ')}</span>` : ''}
+        </div>
+
+        ${wizState.showItemCard ? `
+          <div style="margin-top:10px;padding:10px;border:1px dashed var(--border);border-radius:8px;background:var(--bg);">
+            <div class="wiz-notice">
+              تنبيه هام للوحدات: يُفضّل <strong>البدء من الوحدة الأصغر إلى الأكبر</strong> (مثلاً: قطعة ثم علبة ثم كرتون) مع توضيح معامل التحويل لكل وحدة.
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:12px;">جدول وحدات المادة ومعاملات التحويل:</strong>
+              <button type="button" class="btn-secondary-mini" data-wiz="add-unit-row">+ وحدة جديدة</button>
+            </div>
+            <table class="wiz-units-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>اسم الوحدة</th>
+                  <th>معامل التحويل</th>
+                  <th>الباركود</th>
+                  <th>أساسية؟</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${wizState.units.map((u, idx) => `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td><input type="text" data-unit-idx="${idx}" data-ufield="unit_name" value="${escapeHtml(u.unit_name || '')}" placeholder="مثال: قطعة / علبة" style="width:100%;padding:5px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;font-size:12px;"></td>
+                    <td><input type="number" step="any" min="0.0001" data-unit-idx="${idx}" data-ufield="conversion_factor" value="${escapeHtml(String(u.conversion_factor ?? 1))}" style="width:90px;padding:5px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;font-size:12px;"></td>
+                    <td><input type="text" data-unit-idx="${idx}" data-ufield="barcode" value="${escapeHtml(u.barcode || '')}" placeholder="اختياري" style="width:100%;padding:5px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;font-size:12px;"></td>
+                    <td style="text-align:center;"><input type="checkbox" data-unit-idx="${idx}" data-ufield="is_base_unit" ${u.is_base_unit || idx === 0 ? 'checked' : ''}></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- 3. قسم المستودع + العملة والمبلغ + سؤال توليد القيد -->
+      <div class="wiz-section">
+        <div class="wiz-sec-head">
+          <span>3. المستودع والعملة والمبلغ وتوليد القيد</span>
+        </div>
+        <div class="wiz-grid">
+          <div class="wiz-field">
+            <label>المستودع</label>
+            <select data-wiz="warehouse">
+              ${state.knownWarehouses.map(w => `<option value="${escapeHtml(w.code)}" ${wizState.warehouseCode === w.code ? 'selected' : ''}>${escapeHtml(w.name || w.code)} (${escapeHtml(w.code)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="wiz-field">
+            <label>العملة المتاحة</label>
+            <select data-wiz="currency">
+              ${AVAILABLE_CURRENCIES.map(c => `<option value="${c}" ${wizState.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="wiz-field">
+            <label>المبلغ الإجمالي بالعملة</label>
+            <input type="number" step="any" min="0" data-wiz="amount" value="${escapeHtml(String(wizState.amount ?? ''))}" placeholder="0">
+          </div>
+        </div>
+
+        <div class="wiz-journal-ask">
+          <div>
+            <strong>سؤال توليد القيد المحاسبي:</strong> هل تريد توليد وترحيل القيد المحاسبي لهذه الفاتورة تلقائياً عند الاعتماد؟
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="radio" name="wiz_gen_je_${escapeHtml(String(proposal.proposal_type || 'inv'))}" value="yes" ${wizState.generateJournalEntry ? 'checked' : ''}>
+              <span>نعم، ولّد القيد</span>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="radio" name="wiz_gen_je_${escapeHtml(String(proposal.proposal_type || 'inv'))}" value="no" ${!wizState.generateJournalEntry ? 'checked' : ''}>
+              <span>لا، الفاتورة فقط الآن</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+
+    syncPayloadFromWizard();
+    bindWizardEvents();
+  }
+
+  function syncPayloadFromWizard() {
+    proposal.payload = proposal.payload || {};
+    const computedAmount = wizState.amount !== '' && Number(wizState.amount) > 0
+      ? Number(wizState.amount)
+      : (Number(wizState.qty || 0) * Number(wizState.unitPrice || 0));
+
+    proposal.payload.invoice_type = wizState.invoiceType;
+    proposal.payload.party_name = wizState.partnerName;
+    proposal.payload.party_code = wizState.partnerCode;
+    proposal.payload.party_kind = wizState.partnerKind;
+    proposal.payload.primary_account_code = wizState.partnerPrimaryAcc;
+    proposal.payload.secondary_account_code = wizState.partnerSecondaryAcc;
+    proposal.payload.warehouse_code = wizState.warehouseCode;
+    proposal.payload.currency = wizState.currency;
+    proposal.payload.total_amount = computedAmount || 0;
+    proposal.payload.amount = computedAmount || 0;
+    proposal.payload.units = wizState.units;
+    proposal.payload.generate_journal_entry = Boolean(wizState.generateJournalEntry);
+
+    if (wizState.itemName || wizState.itemCode) {
+      proposal.payload.lines = [{
+        item_name: wizState.itemName || wizState.itemCode,
+        item_code: wizState.itemCode || buildAutoCodeAndDuplicateInfo(wizState.itemName).suggestedCode,
+        unit_name: wizState.activeUnit || wizState.units[0]?.unit_name || 'قطعة',
+        quantity: Number(wizState.qty || 1),
+        unit_price: Number(wizState.unitPrice || computedAmount || 0)
+      }];
+    }
+  }
+
+  function bindWizardEvents() {
+    wrap.querySelector('[data-wiz="toggle-partner-form"]')?.addEventListener('click', () => {
+      wizState.showPartnerForm = !wizState.showPartnerForm;
+      renderWizard();
+    });
+
+    wrap.querySelectorAll('.wiz-partner-row').forEach(tr => {
+      tr.addEventListener('click', () => {
+        const pt = state.knownPartners[Number(tr.dataset.pidx)];
+        if (!pt) return;
+        wizState.partnerName = pt.name || '';
+        wizState.partnerCode = pt.code || '';
+        wizState.partnerKind = pt.kind || wizState.partnerKind;
+        wizState.partnerPrimaryAcc = pt.primary_account_code || '';
+        wizState.partnerSecondaryAcc = pt.secondary_account_code || '';
+        renderWizard();
+      });
+    });
+
+    wrap.querySelector('[data-wiz="save-partner-btn"]')?.addEventListener('click', () => {
+      const pfName = wrap.querySelector('[data-wiz="pf-name"]')?.value.trim() || wizState.partnerName.trim();
+      const pfKind = wrap.querySelector('[data-wiz="pf-kind"]')?.value || 'supplier';
+      const pfAcc1 = wrap.querySelector('[data-wiz="pf-acc1"]')?.value.trim() || '';
+      const pfAcc2 = wrap.querySelector('[data-wiz="pf-acc2"]')?.value.trim() || '';
+      const pfPhone = wrap.querySelector('[data-wiz="pf-phone"]')?.value.trim() || '';
+      if (!pfName) return;
+
+      wizState.partnerName = pfName;
+      wizState.partnerKind = (pfAcc1 && pfAcc2) ? 'both' : pfKind;
+      wizState.partnerPrimaryAcc = pfAcc1;
+      wizState.partnerSecondaryAcc = pfAcc2;
+      wizState.partnerPhone = pfPhone;
+      if (!wizState.partnerCode) {
+        wizState.partnerCode = `PRT-${Date.now().toString().slice(-4)}`;
+      }
+
+      const idx = state.knownPartners.findIndex(x => x.code === wizState.partnerCode || x.name === pfName);
+      const record = {
+        code: wizState.partnerCode,
+        name: pfName,
+        kind: wizState.partnerKind,
+        primary_account_code: pfAcc1,
+        secondary_account_code: pfAcc2,
+        phone: pfPhone
+      };
+      if (idx >= 0) state.knownPartners[idx] = { ...state.knownPartners[idx], ...record };
+      else state.knownPartners.push(record);
+      saveState();
+
+      wizState.showPartnerForm = false;
+      renderWizard();
+    });
+
+    wrap.querySelector('[data-wiz="partner-name"]')?.addEventListener('input', (e) => {
+      wizState.partnerName = e.target.value;
+      syncPayloadFromWizard();
+    });
+    wrap.querySelector('[data-wiz="partner-code"]')?.addEventListener('input', (e) => {
+      wizState.partnerCode = e.target.value;
+      syncPayloadFromWizard();
+    });
+
+    wrap.querySelector('[data-wiz="toggle-item-card"]')?.addEventListener('click', () => {
+      wizState.showItemCard = !wizState.showItemCard;
+      renderWizard();
+    });
+
+    wrap.querySelector('[data-wiz="item-name"]')?.addEventListener('input', (e) => {
+      wizState.itemName = e.target.value;
+      const info = buildAutoCodeAndDuplicateInfo(wizState.itemName);
+      wizState.itemCode = info.suggestedCode;
+      renderWizard();
+    });
+
+    wrap.querySelector('[data-wiz="item-code"]')?.addEventListener('input', (e) => {
+      wizState.itemCode = e.target.value;
+      syncPayloadFromWizard();
+    });
+
+    wrap.querySelector('[data-wiz="active-unit"]')?.addEventListener('change', (e) => {
+      wizState.activeUnit = e.target.value;
+      syncPayloadFromWizard();
+    });
+
+    wrap.querySelector('[data-wiz="item-qty"]')?.addEventListener('input', (e) => {
+      wizState.qty = e.target.value === '' ? '' : Number(e.target.value);
+      if (wizState.unitPrice !== '' && wizState.qty !== '') {
+        wizState.amount = Number(wizState.qty) * Number(wizState.unitPrice);
+      }
+      renderWizard();
+    });
+
+    wrap.querySelector('[data-wiz="item-price"]')?.addEventListener('input', (e) => {
+      wizState.unitPrice = e.target.value === '' ? '' : Number(e.target.value);
+      if (wizState.unitPrice !== '' && wizState.qty !== '') {
+        wizState.amount = Number(wizState.qty) * Number(wizState.unitPrice);
+      }
+      renderWizard();
+    });
+
+    wrap.querySelectorAll('.wiz-pick-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wizState.itemName = btn.dataset.iname || '';
+        wizState.itemCode = btn.dataset.icode || '';
+        renderWizard();
+      });
+    });
+
+    wrap.querySelector('[data-wiz="add-unit-row"]')?.addEventListener('click', () => {
+      wizState.units.push({
+        unit_name: '',
+        conversion_factor: 1,
+        barcode: '',
+        is_base_unit: false
+      });
+      renderWizard();
+    });
+
+    wrap.querySelectorAll('[data-unit-idx]').forEach(el => {
+      const idx = Number(el.dataset.unitIdx);
+      const field = el.dataset.ufield;
+      const handler = () => {
+        if (!wizState.units[idx]) return;
+        if (field === 'is_base_unit') {
+          wizState.units[idx].is_base_unit = el.checked;
+        } else if (field === 'conversion_factor') {
+          wizState.units[idx].conversion_factor = el.value === '' ? 1 : Number(el.value);
+        } else {
+          wizState.units[idx][field] = el.value;
+        }
+        syncPayloadFromWizard();
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    wrap.querySelector('[data-wiz="warehouse"]')?.addEventListener('change', (e) => {
+      wizState.warehouseCode = e.target.value;
+      syncPayloadFromWizard();
+    });
+
+    wrap.querySelector('[data-wiz="currency"]')?.addEventListener('change', (e) => {
+      wizState.currency = e.target.value;
+      syncPayloadFromWizard();
+    });
+
+    wrap.querySelector('[data-wiz="amount"]')?.addEventListener('input', (e) => {
+      wizState.amount = e.target.value === '' ? '' : Number(e.target.value);
+      syncPayloadFromWizard();
+    });
+
+    wrap.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.addEventListener('change', () => {
+        wizState.generateJournalEntry = (r.value === 'yes' && r.checked);
+        syncPayloadFromWizard();
+      });
+    });
+  }
+
+  renderWizard();
+  return wrap;
+}
+
 function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
   if (!proposal || typeof proposal !== 'object') return;
   const proposalBox = document.createElement('div');
@@ -837,14 +1579,16 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     `;
     proposalBox.querySelector('#submit-missing-btn').addEventListener('click', () => {
       const inputs = Array.from(proposalBox.querySelectorAll('.proposal-fields input'));
-      const parts = inputs
+      const answers = inputs
         .map(inp => {
           const val = inp.value.trim();
           return val ? `${inp.dataset.label}: ${val}` : '';
         })
         .filter(Boolean);
-      if (!parts.length) return;
-      handleSend(`${sourcePrompt}\n${parts.join(' ')}`);
+      if (!answers.length) return;
+      const rawBase = String(sourcePrompt || '').split('\n[تحديث البيانات]:')[0].trim();
+      const cleanBase = rawBase.split(' اسم الصنف: ')[0].trim() || rawBase;
+      handleSend(`${cleanBase}\n[تحديث البيانات]: ${answers.join(' | ')}`);
     });
     proposalBox.querySelector('#reject-btn').addEventListener('click', () => {
       proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الطلب.</div>';
@@ -878,41 +1622,25 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
         </div>
       `).join('')}
     `;
-  } else if (proposal.proposal_type === 'invoice') {
-    const invTypeLabel = p.invoice_type === 'sale' ? 'بيع' : 'شراء';
-    rowsHtml = `
-      <div><strong>النوع:</strong> فاتورة ${invTypeLabel} | <strong>المستودع:</strong> ${escapeHtml(p.warehouse_code || '')}</div>
-      <div><strong>التاريخ:</strong> ${escapeHtml(p.invoice_date || '')} | <strong>العملة:</strong> ${escapeHtml(p.currency || '')}</div>
-      ${p.party_name ? `<div><strong>الطرف:</strong> ${escapeHtml(p.party_name)}</div>` : ''}
-      ${(p.lines || []).map(l => `
-        <div class="proposal-row">
-          <span>صنف: ${escapeHtml(l.item_code)} | وحدة: ${escapeHtml(l.unit_name || '')}</span>
-          <span>كمية: ${l.quantity || 0} x ${l.unit_price ?? l.unit_cost ?? 0}</span>
-        </div>
-      `).join('')}
-    `;
-  } else if (proposal.proposal_type === 'purchase_invoice') {
-    const invNo = p.invoice_number || proposal.title || 'فاتورة شراء';
+  } else if (proposal.proposal_type === 'invoice' || proposal.proposal_type === 'purchase_invoice') {
+    const invTypeLabel = (p.invoice_type === 'sale' || String(sourcePrompt || '').includes('مبيع')) ? 'بيع' : 'شراء';
+    const invNo = p.invoice_number || proposal.title || `فاتورة ${invTypeLabel}`;
     const partyName = p.party_name || '-';
     const date = p.invoice_date || '-';
     const currency = p.currency || 'SYP';
     const exchangeRate = p.exchange_rate || 1;
     const warehouse = p.warehouse_code || '-';
-    const paymentMethod = p.payment_method || 'نقدي';
-    const paymentAccount = p.payment_account_code || '-';
     const totalAmount = p.total_amount ?? 0;
     const lines = Array.isArray(p.lines) ? p.lines : [];
     const extraExpenses = p.extra_expenses || 0;
     const notes = p.notes || '';
     rowsHtml = `
       <div style="line-height:1.8;">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border);">
-          <div><strong style="color:var(--dim); font-size:11px;">الفاتورة</strong><br><span style="font-family:monospace; color:var(--accent);">${escapeHtml(invNo)}</span></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border);">
+          <div><strong style="color:var(--dim); font-size:11px;">النوع / رقم الفاتورة</strong><br><span style="font-family:monospace; color:var(--accent);">فاتورة ${escapeHtml(invTypeLabel)} — ${escapeHtml(invNo)}</span></div>
           <div><strong style="color:var(--dim); font-size:11px;">التاريخ</strong><br>${escapeHtml(date)}</div>
-          <div><strong style="color:var(--dim); font-size:11px;">المورد</strong><br>${escapeHtml(partyName)}</div>
+          <div><strong style="color:var(--dim); font-size:11px;">الطرف</strong><br>${escapeHtml(partyName)}</div>
           <div><strong style="color:var(--dim); font-size:11px;">المستودع</strong><br><span style="font-family:monospace;">${escapeHtml(warehouse)}</span></div>
-          <div><strong style="color:var(--dim); font-size:11px;">طريقة السداد</strong><br>${escapeHtml(paymentMethod)}</div>
-          <div><strong style="color:var(--dim); font-size:11px;">حساب السداد</strong><br><span style="font-family:monospace;">${escapeHtml(paymentAccount)}</span></div>
           <div><strong style="color:var(--dim); font-size:11px;">العملة</strong><br>${escapeHtml(currency)} <span style="color:var(--dim); font-size:10px;">(x${Number(exchangeRate).toFixed(4)})</span></div>
           <div><strong style="color:var(--dim); font-size:11px;">الإجمالي</strong><br><strong style="color:var(--accent); font-size:15px;">${Number(totalAmount).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div>
         </div>
@@ -938,7 +1666,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
                   const lineTotal = (qty * price) - disc;
                   return `
                     <tr style="border-bottom:1px solid var(--border);">
-                      <td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(l.item_code || '-')}</td>
+                      <td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(l.item_code || l.item_name || '-')}</td>
                       <td style="padding:8px;">${escapeHtml(l.unit_name || '-')}</td>
                       <td style="padding:8px; text-align:center;">${qty.toLocaleString('en-US')}</td>
                       <td style="padding:8px; text-align:center;">${price.toLocaleString('en-US')}</td>
@@ -962,29 +1690,22 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       <div><strong>السبب:</strong> ${escapeHtml(p.void_reason || '')}</div>
     `;
   } else if (proposal.proposal_type === 'create_partner' || proposal.proposal_type === 'update_partner') {
-    const kindLabelMap = {
-      supplier: 'مورد',
-      customer: 'زبون',
-      both: 'مورد وعميل'
-    };
-    const kindText = kindLabelMap[p.kind] || p.kind || '-';
+    const roleText = resolvePartnerRoleLabel(p);
+    const isDual = roleText === 'مورد وزبون';
     rowsHtml = `
       <div><strong>الاسم:</strong> ${escapeHtml(p.name || '-')}</div>
-      <div><strong>النوع:</strong> ${escapeHtml(kindText)}</div>
+      <div><strong>النوع:</strong> <span class="role-tag ${isDual ? 'dual' : ''}">${escapeHtml(roleText)}</span></div>
       ${p.phone ? `<div><strong>الهاتف:</strong> ${escapeHtml(p.phone)}</div>` : ''}
+      ${p.primary_account_code ? `<div><strong>الحساب الأولي:</strong> ${escapeHtml(p.primary_account_code)}</div>` : ''}
+      ${p.secondary_account_code ? `<div><strong>الحساب الثانوي المرتبط:</strong> ${escapeHtml(p.secondary_account_code)}</div>` : ''}
       ${p.primary_parent_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.primary_parent_code)}</div>` : ''}
       ${p.notes ? `<div><strong>ملاحظات:</strong> ${escapeHtml(p.notes)}</div>` : ''}
     `;
   } else if (proposal.proposal_type === 'add_partner_account') {
-    const kindLabelMap = {
-      supplier: 'مورد',
-      customer: 'زبون',
-      both: 'مورد وعميل'
-    };
-    const kindText = kindLabelMap[p.secondary_kind] || p.secondary_kind || '-';
+    const roleText = resolvePartnerRoleLabel({ kind: p.secondary_kind, primary_account_code: 'P', secondary_account_code: 'S' });
     rowsHtml = `
       <div><strong>الشريك:</strong> ${escapeHtml(p.partner_name || '-')} ${p.partner_code ? `(${escapeHtml(p.partner_code)})` : ''}</div>
-      <div><strong>نوع الحساب الإضافي:</strong> ${escapeHtml(kindText)}</div>
+      <div><strong>الصفة بعد الربط:</strong> <span class="role-tag dual">${escapeHtml(roleText)}</span></div>
       ${p.parent_account_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.parent_account_code)}</div>` : ''}
     `;
   } else if (proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account') {
@@ -1012,6 +1733,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     const units = Array.isArray(p.units) ? p.units : [];
     const unitsTableHtml = units.length > 0 ? `
       <div style="margin-top:10px">
+        <div class="wiz-notice">تنبيه: يُفضّل البدء من الوحدة الأصغر إلى الأكبر مع توضيح معامل التحويل.</div>
         <strong style="display:block;margin-bottom:6px;font-size:13px">الوحدات (${units.length}):</strong>
         <table style="width:100%;border-collapse:collapse;font-size:12px;background:var(--bg2);border-radius:6px;overflow:hidden">
           <thead>
@@ -1053,6 +1775,10 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
           const conf = r.confidence === true;
           const cells = cols.map(c => {
             const v = r[c.key];
+            if (c.key === 'kind' || c.key === 'type' || String(c.label).includes('النوع') || String(c.label).includes('الصفة')) {
+              const roleStr = resolvePartnerRoleLabel(r);
+              return `<td><span class="role-tag ${roleStr === 'مورد وزبون' ? 'dual' : ''}">${escapeHtml(roleStr)}</span></td>`;
+            }
             return `<td>${v == null || v === '' ? '<span style="color:var(--dim)">-</span>' : escapeHtml(String(v))}</td>`;
           }).join('');
           return `<tr data-idx="${idx}" class="entity-row">
@@ -1091,8 +1817,9 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
         if (!row) return;
         const parts = cols.map(c => `${c.label}: ${row[c.key] ?? '-'}`).join('، ');
         const primaryName = row.name || row[cols[0]?.key] || '';
-        handleSend(`اخترت ${entityType}: ${primaryName} (${parts})`);
+        const cleanBase = String(sourcePrompt || '').split('\n[تحديد المستخدم]:')[0].trim();
         proposalBox.innerHTML = `<div class="proposal-status">تم اختيار ${escapeHtml(String(primaryName))}</div>`;
+        handleSend(`${cleanBase}\n[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (${parts})`);
       });
     });
     assistantContentElement.appendChild(proposalBox);
@@ -1104,12 +1831,19 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
   proposalBox.innerHTML = `
     <div class="proposal-title">${escapeHtml(proposal.title || 'مقترح عملية جاهز للتنفيذ')}</div>
     <div class="proposal-body">${rowsHtml}</div>
+    <div class="wizard-slot"></div>
     <div class="fx-slot"></div>
     <div class="proposal-actions">
       <button type="button" class="btn-approve" id="approve-btn">${escapeHtml(proposal.button_label || 'اعتماد وتنفيذ')}</button>
       <button type="button" class="btn-reject" id="reject-btn">رفض</button>
     </div>
   `;
+
+  // إدراج المعالج التفاعلي للفاتورة (شريك + مواد/وحدات + مستودع + عملة + سؤال توليد القيد)
+  if (proposal.proposal_type === 'invoice' || proposal.proposal_type === 'purchase_invoice') {
+    const wizWidget = buildInvoiceInteractiveWizard(proposal, sourcePrompt);
+    proposalBox.querySelector('.wizard-slot').appendChild(wizWidget);
+  }
 
   // إدراج لوحة إدارة العملة والتحويل اليدوي داخل البطاقة عند الحاجة
   const fxWidget = buildProposalFxWidget(proposal);
@@ -1130,7 +1864,10 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       });
       const result = await res.json().catch(() => ({}));
       if (res.ok && result.ok) {
-        proposalBox.innerHTML = '<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح.</div>';
+        const jeNote = proposal.payload?.generate_journal_entry
+          ? ' (مع توليد القيد المحاسبي حسب اختيارك)'
+          : ' (بدون توليد قيد تلقائي حسب اختيارك)';
+        proposalBox.innerHTML = `<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح${escapeHtml(jeNote)}.</div>`;
       } else {
         throw new Error(result.error || 'فشل تنفيذ العملية');
       }
@@ -1165,6 +1902,7 @@ function renderMessages() {
   }
   scrollToBottom();
 }
+
 function renderEmptyState() {
   messagesEl.innerHTML = `
     <div class="empty-state">
@@ -1195,6 +1933,7 @@ function renderEmptyState() {
     });
   });
 }
+
 function scrollToBottom() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
@@ -1223,6 +1962,7 @@ function deleteChat(id) {
   renderChatList();
   renderMessages();
 }
+
 async function handleSend(overrideText = '') {
   const text = (typeof overrideText === 'string' && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
   if (!text || state.isGenerating) return;
@@ -1241,18 +1981,25 @@ async function handleSend(overrideText = '') {
   if (chat.messages.length === 1) chat.title = text.slice(0, 40) + (text.length > 40 ? '...' : '');
   saveState();
   renderMessages();
+
   const assistantEl = createMessageEl('assistant');
   const assistantContent = assistantEl.querySelector('.message-content');
   assistantContent.textContent = 'جارٍ التحليل وتجهيز الرد...';
   messagesEl.appendChild(assistantEl);
   scrollToBottom();
+
   try {
     const baseUrl = state.backendUrl.replace(/\/+$/, '');
+    const recentHistory = chat.messages.slice(-8).map(m => ({
+      role: m.role,
+      content: m.content
+    }));
     const response = await fetch(`${baseUrl}/api/interpret`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         prompt: text,
+        history: recentHistory,
         company_id: state.companyId,
         model: state.model
       })
@@ -1261,8 +2008,10 @@ async function handleSend(overrideText = '') {
     if (!response.ok || !data.ok) {
       throw new Error(data.error || `HTTP ${response.status}`);
     }
+
+    harvestReferenceEntities(data);
+
     const replyText = data.reply || 'تم تحليل الطلب.';
-    // تمرير قائمة أسعار اليوم من استجابة الـ Worker إلى المقترح إن وُجدت
     if (data.proposal && data.daily_rates_list && !data.proposal.daily_rates_list) {
       data.proposal.daily_rates_list = data.daily_rates_list;
     }
@@ -1292,6 +2041,7 @@ async function handleSend(overrideText = '') {
     scrollToBottom();
   }
 }
+
 function openSettings() {
   $('backendUrlInput').value = state.backendUrl;
   $('companyIdInput').value = state.companyId;
