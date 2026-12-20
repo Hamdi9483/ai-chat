@@ -174,6 +174,8 @@ const state = {
   knownItems: JSON.parse(localStorage.getItem('erp_known_items') || '[]'),
   knownWarehouses: JSON.parse(localStorage.getItem('erp_known_warehouses') || '[{"code":"WH-01","name":"رئيسي"},{"code":"WH-02","name":"مستودع دمشق"}]')
 };
+// حالة معزولة لإجراء تعديل/حذف حساب معلق فقط
+let pendingAccountAction = null;
 const $ = (id) => document.getElementById(id);
 const messagesEl = $('messages');
 const chatListEl = $('chatList');
@@ -555,6 +557,83 @@ function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
   return wrap;
 }
 
+function appendAssistantNotice(text) {
+  const chat = getActiveChat();
+  if (chat) {
+    chat.messages.push({ role: 'assistant', content: text, proposal: null, sourcePrompt: '' });
+    saveState();
+  }
+  const el = createMessageEl('assistant');
+  el.querySelector('.message-content').innerHTML = renderMarkdown(text);
+  messagesEl.appendChild(el);
+  scrollToBottom();
+}
+
+async function handleAccountTableRowClick(row, proposal) {
+  const activeAction =
+    proposal?.payload?.selection_mode === "execute_action"
+      ? proposal?.payload?.pending_action
+      : pendingAccountAction;
+
+  if (activeAction && (activeAction.action === "delete_account" || activeAction.action === "update_account")) {
+    if (activeAction.action === "delete_account" && row.selectable_for_action === false) {
+      alert(`لا يمكن حذف الحساب ${row.code} لأن رصيده أو حركاته أو ارتباطاته ليست صفراً.`);
+      return;
+    }
+
+    if (activeAction.action === "update_account" && !String(activeAction.new_name || "").trim()) {
+      const enteredName = prompt(`أدخل الاسم الجديد للحساب ${row.code} (${row.name}):`, row.name);
+      if (!enteredName || !enteredName.trim()) return;
+      activeAction.new_name = enteredName.trim();
+    }
+
+    if (activeAction.action === "delete_account") {
+      const confirmed = confirm(`تأكيد الحذف النهائي للحساب:\n${row.code} - ${row.name}\n\nلن يمكن التراجع بعد الحذف.`);
+      if (!confirmed) return;
+    }
+
+    try {
+      const baseUrl = state.backendUrl.replace(/\/+$/, '');
+      const res = await fetch(`${baseUrl}/api/execute-proposal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pending_action: activeAction,
+          selected_code: row.code,
+          company_id: state.companyId,
+        }),
+      });
+      const result = await res.json().catch(() => ({}));
+
+      if (!res.ok || !result.ok) {
+        alert(result.error || "تعذر تنفيذ العملية على الحساب.");
+        return;
+      }
+
+      pendingAccountAction = null;
+
+      const msg =
+        activeAction.action === "delete_account"
+          ? `تم حذف الحساب ${row.code} (${row.name}) نهائياً.`
+          : `تم تعديل اسم الحساب ${row.code} إلى "${activeAction.new_name}".`;
+      appendAssistantNotice(msg);
+
+      if (typeof refreshAccountsTable === "function") {
+        await refreshAccountsTable();
+      }
+    } catch (err) {
+      alert(`خطأ في الاتصال أثناء التنفيذ: ${err?.message || "غير معروف"}`);
+    }
+    return;
+  }
+
+  const cols = Array.isArray(proposal?.payload?.columns) ? proposal.payload.columns : [];
+  const entityType = proposal?.payload?.entity_type || 'العناصر';
+  const parts = cols.map(c => `${c.label}: ${row[c.key] ?? '-'}`).join('، ');
+  const primaryName = row.name || row[cols[0]?.key] || '';
+  handleSend(`[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (${parts})`);
+}
+
 function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
   if (!proposal || typeof proposal !== 'object') return;
   const proposalBox = document.createElement('div'); proposalBox.className = 'proposal-card';
@@ -570,7 +649,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       const cleanBase = rawBase.split(' اسم الصنف: ')[0].trim() || rawBase;
       handleSend(`${cleanBase}\n[تحديث البيانات]: ${answers.join(' | ')}`);
     });
-    proposalBox.querySelector('#reject-btn').addEventListener('click', () => { proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الطلب.</div>'; });
+    proposalBox.querySelector('#reject-btn').addEventListener('click', () => { pendingAccountAction = null; proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الطلب.</div>'; });
     assistantContentElement.appendChild(proposalBox); return;
   }
   
@@ -628,6 +707,14 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     proposalBox.querySelectorAll('.entity-row').forEach(tr => {
       tr.addEventListener('click', () => {
         const idx = Number(tr.dataset.idx); const row = rows[idx]; if (!row) return;
+        const activeAction =
+          proposal?.payload?.selection_mode === "execute_action"
+            ? proposal?.payload?.pending_action
+            : pendingAccountAction;
+        if (activeAction && (activeAction.action === "delete_account" || activeAction.action === "update_account")) {
+          handleAccountTableRowClick(row, proposal);
+          return;
+        }
         const parts = cols.map(c => `${c.label}: ${row[c.key] ?? '-'}`).join('، '); const primaryName = row.name || row[cols[0]?.key] || '';
         const cleanBase = String(sourcePrompt || '').split('\n[تحديد المستخدم]:')[0].trim();
         proposalBox.innerHTML = `<div class="proposal-status">تم اختيار ${escapeHtml(String(primaryName))}</div>`;
@@ -656,7 +743,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       } else { throw new Error(result.error || 'فشل تنفيذ العملية'); }
     } catch (err) { proposalBox.innerHTML = `<div class="proposal-status">خطأ في التنفيذ: ${escapeHtml(err.message)}</div>`; }
   });
-  proposalBox.querySelector('#reject-btn').addEventListener('click', () => { proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم رفض وإلغاء هذا المقترح.</div>'; });
+  proposalBox.querySelector('#reject-btn').addEventListener('click', () => { pendingAccountAction = null; proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم رفض وإلغاء هذا المقترح.</div>'; });
   assistantContentElement.appendChild(proposalBox);
 }
 
@@ -679,19 +766,22 @@ function renderEmptyState() {
 
 function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 function newChat() {
+  pendingAccountAction = null;
   const chat = { id: uid(), title: 'محادثة جديدة', messages: [], createdAt: Date.now() };
   state.chats.unshift(chat); state.activeChatId = chat.id; saveState(); renderChatList(); renderMessages();
   if (window.innerWidth <= 768) sidebar.classList.add('hidden'); inputEl.focus();
 }
-function switchChat(id) { state.activeChatId = id; saveState(); renderChatList(); renderMessages(); if (window.innerWidth <= 768) sidebar.classList.add('hidden'); }
+function switchChat(id) { pendingAccountAction = null; state.activeChatId = id; saveState(); renderChatList(); renderMessages(); if (window.innerWidth <= 768) sidebar.classList.add('hidden'); }
 function deleteChat(id) {
   if (!confirm('حذف هذه المحادثة؟')) return;
+  pendingAccountAction = null;
   state.chats = state.chats.filter(c => c.id !== id);
   if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
   saveState(); renderChatList(); renderMessages();
 }
 
 async function handleSend(overrideText = '') {
+  pendingAccountAction = null;
   const text = (typeof overrideText === 'string' && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
   if (!text || state.isGenerating) return;
   if (!state.backendUrl) { openSettings(); return; }
@@ -709,6 +799,16 @@ async function handleSend(overrideText = '') {
     const response = await fetch(`${baseUrl}/api/interpret`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, history: recentHistory, company_id: state.companyId, model: state.model }) });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) { throw new Error(data.error || `HTTP ${response.status}`); }
+    const proposal = data?.proposal;
+    if (
+      proposal?.proposal_type === "entity_list" &&
+      proposal?.payload?.selection_mode === "execute_action" &&
+      proposal?.payload?.pending_action
+    ) {
+      pendingAccountAction = proposal.payload.pending_action;
+    } else {
+      pendingAccountAction = null;
+    }
     harvestReferenceEntities(data);
     const replyText = data.reply || 'تم تحليل الطلب.';
     if (data.proposal && data.daily_rates_list && !data.proposal.daily_rates_list) { data.proposal.daily_rates_list = data.daily_rates_list; }
@@ -1094,7 +1194,7 @@ window.renderProposalCard = function(assistantContentElement, proposal, sourcePr
         } else { throw new Error(result.error || 'تعذر تنفيذ الفاتورة'); }
       } catch (err) { box.innerHTML = `<div class="proposal-status">تنبيه خادم: ${escapeHtml(err.message)}</div>`; }
     });
-    box.querySelector('#step-reject-btn').addEventListener('click', () => { box.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الفاتورة.</div>'; });
+    box.querySelector('#step-reject-btn').addEventListener('click', () => { pendingAccountAction = null; box.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الفاتورة.</div>'; });
     assistantContentElement.appendChild(box); return;
   }
   return origRenderProposalCard(assistantContentElement, proposal, sourcePrompt);
