@@ -259,9 +259,6 @@ function postProcessCode(container) {
   container.querySelectorAll('pre code').forEach(b => { try { hljs.highlightElement(b); } catch (e) {} });
 }
 
-/**
- * ✅ تحديد صفة الشريك وتوضيح كونه "مورد وزبون" عند وجود حسابين مرتبطين
- */
 function resolvePartnerRoleLabel(partnerObj) {
   if (!partnerObj) return '-';
   const hasPrimary = Boolean(partnerObj.primary_account_code);
@@ -296,7 +293,7 @@ function harvestReferenceEntities(data) {
     } else if (et.includes('مستودع')) {
       for (const r of p.rows) {
         if (!r || (!r.name && !r.code)) continue;
-        const idx = state.knownWarehouses.findIndex(x => (r.code && x.code === r.code) || x.name === r.name);
+        const idx = state.knownWarehouses.findIndex(x => (r.code && x.code === r.code) || (r.name && x.name === r.name));
         const merged = { ...(idx >= 0 ? state.knownWarehouses[idx] : {}), ...r };
         if (idx >= 0) state.knownWarehouses[idx] = merged; else state.knownWarehouses.push(merged);
       }
@@ -362,7 +359,11 @@ function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
     itemCode: (Array.isArray(p.lines) && p.lines[0]?.item_code) || p.item_code || '', qty: (Array.isArray(p.lines) && p.lines[0]?.quantity) || 1,
     unitPrice: (Array.isArray(p.lines) && (p.lines[0]?.unit_price ?? p.lines[0]?.unit_cost)) || '', showItemCard: false,
     units: Array.isArray(p.units) && p.units.length ? p.units : [{ unit_name: 'قطعة', conversion_factor: 1, barcode: '', is_base_unit: true }],
-    generateJournalEntry: Boolean(p.generate_journal_entry === true)
+    generateJournalEntry: Boolean(p.generate_journal_entry === true),
+    splitWarehouses: isSale ? Boolean(p.split_warehouses !== false) : false,
+    fxMode: p.fx_mode || 'none',
+    fxRateUsed: p.fx_rate_used ?? p.exchange_rate ?? '',
+    fxRateSourceId: p.fx_rate_source_id || ''
   };
   const wrap = document.createElement('div'); wrap.className = 'inv-wizard';
   
@@ -374,7 +375,6 @@ function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
     if (!wizState.itemCode && wizState.itemName) { wizState.itemCode = dupInfo.suggestedCode; }
     const partnerItems = state.knownItems.filter(it => !wizState.partnerName || !it.supplier_name || it.supplier_name === wizState.partnerName);
 
-    // ✅ فلترة ذكية للشركاء بناءً على نوع الفاتورة
     const allPartners = state.knownPartners || [];
     const filteredPartners = allPartners.filter(pt => {
       const kind = String(pt.kind || '').toLowerCase();
@@ -460,7 +460,10 @@ function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
         <div class="wiz-field"><label>المستودع</label><select data-wiz="warehouse">${state.knownWarehouses.map(w => `<option value="${escapeHtml(w.code)}" ${wizState.warehouseCode === w.code ? 'selected' : ''}>${escapeHtml(w.name || w.code)} (${escapeHtml(w.code)})</option>`).join('')}</select></div>
         <div class="wiz-field"><label>العملة المتاحة</label><select data-wiz="currency">${AVAILABLE_CURRENCIES.map(c => `<option value="${c}" ${wizState.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
         <div class="wiz-field"><label>المبلغ الإجمالي بالعملة</label><input type="number" step="any" min="0" data-wiz="amount" value="${escapeHtml(String(wizState.amount ?? ''))}" placeholder="0"></div>
+        <div class="wiz-field"><label>وضع الصرف (fx_mode)</label><select data-wiz="fx-mode"><option value="none" ${wizState.fxMode === 'none' ? 'selected' : ''}>بدون تحويل (none)</option><option value="manual" ${wizState.fxMode === 'manual' ? 'selected' : ''}>يدوي (manual)</option><option value="historical_rate" ${wizState.fxMode === 'historical_rate' ? 'selected' : ''}>سعر تاريخي (historical_rate)</option></select></div>
+        <div class="wiz-field"><label>سعر الصرف المستخدم</label><input type="number" step="any" data-wiz="fx-rate" value="${escapeHtml(String(wizState.fxRateUsed ?? ''))}" placeholder="اختياري"></div>
       </div>
+      ${isSale ? `<div style="margin-top:8px;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" data-wiz="split-wh" ${wizState.splitWarehouses ? 'checked' : ''}><span>تقسيم الفاتورة حسب المستودعات (split_warehouses)</span></label></div>` : ''}
       <div class="wiz-journal-ask">
         <div><strong>سؤال توليد القيد المحاسبي:</strong> هل تريد توليد وترحيل القيد المحاسبي لهذه الفاتورة تلقائياً عند الاعتماد؟</div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -488,6 +491,15 @@ function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
     proposal.payload.amount = computedAmount || 0;
     proposal.payload.units = wizState.units;
     proposal.payload.generate_journal_entry = Boolean(wizState.generateJournalEntry);
+    proposal.payload.split_warehouses = wizState.invoiceType === 'sale' ? Boolean(wizState.splitWarehouses) : false;
+    proposal.payload.fx_mode = wizState.fxMode || 'none';
+    if (wizState.fxRateUsed !== '' && Number(wizState.fxRateUsed) > 0) {
+      proposal.payload.fx_rate_used = Number(wizState.fxRateUsed);
+      proposal.payload.exchange_rate = Number(wizState.fxRateUsed);
+    }
+    if (wizState.fxRateSourceId) {
+      proposal.payload.fx_rate_source_id = wizState.fxRateSourceId;
+    }
     if (wizState.itemName || wizState.itemCode) {
       proposal.payload.lines = [{ item_name: wizState.itemName || wizState.itemCode, item_code: wizState.itemCode || buildAutoCodeAndDuplicateInfo(wizState.itemName).suggestedCode, unit_name: wizState.activeUnit || wizState.units[0]?.unit_name || 'قطعة', quantity: Number(wizState.qty || 1), unit_price: Number(wizState.unitPrice || computedAmount || 0) }];
     }
@@ -551,6 +563,9 @@ function buildInvoiceInteractiveWizard(proposal, sourcePrompt) {
     wrap.querySelector('[data-wiz="warehouse"]')?.addEventListener('change', (e) => { wizState.warehouseCode = e.target.value; syncPayloadFromWizard(); });
     wrap.querySelector('[data-wiz="currency"]')?.addEventListener('change', (e) => { wizState.currency = e.target.value; syncPayloadFromWizard(); });
     wrap.querySelector('[data-wiz="amount"]')?.addEventListener('input', (e) => { wizState.amount = e.target.value === '' ? '' : Number(e.target.value); syncPayloadFromWizard(); });
+    wrap.querySelector('[data-wiz="fx-mode"]')?.addEventListener('change', (e) => { wizState.fxMode = e.target.value; syncPayloadFromWizard(); });
+    wrap.querySelector('[data-wiz="fx-rate"]')?.addEventListener('input', (e) => { wizState.fxRateUsed = e.target.value === '' ? '' : Number(e.target.value); syncPayloadFromWizard(); });
+    wrap.querySelector('[data-wiz="split-wh"]')?.addEventListener('change', (e) => { wizState.splitWarehouses = e.target.checked; syncPayloadFromWizard(); });
     wrap.querySelectorAll('input[type="radio"]').forEach(r => { r.addEventListener('change', () => { wizState.generateJournalEntry = (r.value === 'yes' && r.checked); syncPayloadFromWizard(); }); });
   }
   renderWizard();
@@ -567,6 +582,26 @@ function appendAssistantNotice(text) {
   el.querySelector('.message-content').innerHTML = renderMarkdown(text);
   messagesEl.appendChild(el);
   scrollToBottom();
+}
+
+function formatExecutionResultHtml(result, fallbackJeNote) {
+  const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
+  const stockWarn = result?.stock_warning || result?.invoice?.stock_warning || '';
+  const warnItems = [...warnings, ...(stockWarn ? [stockWarn] : [])].filter(Boolean);
+  const inv = result?.invoice || {};
+  const summaryInv = inv.summary_invoice;
+  const splitInv = inv.warehouse_split_invoice;
+  let extra = '';
+  if (summaryInv || splitInv) {
+    extra += `<div style="margin-top:8px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px;line-height:1.7;">`;
+    if (summaryInv) extra += `<div><strong>الفاتورة الملخصة:</strong> ${escapeHtml(JSON.stringify(summaryInv))}</div>`;
+    if (splitInv) extra += `<div><strong>تفصيل المستودعات:</strong> ${escapeHtml(JSON.stringify(splitInv))}</div>`;
+    extra += `</div>`;
+  }
+  if (warnItems.length) {
+    extra += `<div class="step-warn-box" style="margin-top:8px;">${warnItems.map(w => `<div>• ${escapeHtml(String(w))}</div>`).join('')}</div>`;
+  }
+  return `<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح${escapeHtml(fallbackJeNote || '')}.</div>${extra}`;
 }
 
 async function handleAccountTableRowClick(row, proposal) {
@@ -663,7 +698,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     const invTypeLabel = (p.invoice_type === 'sale' || String(sourcePrompt || '').includes('مبيع')) ? 'بيع' : 'شراء';
     const invNo = p.invoice_number || proposal.title || `فاتورة ${invTypeLabel}`;
     const partyName = p.party_name || '-'; const date = p.invoice_date || '-'; const currency = p.currency || 'SYP';
-    const exchangeRate = p.exchange_rate || 1; const warehouse = p.warehouse_code || '-'; const totalAmount = p.total_amount ?? 0;
+    const exchangeRate = p.fx_rate_used ?? p.exchange_rate ?? 1; const warehouse = p.warehouse_code || '-'; const totalAmount = p.total_amount ?? 0;
     const lines = Array.isArray(p.lines) ? p.lines : []; const extraExpenses = p.extra_expenses || 0; const notes = p.notes || '';
     rowsHtml = `<div style="line-height:1.8;"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border);"><div><strong style="color:var(--dim); font-size:11px;">النوع / رقم الفاتورة</strong><br><span style="font-family:monospace; color:var(--accent);">فاتورة ${escapeHtml(invTypeLabel)} — ${escapeHtml(invNo)}</span></div><div><strong style="color:var(--dim); font-size:11px;">التاريخ</strong><br>${escapeHtml(date)}</div><div><strong style="color:var(--dim); font-size:11px;">الطرف</strong><br>${escapeHtml(partyName)}</div><div><strong style="color:var(--dim); font-size:11px;">المستودع</strong><br><span style="font-family:monospace;">${escapeHtml(warehouse)}</span></div><div><strong style="color:var(--dim); font-size:11px;">العملة</strong><br>${escapeHtml(currency)} <span style="color:var(--dim); font-size:10px;">(x${Number(exchangeRate).toFixed(4)})</span></div><div><strong style="color:var(--dim); font-size:11px;">الإجمالي</strong><br><strong style="color:var(--accent); font-size:15px;">${Number(totalAmount).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div></div>${lines.length > 0 ? `<strong style="display:block; margin:12px 0 8px; font-size:13px;">البنود (${lines.length}):</strong><div style="overflow-x:auto; max-height:220px; border:1px solid var(--border); border-radius:8px;"><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead style="background:var(--bg3); position:sticky; top:0;"><tr><th style="padding:8px; text-align:right; border-bottom:1px solid var(--border);">الصنف</th><th style="padding:8px; text-align:right; border-bottom:1px solid var(--border);">الوحدة</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">الكمية</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">السعر</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">خصم</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">الإجمالي</th></tr></thead><tbody>${lines.map(l => { const qty = Number(l.quantity || 0); const price = Number(l.unit_price || l.unit_cost || 0); const disc = Number(l.line_discount || 0); const lineTotal = (qty * price) - disc; return `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(l.item_code || l.item_name || '-')}</td><td style="padding:8px;">${escapeHtml(l.unit_name || '-')}</td><td style="padding:8px; text-align:center;">${qty.toLocaleString('en-US')}</td><td style="padding:8px; text-align:center;">${price.toLocaleString('en-US')}</td><td style="padding:8px; text-align:center;">${disc.toLocaleString('en-US')}</td><td style="padding:8px; text-align:center; font-weight:700;">${lineTotal.toLocaleString('en-US')}</td></tr>`; }).join('')}</tbody></table></div>` : '<div style="color:var(--dim); padding:10px;">لا توجد بنود</div>'}${extraExpenses > 0 ? `<div style="margin-top:10px; padding:8px; background:var(--bg); border-radius:6px; font-size:12px;">مصروفات إضافية: <strong>${Number(extraExpenses).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div>` : ''}${notes ? `<div style="margin-top:10px; padding:8px; background:var(--bg); border-radius:6px; font-size:12px; color:var(--dim);"><strong>ملاحظات:</strong> ${escapeHtml(notes)}</div>` : ''}</div>`;
   } else if (proposal.proposal_type === 'void_record') {
@@ -735,11 +770,14 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     const btn = e.target; btn.disabled = true; btn.textContent = 'جارٍ التنفيذ...';
     try {
       const baseUrl = state.backendUrl.replace(/\/+$/, '');
-      const res = await fetch(`${baseUrl}/api/execute-proposal`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ proposal, company_id: state.companyId }) });
+      const isDirectStockPost = proposal.proposal_type === 'stock_movement' && Boolean(proposal.payload?.direct_post);
+      const endpoint = isDirectStockPost ? `${baseUrl}/api/stock-movements/post` : `${baseUrl}/api/execute-proposal`;
+      const bodyPayload = isDirectStockPost ? { ...proposal.payload, company_id: state.companyId } : { proposal, company_id: state.companyId };
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyPayload) });
       const result = await res.json().catch(() => ({}));
       if (res.ok && result.ok) {
         const jeNote = proposal.payload?.generate_journal_entry ? ' (مع توليد القيد المحاسبي حسب اختيارك)' : ' (بدون توليد قيد تلقائي حسب اختيارك)';
-        proposalBox.innerHTML = `<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح${escapeHtml(jeNote)}.</div>`;
+        proposalBox.innerHTML = formatExecutionResultHtml(result, jeNote);
       } else { throw new Error(result.error || 'فشل تنفيذ العملية'); }
     } catch (err) { proposalBox.innerHTML = `<div class="proposal-status">خطأ في التنفيذ: ${escapeHtml(err.message)}</div>`; }
   });
@@ -894,6 +932,31 @@ function parseInvoiceIntentFromText(text) {
   return { invoiceType: isSale ? 'sale' : 'purchase', partyName, itemName, qty, currency };
 }
 
+function getBackendBase() { return String(state.backendUrl || '').replace(/\/+$/, ''); }
+
+async function fetchHistoricalFxRates(currency, dateStr) {
+  const base = getBackendBase();
+  if (!base) return [];
+  const q = new URLSearchParams({ currency: currency || 'USD', date: dateStr || new Date().toISOString().slice(0, 10) });
+  const res = await fetch(`${base}/api/fx/rates?${q.toString()}`);
+  const data = await res.json().catch(() => ({}));
+  return Array.isArray(data?.rates) ? data.rates : (Array.isArray(data?.data) ? data.data : []);
+}
+
+async function fetchStockCheckSale(itemCode, baseQty) {
+  const base = getBackendBase();
+  if (!base || !itemCode) return null;
+  const q = new URLSearchParams({ item_code: itemCode, base_qty: String(baseQty || 0), company_id: state.companyId });
+  const res = await fetch(`${base}/api/stock/check-sale?${q.toString()}`);
+  return res.json().catch(() => null);
+}
+
+window.erpWarehouseHelpers = {
+  summary: () => fetch(`${getBackendBase()}/api/warehouses/summary?company_id=${encodeURIComponent(state.companyId)}`).then(r => r.json()),
+  stockUnits: () => fetch(`${getBackendBase()}/api/warehouses/stock-units?company_id=${encodeURIComponent(state.companyId)}`).then(r => r.json()),
+  canDelete: (code) => fetch(`${getBackendBase()}/api/warehouses/can-delete?code=${encodeURIComponent(code)}&company_id=${encodeURIComponent(state.companyId)}`).then(r => r.json())
+};
+
 function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
   const p = proposal?.payload || {}; const parsed = parseInvoiceIntentFromText(sourcePrompt) || {};
   const isSale = p.invoice_type === 'sale' || parsed.invoiceType === 'sale';
@@ -908,6 +971,12 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
     unitValue: 1, settlementAccountCode: p.settlement_account_code || p.counterparty_account_code || p.primary_account_code || (isSale ? '131' : '221'),
     unitCount: parsed.qty || 1, selectedUnitName: 'قطعة', currency: (p.currency || parsed.currency || 'SYP').toUpperCase(),
     unitPrice: (Array.isArray(p.lines) && (p.lines[0]?.unit_price ?? p.lines[0]?.unit_cost)) || '', warehouseCode: p.warehouse_code || (state.knownWarehouses?.[0]?.code || 'WH-01'),
+    splitWarehouses: isSale ? Boolean(p.split_warehouses !== false) : false,
+    fxMode: p.fx_mode || 'none',
+    fxRateUsed: p.fx_rate_used ?? p.exchange_rate ?? '',
+    fxRateSourceId: p.fx_rate_source_id || '',
+    fxRatesList: [],
+    stockCheckResult: null,
     wantConvert: false, convertMode: 'none', convertValue: '', convertDirection: 'multiply', selectedRateId: null, generateJournalEntry: false
   };
   const container = document.createElement('div'); container.className = 'step-flow-card';
@@ -919,10 +988,7 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
     const missingPurchaseWarning = st.invoiceType === 'sale' && !hasPriorPurchaseForItem(st.itemName, st.itemCode);
     proposal.payload.invoice_type = st.invoiceType; proposal.payload.invoice_date = st.invoiceDate; proposal.payload.party_name = st.partyName; proposal.payload.party_code = st.partyCode;
     proposal.payload.party_kind = roleLabel === 'مورد وزبون' ? 'both' : st.partyKind; proposal.payload.primary_account_code = st.partyPrimaryAcc; proposal.payload.secondary_account_code = st.partySecondaryAcc;
-    
-    // ✅ الحل الجذري: استخدام الحساب الفعلي للشريك كحساب تسوية
     const settleAcc = (st.settlementAccountCode || st.partyPrimaryAcc || (st.invoiceType === 'sale' ? '131' : '221')).trim();
-    
     proposal.payload.warehouse_code = st.warehouseCode;
     proposal.payload.settlement_account_code = settleAcc;
     proposal.payload.counterparty_account_code = settleAcc;
@@ -930,10 +996,15 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
     proposal.payload.account_code = settleAcc;
     proposal.payload.currency = st.currency; proposal.payload.total_amount = totalAmount; proposal.payload.amount = totalAmount; proposal.payload.units = st.units;
     proposal.payload.missing_purchase_warning = missingPurchaseWarning; proposal.payload.generate_journal_entry = Boolean(st.generateJournalEntry);
-    if (st.wantConvert && st.convertMode !== 'none' && Number(st.convertValue) > 0) {
-      proposal.payload.conversion_mode = st.convertMode; proposal.payload.exchange_rate = Number(st.convertValue); proposal.payload.currency_rate_id = st.convertMode === 'daily_rate' ? st.selectedRateId : null;
-      if (st.convertMode === 'manual_factor') { proposal.payload.conversion_factor = Number(st.convertValue); proposal.payload.conversion_direction = st.convertDirection; }
-    } else { proposal.payload.conversion_mode = 'none'; proposal.payload.exchange_rate = 1; proposal.payload.currency_rate_id = null; }
+    proposal.payload.split_warehouses = st.invoiceType === 'sale' ? Boolean(st.splitWarehouses) : false;
+    proposal.payload.fx_mode = st.fxMode || 'none';
+    if (st.fxRateUsed !== '' && Number(st.fxRateUsed) > 0) {
+      proposal.payload.fx_rate_used = Number(st.fxRateUsed);
+      proposal.payload.exchange_rate = Number(st.fxRateUsed);
+    } else {
+      proposal.payload.exchange_rate = 1;
+    }
+    proposal.payload.fx_rate_source_id = st.fxRateSourceId || null;
     proposal.payload.lines = [{ item_name: st.itemName || 'مادة', item_code: st.itemCode || buildAutoCodeAndDuplicateInfo(st.itemName).suggestedCode, unit_name: st.selectedUnitName || st.units[0]?.unit_name || 'قطعة', unit_value: Number(st.unitValue || 1), quantity: Number(st.unitCount || 1), unit_price: Number(st.unitPrice || 0) }];
   }
 
@@ -942,7 +1013,6 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
     const dupInfo = buildAutoCodeAndDuplicateInfo(st.newItemName || st.itemName); if (!st.newItemCode) st.newItemCode = dupInfo.suggestedCode;
     const missingPurchase = st.invoiceType === 'sale' && st.itemName && !hasPriorPurchaseForItem(st.itemName, st.itemCode);
 
-    // ✅ فلترة ذكية للشركاء في المعالج المتدرج أيضاً
     const filteredPartners = partnersList.filter(pt => {
       const kind = String(pt.kind || '').toLowerCase();
       if (kind === 'both') return true;
@@ -1034,7 +1104,16 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
         <div class="step-field"><label>العملة</label><select data-inp="s3-curr">${AVAILABLE_CURRENCIES.map(c => `<option value="${c}" ${st.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
         <div class="step-field"><label>المستودع</label><select data-inp="s3-wh">${(state.knownWarehouses || []).map(w => `<option value="${escapeHtml(w.code)}" ${st.warehouseCode === w.code ? 'selected' : ''}>${escapeHtml(w.name || w.code)}</option>`).join('')}</select></div>
         <div class="step-field"><label>حساب التسوية القابل للترحيل</label><input type="text" list="settlement-acc-suggestions" data-inp="s3-settle" value="${escapeHtml(st.settlementAccountCode)}" placeholder="مثال: 221 (موردون) أو 131 (زبائن)"><datalist id="settlement-acc-suggestions"><option value="221">221 - الموردون</option><option value="131">131 - الزبائن / العملاء</option><option value="1110">1110 - الصندوق الرئيسي</option><option value="1115">1115 - المصرف</option></datalist></div>
+        <div class="step-field"><label>وضع الصرف (fx_mode)</label><select data-inp="s3-fxmode"><option value="none" ${st.fxMode === 'none' ? 'selected' : ''}>بدون تحويل (none)</option><option value="manual" ${st.fxMode === 'manual' ? 'selected' : ''}>يدوي (manual)</option><option value="historical_rate" ${st.fxMode === 'historical_rate' ? 'selected' : ''}>سعر تاريخي (historical_rate)</option></select></div>
+        <div class="step-field"><label>سعر الصرف المستخدم</label><input type="number" step="any" data-inp="s3-fxrate" value="${escapeHtml(String(st.fxRateUsed))}" placeholder="اختياري"></div>
       </div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        ${st.invoiceType === 'sale' ? `<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" data-inp="s3-splitwh" ${st.splitWarehouses ? 'checked' : ''}><span>تقسيم المبيع على المستودعات (split_warehouses)</span></label>` : ''}
+        ${st.invoiceType === 'sale' ? `<button type="button" class="btn-secondary-mini" data-act="check-stock-sale">فحص توفر المخزون</button>` : ''}
+        <button type="button" class="btn-secondary-mini" data-act="fetch-fx-rates">جلب أسعار الصرف التاريخية</button>
+      </div>
+      ${st.stockCheckResult ? `<div class="step-info-box">فحص المخزون: ${escapeHtml(JSON.stringify(st.stockCheckResult))}</div>` : ''}
+      ${st.fxRatesList.length > 0 ? `<div class="step-info-box"><strong>أسعار الصرف التاريخية (${escapeHtml(st.currency)}):</strong> ${st.fxRatesList.map(r => `<button type="button" class="btn-secondary-mini fx-pick-rate" data-id="${escapeHtml(String(r.id || ''))}" data-rate="${escapeHtml(String(r.rate ?? r.value ?? ''))}" style="margin:2px;">${escapeHtml(String(r.rate ?? r.value ?? ''))} — ${escapeHtml(String(r.created_at_damascus || r.created_at || r.id || ''))}</button>`).join('')}</div>` : ''}
       <div class="step-info-box">الإجمالي بالعملة (${escapeHtml(st.currency)}): <strong>${(Number(st.unitCount || 0) * Number(st.unitPrice || 0)).toLocaleString('en-US', { maximumFractionDigits: 4 })}</strong></div>
       <div class="step-nav-row"><button type="button" class="btn-reject" data-act="to-step-2">→ رجوع</button><button type="button" class="btn-approve" data-act="to-step-4">متابعة للمراجعة ←</button></div>
     </div>` : ''}
@@ -1060,7 +1139,6 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
   }
 
   function bindStepEvents() {
-    // ✅ الحل الجذري لمشكلة "حساب التسوية": تعيين الحساب الفعلي للشريك فوراً
     container.querySelectorAll('.st-partner-row').forEach(tr => {
       tr.addEventListener('click', () => {
         const pt = state.knownPartners[Number(tr.dataset.idx)];
@@ -1070,19 +1148,12 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
         st.partyKind = pt.kind || st.partyKind;
         st.partyPrimaryAcc = pt.primary_account_code || '221';
         st.partySecondaryAcc = pt.secondary_account_code || '131';
-        
-        if (st.invoiceType === 'purchase') {
-          st.settlementAccountCode = st.partyPrimaryAcc;
-        } else {
-          st.settlementAccountCode = st.partySecondaryAcc;
-        }
-        
+        st.settlementAccountCode = st.invoiceType === 'purchase' ? st.partyPrimaryAcc : st.partySecondaryAcc;
         st.partyConfirmed = true;
         st.step = 2;
         renderStep();
       });
     });
-    
     container.querySelector('[data-act="open-add-partner"]')?.addEventListener('click', () => { st.showAddPartner = !st.showAddPartner; if (!st.newPartnerCode) st.newPartnerCode = generateAutoSupplierCode(); renderStep(); });
     container.querySelector('[data-inp="np-name"]')?.addEventListener('input', (e) => { st.newPartnerName = e.target.value; });
     container.querySelector('[data-inp="np-kind"]')?.addEventListener('change', (e) => { st.newPartnerKind = e.target.value; });
@@ -1142,6 +1213,27 @@ function buildStepwiseInvoiceWidget(proposal, sourcePrompt) {
     container.querySelector('[data-inp="s3-price"]')?.addEventListener('input', (e) => { st.unitPrice = e.target.value === '' ? '' : Number(e.target.value); renderStep(); });
     container.querySelector('[data-inp="s3-settle"]')?.addEventListener('input', (e) => { st.settlementAccountCode = e.target.value; syncProposalPayload(); });
     container.querySelector('[data-inp="s3-wh"]')?.addEventListener('change', (e) => { st.warehouseCode = e.target.value; syncProposalPayload(); });
+    container.querySelector('[data-inp="s3-fxmode"]')?.addEventListener('change', (e) => { st.fxMode = e.target.value; syncProposalPayload(); });
+    container.querySelector('[data-inp="s3-fxrate"]')?.addEventListener('input', (e) => { st.fxRateUsed = e.target.value === '' ? '' : Number(e.target.value); syncProposalPayload(); });
+    container.querySelector('[data-inp="s3-splitwh"]')?.addEventListener('change', (e) => { st.splitWarehouses = e.target.checked; syncProposalPayload(); });
+    container.querySelector('[data-act="check-stock-sale"]')?.addEventListener('click', async () => {
+      const uObj = st.units.find(u => u.unit_name === st.selectedUnitName);
+      const baseQty = Number(st.unitCount || 0) * Number(uObj?.conversion_factor || 1);
+      st.stockCheckResult = await fetchStockCheckSale(st.itemCode || buildAutoCodeAndDuplicateInfo(st.itemName).suggestedCode, baseQty);
+      renderStep();
+    });
+    container.querySelector('[data-act="fetch-fx-rates"]')?.addEventListener('click', async () => {
+      st.fxRatesList = await fetchHistoricalFxRates(st.currency, st.invoiceDate);
+      renderStep();
+    });
+    container.querySelectorAll('.fx-pick-rate').forEach(btn => {
+      btn.addEventListener('click', () => {
+        st.fxMode = 'historical_rate';
+        st.fxRateUsed = Number(btn.dataset.rate || 0) || '';
+        st.fxRateSourceId = btn.dataset.id || '';
+        renderStep();
+      });
+    });
     container.querySelectorAll('input[type="radio"]').forEach(r => { r.addEventListener('change', () => { st.generateJournalEntry = (r.value === 'yes' && r.checked); syncProposalPayload(); }); });
   }
   renderStep(); return container;
@@ -1185,12 +1277,12 @@ window.renderProposalCard = function(assistantContentElement, proposal, sourcePr
       }
       try {
         const baseUrl = state.backendUrl.replace(/\/+$/, '');
-        const res = await fetch(`${baseUrl}/api/execute-proposal`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ proposal: { ...normalizedProposal, proposal_type: 'invoice', payload: { ...normalizedProposal.payload, invoice_type: normalizedProposal.payload?.invoice_type || 'purchase', invoice_date: normalizedProposal.payload?.invoice_date || new Date().toISOString().slice(0, 10), settlement_account_code: normalizedProposal.payload?.settlement_account_code || normalizedProposal.payload?.primary_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), counterparty_account_code: normalizedProposal.payload?.counterparty_account_code || normalizedProposal.payload?.settlement_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), payment_account_code: normalizedProposal.payload?.payment_account_code || normalizedProposal.payload?.settlement_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), account_code: normalizedProposal.payload?.account_code || normalizedProposal.payload?.settlement_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), total_amount: Number(normalizedProposal.payload?.total_amount ?? normalizedProposal.payload?.amount ?? 0), lines: (Array.isArray(normalizedProposal.payload?.lines) && normalizedProposal.payload.lines.length) ? normalizedProposal.payload.lines.map(l => ({ item_code: l.item_code || 'ITEM-01', item_name: l.item_name || l.item_code || 'مادة', unit_name: l.unit_name || 'قطعة', quantity: Number(l.quantity || 1), unit_price: Number(l.unit_price ?? l.unit_cost ?? 0), line_discount: Number(l.line_discount || 0) })) : [{ item_code: 'ITEM-01', item_name: 'مادة', unit_name: 'قطعة', quantity: 1, unit_price: Number(normalizedProposal.payload?.total_amount ?? normalizedProposal.payload?.amount ?? 0), line_discount: 0 }] } }, company_id: state.companyId }) });
+        const res = await fetch(`${baseUrl}/api/execute-proposal`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ proposal: { ...normalizedProposal, proposal_type: 'invoice', payload: { ...normalizedProposal.payload, invoice_type: normalizedProposal.payload?.invoice_type || 'purchase', invoice_date: normalizedProposal.payload?.invoice_date || new Date().toISOString().slice(0, 10), split_warehouses: (normalizedProposal.payload?.invoice_type || 'purchase') === 'sale' ? Boolean(normalizedProposal.payload?.split_warehouses !== false) : false, fx_mode: normalizedProposal.payload?.fx_mode || 'none', fx_rate_used: normalizedProposal.payload?.fx_rate_used ?? normalizedProposal.payload?.exchange_rate ?? null, fx_rate_source_id: normalizedProposal.payload?.fx_rate_source_id || null, settlement_account_code: normalizedProposal.payload?.settlement_account_code || normalizedProposal.payload?.primary_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), counterparty_account_code: normalizedProposal.payload?.counterparty_account_code || normalizedProposal.payload?.settlement_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), payment_account_code: normalizedProposal.payload?.payment_account_code || normalizedProposal.payload?.settlement_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), account_code: normalizedProposal.payload?.account_code || normalizedProposal.payload?.settlement_account_code || (normalizedProposal.payload?.invoice_type === 'sale' ? '131' : '221'), total_amount: Number(normalizedProposal.payload?.total_amount ?? normalizedProposal.payload?.amount ?? 0), lines: (Array.isArray(normalizedProposal.payload?.lines) && normalizedProposal.payload.lines.length) ? normalizedProposal.payload.lines.map(l => ({ item_code: l.item_code || 'ITEM-01', item_name: l.item_name || l.item_code || 'مادة', unit_name: l.unit_name || 'قطعة', quantity: Number(l.quantity || 1), unit_price: Number(l.unit_price ?? l.unit_cost ?? 0), line_discount: Number(l.line_discount || 0) })) : [{ item_code: 'ITEM-01', item_name: 'مادة', unit_name: 'قطعة', quantity: 1, unit_price: Number(normalizedProposal.payload?.total_amount ?? normalizedProposal.payload?.amount ?? 0), line_discount: 0 }] } }, company_id: state.companyId }) });
         const result = await res.json().catch(() => ({}));
         if (res.ok && result.ok) {
           const jeTxt = pl.generate_journal_entry ? 'مع توليد القيد المحاسبي' : 'بدون توليد قيد محاسبي';
           const warnTxt = pl.missing_purchase_warning ? ' — تنبيه: لا يوجد شراء سابق' : '';
-          box.innerHTML = `<div class="proposal-status">تم تنفيذ الفاتورة (${escapeHtml(jeTxt)})${escapeHtml(warnTxt)}.</div>`;
+          box.innerHTML = formatExecutionResultHtml(result, ` (${jeTxt}${warnTxt})`);
         } else { throw new Error(result.error || 'تعذر تنفيذ الفاتورة'); }
       } catch (err) { box.innerHTML = `<div class="proposal-status">تنبيه خادم: ${escapeHtml(err.message)}</div>`; }
     });
