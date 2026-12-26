@@ -98,8 +98,11 @@ dialog h2{margin-bottom:16px;font-size:20px}
 .proposal-body{color:var(--text);font-size:13px;background:var(--bg3);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:12px;line-height:1.7}
 .proposal-row{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:4px 0;font-size:12px}
 .proposal-row:last-child{border-bottom:none}
-.proposal-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:10px}
-.proposal-fields input{width:100%;padding:8px 10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px}
+.proposal-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.proposal-field{display:flex;flex-direction:column;gap:4px}
+.proposal-field label{font-size:11px;color:var(--dim)}
+.proposal-fields input,.proposal-fields select{width:100%;padding:8px 10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;outline:none}
+.proposal-fields input:focus,.proposal-fields select:focus{border-color:var(--accent)}
 .proposal-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn-approve{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;transition:background .15s}
 .btn-approve:hover:not(:disabled){background:var(--accent2)}
@@ -270,6 +273,50 @@ function resolvePartnerRoleLabel(partnerObj) {
   if (kindVal === 'supplier' || kindVal === 'مورد') return 'مورد';
   if (kindVal === 'customer' || kindVal === 'زبون' || kindVal === 'عميل') return 'زبون';
   return partnerObj.kind || '-';
+}
+
+function buildAccountEditableFieldsHtml(proposal) {
+  const p = proposal.payload || {};
+  const isUpdate = proposal.proposal_type === 'update_account';
+  const descValue = p.description_ar ?? p.description ?? p.notes ?? '';
+  const fields = Array.isArray(proposal.editable_fields) && proposal.editable_fields.length
+    ? proposal.editable_fields
+    : [
+        { key: 'code', label: 'رقم / رمز الحساب', type: 'text', value: p.code || '', required: true },
+        { key: 'name', label: isUpdate ? 'اسم الحساب الجديد' : 'اسم الحساب', type: 'text', value: p.name || '', required: true },
+        { key: 'description_ar', label: 'وصف الحساب', type: 'text', value: descValue, required: false },
+        { key: 'type', label: 'نوع الحساب', type: 'select', value: p.type || 'asset', options: ['asset', 'liability', 'equity', 'revenue', 'expense'], required: true },
+        { key: 'normal', label: 'طبيعة الحساب', type: 'select', value: p.normal || 'debit', options: ['debit', 'credit'], required: true },
+        { key: 'parent_code', label: 'رمز الحساب الأب (اختياري)', type: 'text', value: p.parent_code || '', required: false },
+      ];
+
+  return `<div class="proposal-fields">${fields.map(f => {
+    const key = String(f.key || '');
+    const label = String(f.label || key);
+    const val = f.value ?? p[key] ?? (key === 'description_ar' ? descValue : '');
+    if (f.type === 'select' && Array.isArray(f.options)) {
+      const opts = f.options.map(o => `<option value="${escapeHtml(String(o))}" ${String(o) === String(val) ? 'selected' : ''}>${escapeHtml(String(o))}</option>`).join('');
+      return `<div class="proposal-field"><label>${escapeHtml(label)}</label><select data-acc-field="${escapeHtml(key)}">${opts}</select></div>`;
+    }
+    return `<div class="proposal-field"><label>${escapeHtml(label)}</label><input type="${escapeHtml(f.type || 'text')}" data-acc-field="${escapeHtml(key)}" value="${escapeHtml(String(val))}" placeholder="${escapeHtml(label)}" ${f.required ? 'required' : ''}></div>`;
+  }).join('')}</div>`;
+}
+
+function collectAccountFieldsFromBox(proposalBox, basePayload = {}) {
+  const readField = (key, fallback = '') => {
+    const el = proposalBox.querySelector(`[data-acc-field="${key}"]`);
+    return el ? String(el.value ?? '').trim() : fallback;
+  };
+  const descriptionAr = readField('description_ar', readField('description', basePayload.description_ar || basePayload.description || basePayload.notes || ''));
+  return {
+    ...basePayload,
+    code: readField('code', basePayload.code || ''),
+    name: readField('name', basePayload.name || ''),
+    description_ar: descriptionAr,
+    type: readField('type', basePayload.type || 'asset'),
+    normal: readField('normal', basePayload.normal || 'debit'),
+    parent_code: readField('parent_code', basePayload.parent_code || '') || null,
+  };
 }
 
 function harvestReferenceEntities(data) {
@@ -688,7 +735,8 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     assistantContentElement.appendChild(proposalBox); return;
   }
   
-  const p = proposal.payload || {}; let rowsHtml = '';
+  const p = proposal.payload || {}; let rowsHtml = ''; let editableFieldsHtml = '';
+  const isAccountProposal = proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account';
   if (proposal.proposal_type === 'journal_entry') {
     rowsHtml = `<div><strong>البيان:</strong> ${escapeHtml(p.description || proposal.title || '')}</div><div><strong>التاريخ:</strong> ${escapeHtml(p.entry_date || '')} | <strong>العملة:</strong> ${escapeHtml(p.currency || '')}</div>${(p.lines || []).map(l => `<div class="proposal-row"><span>حساب: ${escapeHtml(l.account_code)} ${l.notes ? '| ' + escapeHtml(l.notes) : ''}</span><span>مدين: ${l.debit || 0} | دائن: ${l.credit || 0}</span></div>`).join('')}`;
   } else if (proposal.proposal_type === 'stock_movement') {
@@ -709,9 +757,11 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
   } else if (proposal.proposal_type === 'add_partner_account') {
     const roleText = resolvePartnerRoleLabel({ kind: p.secondary_kind, primary_account_code: 'P', secondary_account_code: 'S' });
     rowsHtml = `<div><strong>الشريك:</strong> ${escapeHtml(p.partner_name || '-')} ${p.partner_code ? `(${escapeHtml(p.partner_code)})` : ''}</div><div><strong>الصفة بعد الربط:</strong> <span class="role-tag dual">${escapeHtml(roleText)}</span></div>${p.parent_account_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.parent_account_code)}</div>` : ''}`;
-  } else if (proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account') {
-    const isUpdate = proposal.proposal_type === 'update_account';
-    rowsHtml = `<div><strong>رمز الحساب:</strong> ${escapeHtml(p.code || '')}</div><div><strong>الاسم${isUpdate ? ' الجديد' : ''}:</strong> ${escapeHtml(p.name || '')}</div><div><strong>النوع:</strong> ${escapeHtml(p.type || '')} | <strong>الطبيعة:</strong> ${escapeHtml(p.normal || '')}</div>${p.description ? `<div><strong>الوصف:</strong> ${escapeHtml(p.description)}</div>` : ''}`;
+  } else if (isAccountProposal) {
+    const descVal = p.description_ar ?? p.description ?? p.notes ?? '';
+    rowsHtml = proposal.question ? `<div style="margin-bottom:8px;white-space:pre-line;">${escapeHtml(proposal.question)}</div>` : '';
+    rowsHtml += `<div><strong>رمز الحساب:</strong> ${escapeHtml(p.code || '')} | <strong>الاسم:</strong> ${escapeHtml(p.name || '')}</div><div><strong>النوع:</strong> ${escapeHtml(p.type || '')} | <strong>الطبيعة:</strong> ${escapeHtml(p.normal || '')}</div>${descVal ? `<div><strong>الوصف:</strong> ${escapeHtml(descVal)}</div>` : ''}`;
+    editableFieldsHtml = buildAccountEditableFieldsHtml(proposal);
   } else if (proposal.proposal_type === 'create_warehouse' || proposal.proposal_type === 'update_warehouse') {
     const isUpdate = proposal.proposal_type === 'update_warehouse';
     rowsHtml = `<div><strong>رمز المستودع:</strong> ${escapeHtml(p.code || '')}</div><div><strong>الاسم${isUpdate ? ' الجديد' : ''}:</strong> ${escapeHtml(p.name || '')}</div>${p.inventory_account_code ? `<div><strong>حساب المخزون:</strong> ${escapeHtml(p.inventory_account_code)}</div>` : ''}`;
@@ -759,7 +809,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     assistantContentElement.appendChild(proposalBox); return;
   } else { return; }
 
-  proposalBox.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || 'مقترح عملية جاهز للتنفيذ')}</div><div class="proposal-body">${rowsHtml}</div><div class="wizard-slot"></div><div class="proposal-actions"><button type="button" class="btn-approve" id="approve-btn">${escapeHtml(proposal.button_label || 'اعتماد وتنفيذ')}</button><button type="button" class="btn-reject" id="reject-btn">رفض</button></div>`;
+  proposalBox.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || 'مقترح عملية جاهز للتنفيذ')}</div><div class="proposal-body">${rowsHtml}</div>${editableFieldsHtml}<div class="wizard-slot"></div><div class="proposal-actions"><button type="button" class="btn-approve" id="approve-btn">${escapeHtml(proposal.button_label || 'اعتماد وتنفيذ')}</button><button type="button" class="btn-reject" id="reject-btn">رفض</button></div>`;
   
   if (proposal.proposal_type === 'invoice' || proposal.proposal_type === 'purchase_invoice') {
     const wizWidget = buildInvoiceInteractiveWizard(proposal, sourcePrompt);
@@ -772,7 +822,31 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       const baseUrl = state.backendUrl.replace(/\/+$/, '');
       const isDirectStockPost = proposal.proposal_type === 'stock_movement' && Boolean(proposal.payload?.direct_post);
       const endpoint = isDirectStockPost ? `${baseUrl}/api/stock-movements/post` : `${baseUrl}/api/execute-proposal`;
-      const bodyPayload = isDirectStockPost ? { ...proposal.payload, company_id: state.companyId } : { proposal, company_id: state.companyId };
+      let finalProposal = proposal;
+      let pendingActionToSend = null;
+      let selectedCodeToSend = null;
+      if (isAccountProposal) {
+        const mergedPayload = collectAccountFieldsFromBox(proposalBox, proposal.payload || {});
+        if (!mergedPayload.code || !mergedPayload.name) {
+          throw new Error('يرجى إدخال رمز الحساب واسم الحساب قبل الاعتماد.');
+        }
+        finalProposal = { ...proposal, payload: mergedPayload };
+        if (proposal.proposal_type === 'update_account') {
+          selectedCodeToSend = mergedPayload.code;
+          pendingActionToSend = {
+            action: 'update_account',
+            new_name: mergedPayload.name,
+            new_description_ar: mergedPayload.description_ar,
+          };
+        }
+      }
+      const bodyPayload = isDirectStockPost
+        ? { ...proposal.payload, company_id: state.companyId }
+        : {
+            proposal: finalProposal,
+            ...(pendingActionToSend ? { pending_action: pendingActionToSend, selected_code: selectedCodeToSend } : {}),
+            company_id: state.companyId,
+          };
       const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyPayload) });
       const result = await res.json().catch(() => ({}));
       if (res.ok && result.ok) {
