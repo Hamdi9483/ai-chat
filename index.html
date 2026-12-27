@@ -319,6 +319,47 @@ function collectAccountFieldsFromBox(proposalBox, basePayload = {}) {
   };
 }
 
+function buildPartnerEditableFieldsHtml(proposal) {
+  const p = proposal.payload || {};
+  const fields = Array.isArray(proposal.editable_fields) && proposal.editable_fields.length
+    ? proposal.editable_fields
+    : [
+        { key: 'name', label: 'اسم الشريك', type: 'text', value: p.name || '', required: true },
+        { key: 'kind', label: 'صفة الشريك', type: 'select', value: p.kind || 'supplier', options: ['supplier', 'customer', 'both'], required: true },
+        { key: 'parent_code', label: 'رمز الحساب الرئيسي', type: 'text', value: p.parent_code || ((p.kind === 'customer') ? '1200' : '2100'), required: true },
+        { key: 'account_code', label: 'رمز الحساب الفرعي (اختياري)', type: 'text', value: p.account_code || '', required: false },
+      ];
+
+  return `<div class="proposal-fields">${fields.map(f => {
+    const key = String(f.key || '');
+    const label = String(f.label || key);
+    const val = f.value ?? p[key] ?? '';
+    if (f.type === 'select' && Array.isArray(f.options)) {
+      const opts = f.options.map(o => `<option value="${escapeHtml(String(o))}" ${String(o) === String(val) ? 'selected' : ''}>${escapeHtml(String(o))}</option>`).join('');
+      return `<div class="proposal-field"><label>${escapeHtml(label)}</label><select data-partner-field="${escapeHtml(key)}">${opts}</select></div>`;
+    }
+    return `<div class="proposal-field"><label>${escapeHtml(label)}</label><input type="${escapeHtml(f.type || 'text')}" data-partner-field="${escapeHtml(key)}" value="${escapeHtml(String(val))}" placeholder="${escapeHtml(label)}" ${f.required ? 'required' : ''}></div>`;
+  }).join('')}</div>`;
+}
+
+function collectPartnerFieldsFromBox(proposalBox, basePayload = {}) {
+  const readField = (key, fallback = '') => {
+    const el = proposalBox.querySelector(`[data-partner-field="${key}"]`);
+    return el ? String(el.value ?? '').trim() : fallback;
+  };
+  const kind = readField('kind', basePayload.kind || 'supplier');
+  const parentCode = readField('parent_code', basePayload.parent_code || (kind === 'customer' ? '1200' : '2100')) || (kind === 'customer' ? '1200' : '2100');
+  const accountCode = readField('account_code', basePayload.account_code || '') || null;
+  return {
+    ...basePayload,
+    name: readField('name', basePayload.name || basePayload.partner_name || ''),
+    kind,
+    parent_code: parentCode,
+    account_code: accountCode,
+    create_subaccount: basePayload.create_subaccount !== false,
+  };
+}
+
 function harvestReferenceEntities(data) {
   const proposal = data?.proposal; const p = proposal?.payload || {};
   if (proposal?.proposal_type === 'entity_list' && Array.isArray(p.rows)) {
@@ -346,13 +387,14 @@ function harvestReferenceEntities(data) {
       }
     }
   }
-  if (proposal?.proposal_type === 'create_partner' || proposal?.proposal_type === 'update_partner') {
-    if (p.name) {
-      const idx = state.knownPartners.findIndex(x => (p.code && x.code === p.code) || x.name === p.name);
+  if (proposal?.proposal_type === 'create_partner' || proposal?.proposal_type === 'create_partner_with_account' || proposal?.proposal_type === 'update_partner') {
+    const partnerName = p.name || p.partner_name;
+    if (partnerName) {
+      const idx = state.knownPartners.findIndex(x => (p.code && x.code === p.code) || x.name === partnerName);
       const entry = {
-        code: p.code || (idx >= 0 ? state.knownPartners[idx].code : `PRT-${Date.now().toString().slice(-4)}`),
-        name: p.name, kind: p.kind || 'supplier', phone: p.phone || '',
-        primary_account_code: p.primary_account_code || (idx >= 0 ? state.knownPartners[idx].primary_account_code : ''),
+        code: p.code || p.account_code || (idx >= 0 ? state.knownPartners[idx].code : `PRT-${Date.now().toString().slice(-4)}`),
+        name: partnerName, kind: p.kind || 'supplier', phone: p.phone || '',
+        primary_account_code: p.account_code || p.primary_account_code || (idx >= 0 ? state.knownPartners[idx].primary_account_code : ''),
         secondary_account_code: p.secondary_account_code || (idx >= 0 ? state.knownPartners[idx].secondary_account_code : ''),
         notes: p.notes || ''
       };
@@ -648,7 +690,7 @@ function formatExecutionResultHtml(result, fallbackJeNote) {
   if (warnItems.length) {
     extra += `<div class="step-warn-box" style="margin-top:8px;">${warnItems.map(w => `<div>• ${escapeHtml(String(w))}</div>`).join('')}</div>`;
   }
-  return `<div class="proposal-status">تم تنفيذ العملية وترحيلها بنجاح${escapeHtml(fallbackJeNote || '')}.</div>${extra}`;
+  return `<div class="proposal-status">${escapeHtml(result?.message || 'تم تنفيذ العملية وترحيلها بنجاح')}${escapeHtml(fallbackJeNote || '')}.</div>${extra}`;
 }
 
 async function handleAccountTableRowClick(row, proposal) {
@@ -737,6 +779,7 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
   
   const p = proposal.payload || {}; let rowsHtml = ''; let editableFieldsHtml = '';
   const isAccountProposal = proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account';
+  const isPartnerProposal = proposal.proposal_type === 'create_partner' || proposal.proposal_type === 'create_partner_with_account' || proposal.proposal_type === 'update_partner';
   if (proposal.proposal_type === 'journal_entry') {
     rowsHtml = `<div><strong>البيان:</strong> ${escapeHtml(p.description || proposal.title || '')}</div><div><strong>التاريخ:</strong> ${escapeHtml(p.entry_date || '')} | <strong>العملة:</strong> ${escapeHtml(p.currency || '')}</div>${(p.lines || []).map(l => `<div class="proposal-row"><span>حساب: ${escapeHtml(l.account_code)} ${l.notes ? '| ' + escapeHtml(l.notes) : ''}</span><span>مدين: ${l.debit || 0} | دائن: ${l.credit || 0}</span></div>`).join('')}`;
   } else if (proposal.proposal_type === 'stock_movement') {
@@ -751,9 +794,11 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
     rowsHtml = `<div style="line-height:1.8;"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border);"><div><strong style="color:var(--dim); font-size:11px;">النوع / رقم الفاتورة</strong><br><span style="font-family:monospace; color:var(--accent);">فاتورة ${escapeHtml(invTypeLabel)} — ${escapeHtml(invNo)}</span></div><div><strong style="color:var(--dim); font-size:11px;">التاريخ</strong><br>${escapeHtml(date)}</div><div><strong style="color:var(--dim); font-size:11px;">الطرف</strong><br>${escapeHtml(partyName)}</div><div><strong style="color:var(--dim); font-size:11px;">المستودع</strong><br><span style="font-family:monospace;">${escapeHtml(warehouse)}</span></div><div><strong style="color:var(--dim); font-size:11px;">العملة</strong><br>${escapeHtml(currency)} <span style="color:var(--dim); font-size:10px;">(x${Number(exchangeRate).toFixed(4)})</span></div><div><strong style="color:var(--dim); font-size:11px;">الإجمالي</strong><br><strong style="color:var(--accent); font-size:15px;">${Number(totalAmount).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div></div>${lines.length > 0 ? `<strong style="display:block; margin:12px 0 8px; font-size:13px;">البنود (${lines.length}):</strong><div style="overflow-x:auto; max-height:220px; border:1px solid var(--border); border-radius:8px;"><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead style="background:var(--bg3); position:sticky; top:0;"><tr><th style="padding:8px; text-align:right; border-bottom:1px solid var(--border);">الصنف</th><th style="padding:8px; text-align:right; border-bottom:1px solid var(--border);">الوحدة</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">الكمية</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">السعر</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">خصم</th><th style="padding:8px; text-align:center; border-bottom:1px solid var(--border);">الإجمالي</th></tr></thead><tbody>${lines.map(l => { const qty = Number(l.quantity || 0); const price = Number(l.unit_price || l.unit_cost || 0); const disc = Number(l.line_discount || 0); const lineTotal = (qty * price) - disc; return `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(l.item_code || l.item_name || '-')}</td><td style="padding:8px;">${escapeHtml(l.unit_name || '-')}</td><td style="padding:8px; text-align:center;">${qty.toLocaleString('en-US')}</td><td style="padding:8px; text-align:center;">${price.toLocaleString('en-US')}</td><td style="padding:8px; text-align:center;">${disc.toLocaleString('en-US')}</td><td style="padding:8px; text-align:center; font-weight:700;">${lineTotal.toLocaleString('en-US')}</td></tr>`; }).join('')}</tbody></table></div>` : '<div style="color:var(--dim); padding:10px;">لا توجد بنود</div>'}${extraExpenses > 0 ? `<div style="margin-top:10px; padding:8px; background:var(--bg); border-radius:6px; font-size:12px;">مصروفات إضافية: <strong>${Number(extraExpenses).toLocaleString('en-US')} ${escapeHtml(currency)}</strong></div>` : ''}${notes ? `<div style="margin-top:10px; padding:8px; background:var(--bg); border-radius:6px; font-size:12px; color:var(--dim);"><strong>ملاحظات:</strong> ${escapeHtml(notes)}</div>` : ''}</div>`;
   } else if (proposal.proposal_type === 'void_record') {
     rowsHtml = `<div><strong>نوع السجل:</strong> ${escapeHtml(p.entity_type || '')}</div><div><strong>رقم السجل:</strong> ${escapeHtml(String(p.record_id || ''))}</div><div><strong>السبب:</strong> ${escapeHtml(p.void_reason || '')}</div>`;
-  } else if (proposal.proposal_type === 'create_partner' || proposal.proposal_type === 'update_partner') {
+  } else if (isPartnerProposal) {
+    const partnerName = p.name || p.partner_name || '-';
     const roleText = resolvePartnerRoleLabel(p); const isDual = roleText === 'مورد وزبون';
-    rowsHtml = `<div><strong>الاسم:</strong> ${escapeHtml(p.name || '-')}</div><div><strong>النوع:</strong> <span class="role-tag ${isDual ? 'dual' : ''}">${escapeHtml(roleText)}</span></div>${p.phone ? `<div><strong>الهاتف:</strong> ${escapeHtml(p.phone)}</div>` : ''}${p.primary_account_code ? `<div><strong>الحساب الأولي:</strong> ${escapeHtml(p.primary_account_code)}</div>` : ''}${p.secondary_account_code ? `<div><strong>الحساب الثانوي المرتبط:</strong> ${escapeHtml(p.secondary_account_code)}</div>` : ''}${p.primary_parent_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.primary_parent_code)}</div>` : ''}${p.notes ? `<div><strong>ملاحظات:</strong> ${escapeHtml(p.notes)}</div>` : ''}`;
+    rowsHtml = `${proposal.question ? `<div style="margin-bottom:8px;white-space:pre-line;">${escapeHtml(proposal.question)}</div>` : ''}<div><strong>الاسم:</strong> ${escapeHtml(partnerName)}</div><div><strong>النوع:</strong> <span class="role-tag ${isDual ? 'dual' : ''}">${escapeHtml(roleText)}</span></div>${p.phone ? `<div><strong>الهاتف:</strong> ${escapeHtml(p.phone)}</div>` : ''}${p.account_code ? `<div><strong>الحساب الفرعي:</strong> ${escapeHtml(p.account_code)}</div>` : ''}${p.primary_account_code ? `<div><strong>الحساب الأولي:</strong> ${escapeHtml(p.primary_account_code)}</div>` : ''}${p.secondary_account_code ? `<div><strong>الحساب الثانوي المرتبط:</strong> ${escapeHtml(p.secondary_account_code)}</div>` : ''}${p.parent_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.parent_code)}</div>` : ''}${p.primary_parent_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.primary_parent_code)}</div>` : ''}${p.notes ? `<div><strong>ملاحظات:</strong> ${escapeHtml(p.notes)}</div>` : ''}`;
+    editableFieldsHtml = buildPartnerEditableFieldsHtml(proposal);
   } else if (proposal.proposal_type === 'add_partner_account') {
     const roleText = resolvePartnerRoleLabel({ kind: p.secondary_kind, primary_account_code: 'P', secondary_account_code: 'S' });
     rowsHtml = `<div><strong>الشريك:</strong> ${escapeHtml(p.partner_name || '-')} ${p.partner_code ? `(${escapeHtml(p.partner_code)})` : ''}</div><div><strong>الصفة بعد الربط:</strong> <span class="role-tag dual">${escapeHtml(roleText)}</span></div>${p.parent_account_code ? `<div><strong>الحساب الأب:</strong> ${escapeHtml(p.parent_account_code)}</div>` : ''}`;
@@ -839,6 +884,12 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
             new_description_ar: mergedPayload.description_ar,
           };
         }
+      } else if (isPartnerProposal) {
+        const mergedPayload = collectPartnerFieldsFromBox(proposalBox, proposal.payload || {});
+        if (!mergedPayload.name) {
+          throw new Error('يرجى إدخال اسم الشريك قبل الاعتماد.');
+        }
+        finalProposal = { ...proposal, payload: mergedPayload };
       }
       const bodyPayload = isDirectStockPost
         ? { ...proposal.payload, company_id: state.companyId }
@@ -850,7 +901,10 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
       const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyPayload) });
       const result = await res.json().catch(() => ({}));
       if (res.ok && result.ok) {
-        const jeNote = proposal.payload?.generate_journal_entry ? ' (مع توليد القيد المحاسبي حسب اختيارك)' : ' (بدون توليد قيد تلقائي حسب اختيارك)';
+        if (isPartnerProposal) {
+          harvestReferenceEntities({ proposal: finalProposal });
+        }
+        const jeNote = proposal.payload?.generate_journal_entry ? ' (مع توليد القيد المحاسبي حسب اختيارك)' : '';
         proposalBox.innerHTML = formatExecutionResultHtml(result, jeNote);
       } else { throw new Error(result.error || 'فشل تنفيذ العملية'); }
     } catch (err) { proposalBox.innerHTML = `<div class="proposal-status">خطأ في التنفيذ: ${escapeHtml(err.message)}</div>`; }
@@ -1333,7 +1387,8 @@ if (typeof origHarvest === 'function') {
 const origRenderProposalCard = window.renderProposalCard;
 window.renderProposalCard = function(assistantContentElement, proposal, sourcePrompt) {
   if (!proposal || typeof proposal !== 'object') return;
-  const intent = parseInvoiceIntentFromText(sourcePrompt);
+  const isPartnerType = proposal.proposal_type === 'create_partner' || proposal.proposal_type === 'create_partner_with_account' || proposal.proposal_type === 'update_partner';
+  const intent = isPartnerType ? null : parseInvoiceIntentFromText(sourcePrompt);
   const isInvoiceProposal = proposal.proposal_type === 'invoice' || proposal.proposal_type === 'purchase_invoice' || Boolean(intent);
   if (isInvoiceProposal) {
     const resolvedInvType = proposal.payload?.invoice_type || intent?.invoiceType || (proposal.proposal_type === 'purchase_invoice' ? 'purchase' : 'purchase');
@@ -1369,3 +1424,4 @@ window.renderProposalCard = function(assistantContentElement, proposal, sourcePr
 </script>
 </body>
 </html>
+```[cite: 1]
