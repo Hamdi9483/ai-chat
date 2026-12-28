@@ -362,15 +362,6 @@ function collectPartnerFieldsFromBox(proposalBox, basePayload = {}) {
 
 function harvestReferenceEntities(data) {
   const proposal = data?.proposal; const p = proposal?.payload || {};
-  if (proposal?.proposal_type === 'select_partner' && Array.isArray(p.rows)) {
-    for (const r of p.rows) {
-      if (!r || !r.name) continue;
-      const codeVal = String(r.code ?? r.id ?? '');
-      const idx = state.knownPartners.findIndex(x => (codeVal && String(x.code) === codeVal) || x.name === r.name);
-      const merged = { ...(idx >= 0 ? state.knownPartners[idx] : {}), ...r, code: codeVal || (idx >= 0 ? state.knownPartners[idx].code : '') };
-      if (idx >= 0) state.knownPartners[idx] = merged; else state.knownPartners.push(merged);
-    }
-  }
   if (proposal?.proposal_type === 'entity_list' && Array.isArray(p.rows)) {
     const et = String(p.entity_type || '');
     if (et.includes('شريك') || et.includes('مورد') || et.includes('زبون') || et.includes('عميل')) {
@@ -761,14 +752,10 @@ async function handleAccountTableRowClick(row, proposal) {
   }
 
   const cols = Array.isArray(proposal?.payload?.columns) ? proposal.payload.columns : [];
-  const entityType = proposal?.payload?.entity_type || (proposal?.proposal_type === 'select_partner' ? 'الشركاء' : 'العناصر');
-  const parts = cols.length
-    ? cols.map(c => `${c.label}: ${row[c.key] ?? '-'}`).join('، ')
-    : `الرمز: ${row.code ?? row.id ?? '-'}، الاسم: ${row.name ?? '-'}، النوع: ${row.kind ?? row.type ?? '-'}`;
+  const entityType = proposal?.payload?.entity_type || 'العناصر';
+  const parts = cols.map(c => `${c.label}: ${row[c.key] ?? '-'}`).join('، ');
   const primaryName = row.name || row[cols[0]?.key] || '';
-  const pendingKind = proposal?.payload?.pending_action?.kind || row.kind || '';
-  const kindSuffix = pendingKind ? ` [صفة: ${pendingKind}]` : '';
-  handleSend(`[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (${parts})${kindSuffix}`);
+  handleSend(`[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (${parts})`);
 }
 
 function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
@@ -863,55 +850,6 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
         proposalBox.innerHTML = `<div class="proposal-status">تم اختيار ${escapeHtml(String(primaryName))}</div>`;
         handleSend(`${cleanBase}\n[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (${parts})`);
       });
-    });
-    assistantContentElement.appendChild(proposalBox); return;
-  } else if (proposal.proposal_type === 'select_partner') {
-    const rows = Array.isArray(p.rows) ? p.rows : [];
-    const pendingKind = p.pending_action?.kind || '';
-    const requestedName = p.pending_action?.requested_name || '';
-    const thead = `<tr><th></th><th>المعرف / الرمز</th><th>اسم الشريك</th><th>الصفة</th></tr>`;
-    const tbody = rows.length ? rows.map((r, idx) => {
-      const conf = r.confidence !== false;
-      const roleStr = resolvePartnerRoleLabel({ kind: r.kind || r.type || pendingKind, primary_account_code: r.primary_account_code, secondary_account_code: r.secondary_account_code });
-      return `<tr data-idx="${idx}" class="entity-row partner-select-row"><td><span class="conf-badge ${conf ? 'yes' : 'maybe'}" title="${conf ? 'متأكد' : 'غير متأكد'}">${conf ? '✓' : '?'}</span></td><td>${escapeHtml(String(r.code ?? r.id ?? '-'))}</td><td><strong>${escapeHtml(String(r.name ?? '-'))}</strong></td><td><span class="role-tag ${roleStr === 'مورد وزبون' ? 'dual' : ''}">${escapeHtml(roleStr)}</span></td></tr>`;
-    }).join('') : `<tr><td colspan="4" class="entity-empty">لا توجد شركاء مسجّلون لعرضهم</td></tr>`;
-    const yesCount = rows.filter(r => r.confidence !== false).length;
-    const maybeCount = rows.length - yesCount;
-    rowsHtml = `<div style="line-height:1.8;"><div>${escapeHtml(proposal.question || 'اختر شريكاً من القائمة لربط/إنشاء حسابه:')}</div><div class="entity-hint"><span class="conf-badge yes" style="display:inline-flex;width:18px;height:18px;font-size:11px;">✓</span><b>متأكد</b> (${yesCount}) &nbsp;&nbsp;<span class="conf-badge maybe" style="display:inline-flex;width:18px;height:18px;font-size:11px;">?</span><b>غير متأكد</b> (${maybeCount}) — اضغط على أي صف لاختياره</div><div class="entity-table-wrap"><table class="entity-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div></div>`;
-    const createNewBtnHtml = requestedName ? `<button type="button" class="btn-secondary-mini" id="create-new-partner-from-list-btn">إنشاء شريك جديد باسم "${escapeHtml(requestedName)}"</button>` : `<button type="button" class="btn-secondary-mini" id="create-new-partner-from-list-btn">+ إنشاء شريك جديد</button>`;
-    proposalBox.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || 'اختر الشريك')}</div><div class="proposal-body">${rowsHtml}</div><div class="proposal-actions">${createNewBtnHtml}<button type="button" class="btn-reject" id="reject-partner-list-btn">إلغاء</button></div>`;
-    proposalBox.querySelectorAll('.partner-select-row').forEach(tr => {
-      tr.addEventListener('click', () => {
-        const idx = Number(tr.dataset.idx);
-        const row = rows[idx];
-        if (!row) return;
-        const cleanBase = String(sourcePrompt || '').split('\n[تحديد المستخدم]:')[0].trim();
-        const partnerId = row.id ?? row.code ?? '-';
-        const partnerName = row.name ?? '-';
-        const kindTag = pendingKind || row.kind || '';
-        const parts = `الرمز: ${partnerId}، الاسم: ${partnerName}`;
-        proposalBox.innerHTML = `<div class="proposal-status">تم اختيار الشريك ${escapeHtml(String(partnerName))}</div>`;
-        handleSend(`${cleanBase}\n[تحديد المستخدم]: اخترت الشريك: ${partnerName} (${parts})${kindTag ? ` [صفة: ${kindTag}]` : ''}`);
-      });
-    });
-    proposalBox.querySelector('#create-new-partner-from-list-btn')?.addEventListener('click', () => {
-      const syntheticProposal = {
-        proposal_type: 'create_partner_with_account',
-        title: 'مراجعة وتأكيد إضافة الشريك وحسابه',
-        question: 'سيتم إنشاء/تحديث سجل الشريك في partners وربط حسابه الفرعي تلقائياً عند الاعتماد:',
-        payload: {
-          name: requestedName || '',
-          kind: pendingKind || 'customer',
-          parent_code: (pendingKind === 'supplier') ? '2100' : '1200',
-          create_subaccount: true,
-        },
-      };
-      proposalBox.remove();
-      renderProposalCard(assistantContentElement, syntheticProposal, sourcePrompt);
-    });
-    proposalBox.querySelector('#reject-partner-list-btn')?.addEventListener('click', () => {
-      pendingAccountAction = null;
-      proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم إلغاء الطلب.</div>';
     });
     assistantContentElement.appendChild(proposalBox); return;
   } else { return; }
