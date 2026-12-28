@@ -362,6 +362,15 @@ function collectPartnerFieldsFromBox(proposalBox, basePayload = {}) {
 
 function harvestReferenceEntities(data) {
   const proposal = data?.proposal; const p = proposal?.payload || {};
+  if (proposal?.proposal_type === 'select_partner' && Array.isArray(p.rows)) {
+    for (const r of p.rows) {
+      if (!r || !r.name) continue;
+      const codeVal = String(r.code ?? r.id ?? '');
+      const idx = state.knownPartners.findIndex(x => (codeVal && String(x.code) === codeVal) || x.name === r.name);
+      const merged = { ...(idx >= 0 ? state.knownPartners[idx] : {}), ...r, code: codeVal || (idx >= 0 ? state.knownPartners[idx].code : '') };
+      if (idx >= 0) state.knownPartners[idx] = merged; else state.knownPartners.push(merged);
+    }
+  }
   if (proposal?.proposal_type === 'entity_list' && Array.isArray(p.rows)) {
     const et = String(p.entity_type || '');
     if (et.includes('شريك') || et.includes('مورد') || et.includes('زبون') || et.includes('عميل')) {
@@ -851,6 +860,108 @@ function renderProposalCard(assistantContentElement, proposal, sourcePrompt) {
         handleSend(`${cleanBase}\n[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (${parts})`);
       });
     });
+    assistantContentElement.appendChild(proposalBox); return;
+  } else if (proposal.proposal_type === 'select_partner') {
+    let rows = Array.isArray(p.rows) && p.rows.length ? p.rows : (Array.isArray(state.knownPartners) ? state.knownPartners : []);
+    const requestedName = String(p.pending_action?.requested_name || '').trim();
+    const cleanBase = String(sourcePrompt || '').split('\n[تحديد المستخدم]:')[0].trim();
+
+    const sendAccountChoice = (partnerName, partnerId, role) => {
+      const roleAr = role === 'supplier' ? 'مورد' : 'زبون';
+      const parentCode = role === 'supplier' ? '2100' : '1200';
+      proposalBox.innerHTML = `<div class="proposal-status">تم اختيار إنشاء حساب ${escapeHtml(roleAr)} للشريك: ${escapeHtml(partnerName)}</div>`;
+      handleSend(`${cleanBase}\n[تحديد المستخدم]: إنشاء حساب جديد (${roleAr}, kind=${role}, parent_code=${parentCode}) للشريك: ${partnerName} (الرمز: ${partnerId})`);
+    };
+
+    const tbody = rows.length
+      ? rows.map((r, idx) => {
+          const id = r.code ?? r.id ?? (idx + 1);
+          const name = r.name ?? '-';
+          const currentRole = resolvePartnerRoleLabel(r);
+          return `
+            <tr>
+              <td>${escapeHtml(String(id))}</td>
+              <td><strong>${escapeHtml(String(name))}</strong></td>
+              <td><span class="role-tag">${escapeHtml(currentRole)}</span></td>
+              <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary-mini p-make-supplier" data-idx="${idx}">+ حساب مورد</button>
+                <button type="button" class="btn-secondary-mini p-make-customer" data-idx="${idx}">+ حساب زبون</button>
+              </td>
+            </tr>`;
+        }).join('')
+      : `<tr><td colspan="4" class="entity-empty">لا توجد شركاء مسجّلون</td></tr>`;
+
+    proposalBox.innerHTML = `
+      <div class="proposal-title"><span>${escapeHtml(proposal.title || 'الشركاء — إنشاء حساب جديد')}</span><button type="button" class="btn-secondary-mini" id="refresh-partners-btn">تحديث القائمة</button></div>
+      <div class="proposal-body">
+        <div style="margin-bottom:8px;">${escapeHtml(proposal.question || 'اختر الشريك ثم حدد نوع الحساب الجديد:')}</div>
+        <div class="entity-table-wrap">
+          <table class="entity-table">
+            <thead><tr><th>الرمز</th><th>الاسم</th><th>الصفة الحالية</th><th>إنشاء حساب</th></tr></thead>
+            <tbody>${tbody}</tbody>
+          </table>
+        </div>
+        <div class="proposal-fields" style="margin-top:10px;margin-bottom:0;">
+          <input type="text" id="new-partner-acc-name" value="${escapeHtml(requestedName)}" placeholder="اسم شريك جديد (اختياري)" />
+        </div>
+      </div>
+      <div class="proposal-actions">
+        <button type="button" class="btn-approve" id="new-partner-supplier-btn">شريك جديد: حساب مورد</button>
+        <button type="button" class="btn-approve" id="new-partner-customer-btn">شريك جديد: حساب زبون</button>
+        <button type="button" class="btn-reject" id="cancel-select-partner-btn">إلغاء</button>
+      </div>`;
+
+    proposalBox.querySelectorAll('.p-make-supplier').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = rows[Number(btn.dataset.idx)];
+        if (r) sendAccountChoice(String(r.name ?? ''), String(r.code ?? r.id ?? ''), 'supplier');
+      });
+    });
+
+    proposalBox.querySelectorAll('.p-make-customer').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = rows[Number(btn.dataset.idx)];
+        if (r) sendAccountChoice(String(r.name ?? ''), String(r.code ?? r.id ?? ''), 'customer');
+      });
+    });
+
+    proposalBox.querySelector('#new-partner-supplier-btn')?.addEventListener('click', () => {
+      const nameVal = (proposalBox.querySelector('#new-partner-acc-name')?.value || '').trim();
+      if (!nameVal) return alert('اكتب اسم الشريك الجديد أولاً.');
+      sendAccountChoice(nameVal, 'NEW', 'supplier');
+    });
+
+    proposalBox.querySelector('#new-partner-customer-btn')?.addEventListener('click', () => {
+      const nameVal = (proposalBox.querySelector('#new-partner-acc-name')?.value || '').trim();
+      if (!nameVal) return alert('اكتب اسم الشريك الجديد أولاً.');
+      sendAccountChoice(nameVal, 'NEW', 'customer');
+    });
+
+    proposalBox.querySelector('#refresh-partners-btn')?.addEventListener('click', async () => {
+      const btn = proposalBox.querySelector('#refresh-partners-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التحديث...'; }
+      try {
+        const baseUrl = state.backendUrl.replace(/\/+$/, '');
+        const res = await fetch(`${baseUrl}/api/partners?company_id=${encodeURIComponent(state.companyId)}`);
+        const data = await res.json().catch(() => ({}));
+        const list = Array.isArray(data?.partners) ? data.partners : (Array.isArray(data?.rows) ? data.rows : (Array.isArray(data?.data) ? data.data : []));
+        if (list.length) {
+          state.knownPartners = list;
+          saveState();
+          proposal.payload = { ...(proposal.payload || {}), rows: list };
+          proposalBox.remove();
+          renderProposalCard(assistantContentElement, proposal, sourcePrompt);
+          return;
+        }
+      } catch (e) {}
+      if (btn) { btn.disabled = false; btn.textContent = 'تحديث القائمة'; }
+    });
+
+    proposalBox.querySelector('#cancel-select-partner-btn')?.addEventListener('click', () => {
+      pendingAccountAction = null;
+      proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم الإلغاء.</div>';
+    });
+
     assistantContentElement.appendChild(proposalBox); return;
   } else { return; }
 
@@ -1424,4 +1535,3 @@ window.renderProposalCard = function(assistantContentElement, proposal, sourcePr
 </script>
 </body>
 </html>
-
