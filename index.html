@@ -1,671 +1,740 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الوكيل الذكي v11 - تصميم المبرمج حمدي إدلبي</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
-<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
-<style>
-:root{--bg:#0a0a0a;--bg2:#121212;--bg3:#1c1c1c;--hover:#262626;--border:#333333;--text:#f5f5f5;--dim:#9e9e9e;--accent:#ffffff;--accent2:#d4d4d4;--accent-text:#0a0a0a;--user:#262626;--user-text:#ffffff;--bot:#141414;--danger:#a3a3a3;--shadow:0 4px 24px rgba(0,0,0,.6);}
-body.light{--bg:#f4f4f4;--bg2:#ffffff;--bg3:#eaeaea;--hover:#dcdcdc;--border:#cccccc;--text:#111111;--dim:#595959;--accent:#111111;--accent2:#333333;--accent-text:#ffffff;--user:#1a1a1a;--user-text:#ffffff;--bot:#ffffff;--danger:#404040;--shadow:0 4px 24px rgba(0,0,0,.08);}
-*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
-body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;transition:background .2s,color .2s}
-.sidebar{width:260px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;transition:transform .3s,margin-right .3s;flex-shrink:0}
-.sidebar.hidden{margin-right:-260px}
-.sidebar-header{padding:16px}
-.new-chat-btn{width:100%;padding:12px;background:var(--accent);color:var(--accent-text);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:15px;font-weight:700;font-family:inherit;transition:background .2s}
-.new-chat-btn:hover{background:var(--accent2)}
-.chat-list{flex:1;overflow-y:auto;padding:8px}
-.chat-item{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .15s}
-.chat-item:hover{background:var(--hover)}
-.chat-item.active{background:var(--bg3);border:1px solid var(--border)}
-.chat-item-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
-.chat-item-del{background:none;border:none;color:var(--dim);cursor:pointer;padding:4px;border-radius:4px;opacity:0;transition:opacity .15s,color .15s;font-family:inherit;font-size:12px}
-.chat-item:hover .chat-item-del{opacity:1}
-.chat-item-del:hover{color:var(--text)}
-.sidebar-footer{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px}
-.sidebar-footer button{flex:1;padding:10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:background .15s}
-.sidebar-footer button:hover{background:var(--hover)}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{height:60px;padding:0 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
-.icon-btn{background:none;border:1px solid transparent;color:var(--text);cursor:pointer;padding:8px 12px;border-radius:8px;font-size:16px;font-family:inherit;transition:background .15s}
-.icon-btn:hover{background:var(--hover);border-color:var(--border)}
-.model-select{flex:1;max-width:340px;padding:8px 12px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;outline:none}
-.messages{flex:1;overflow-y:auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
-.message{display:flex;gap:12px;max-width:860px;width:100%;margin:0 auto;animation:fade .3s ease}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
-.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-.message.user .avatar{background:var(--user);color:var(--user-text)}
-.message.assistant .avatar{background:var(--bg3);color:var(--text)}
-.message-content{flex:1;min-width:0;padding:12px 16px;border-radius:12px;line-height:1.75;font-size:15px;word-wrap:break-word;overflow-wrap:break-word}
-.message.user .message-content{background:var(--user);color:var(--user-text);border:1px solid var(--border)}
-.message.assistant .message-content{background:var(--bot);border:1px solid var(--border)}
-.message-content p{margin:8px 0}.message-content p:first-child{margin-top:0}.message-content p:last-child{margin-bottom:0}
-.message-content pre{background:#0d0d0d;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:10px 0;direction:ltr;text-align:left;position:relative;color:#e5e5e5}
-.message-content code{font-family:'Fira Code',Consolas,monospace;font-size:13px;direction:ltr;unicode-bidi:embed}
-.message-content :not(pre)>code{background:rgba(128,128,128,.2);padding:2px 6px;border-radius:4px}
-.message-content ul,.message-content ol{padding-right:24px;margin:8px 0}
-.message-content a{color:var(--text);text-decoration:underline}
-.message-content blockquote{border-right:3px solid var(--dim);padding-right:12px;margin:10px 0;color:var(--dim)}
-.code-copy{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;opacity:0;transition:opacity .15s;font-family:inherit}
-.message-content pre:hover .code-copy{opacity:1}
-.error-banner{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-size:14px}
-.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
-.agent-avatar-large{width:110px;height:110px;border-radius:50%;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:18px;overflow:hidden;box-shadow:var(--shadow);animation:agentFloat 3s ease-in-out infinite}
-.agent-avatar-large img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%)}
-@keyframes agentFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.empty-title{font-size:28px;font-weight:800;margin-bottom:8px;color:var(--text)}
-.empty-subtitle{color:var(--dim);font-size:15px;margin-bottom:8px;line-height:1.7;max-width:520px}
-.welcome-list{color:var(--dim);font-size:14px;margin:14px 0 28px;text-align:right;max-width:440px;line-height:1.9}
-.welcome-list li{list-style:none;padding-right:4px}
-.welcome-list li::before{content:'-';color:var(--text);margin-left:8px;font-size:12px}
-.agent-signature{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-top:10px;padding:6px 14px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);letter-spacing:.3px}
-.agent-signature img{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--border);filter:grayscale(100%)}
-.agent-signature strong{color:var(--text);font-weight:700}
-.suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;max-width:640px;width:100%}
-.suggestion{padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:right;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .15s,background .15s}
-.suggestion:hover{border-color:var(--text);background:var(--hover)}
-.input-area{padding:16px;border-top:1px solid var(--border);background:var(--bg2)}
-.input-form{max-width:860px;margin:0 auto;display:flex;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:8px;transition:border-color .15s}
-.input-form:focus-within{border-color:var(--text)}
-.input-form textarea{flex:1;background:none;border:none;color:var(--text);font-size:15px;font-family:inherit;resize:none;outline:none;padding:8px;max-height:200px;min-height:24px;line-height:1.5}
-.send-btn{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);border-radius:8px;padding:0 16px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;transition:background .15s,opacity .15s;flex-shrink:0}
-.send-btn:hover:not(:disabled){background:var(--accent2)}
-.send-btn:disabled{opacity:.5;cursor:not-allowed}
-.footer-note{text-align:center;font-size:11px;color:var(--dim);margin-top:8px}
-dialog{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:16px;padding:24px;max-width:480px;width:calc(100% - 32px);font-family:inherit}
-dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
-dialog h2{margin-bottom:16px;font-size:20px}
-.dialog-field{margin-bottom:16px}
-.dialog-field label{display:block;margin-bottom:6px;font-size:13px;color:var(--dim)}
-.dialog-field input{width:100%;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;font-family:inherit;font-size:14px;outline:none;direction:ltr;text-align:left}
-.dialog-field input:focus{border-color:var(--text)}
-.dialog-hint{font-size:12px;color:var(--dim);margin-top:6px}
-.dialog-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:20px}
-.btn{padding:10px 20px;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:inherit;font-size:14px;transition:background .15s}
-.btn:hover{background:var(--hover)}
-.btn-primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.btn-primary:hover{background:var(--accent2)}
-.proposal-card{background:var(--bg2);border:1px solid var(--border);padding:14px;border-radius:10px;margin-top:12px}
-.proposal-title{font-weight:700;color:var(--text);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.proposal-body{color:var(--text);font-size:13px;background:var(--bg3);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:12px;line-height:1.7}
-.proposal-actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn-approve{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit}
-.btn-reject{background:var(--bg3);color:var(--dim);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
-.btn-secondary-mini{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit}
-.btn-secondary-mini:hover{background:var(--hover)}
-.proposal-status{color:var(--text);font-weight:700;font-size:13px;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px}
-.entity-table-wrap{overflow-x:auto;max-height:360px;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-top:8px}
-.entity-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
-.entity-table thead{background:var(--bg3);position:sticky;top:0;z-index:1}
-.entity-table thead th{padding:10px 12px;border-bottom:1px solid var(--border);font-weight:700;color:var(--text);font-size:12px}
-.entity-table tbody tr{cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
-.entity-table tbody tr:hover{background:var(--hover)}
-.entity-table tbody td{padding:10px 12px;color:var(--text)}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--hover)}
-@media (max-width:768px){.sidebar{position:fixed;top:0;right:0;bottom:0;z-index:100;box-shadow:var(--shadow)}.sidebar.hidden{margin-right:0;transform:translateX(100%)}.empty-title{font-size:22px}.messages{padding:16px 12px}.agent-avatar-large{width:90px;height:90px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الوكيل الذكي v13 - تصميم المبرمج حمدي إدلبي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #0a0a0a; --bg2: #121212; --bg3: #1c1c1c; --hover: #262626;
+            --border: #333333; --text: #f5f5f5; --dim: #9e9e9e;
+            --accent: #ffffff; --accent2: #d4d4d4; --accent-text: #0a0a0a;
+            --user: #262626; --user-text: #ffffff; --bot: #141414;
+            --danger: #a3a3a3; --shadow: 0 4px 24px rgba(0,0,0,.6);
+        }
+        body.light {
+            --bg: #f4f4f4; --bg2: #ffffff; --bg3: #eaeaea; --hover: #dcdcdc;
+            --border: #cccccc; --text: #111111; --dim: #595959;
+            --accent: #111111; --accent2: #333333; --accent-text: #ffffff;
+            --user: #1a1a1a; --user-text: #ffffff; --bot: #ffffff;
+            --danger: #404040; --shadow: 0 4px 24px rgba(0,0,0,.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg); color: var(--text);
+            display: flex; height: 100vh; overflow: hidden;
+            transition: background .2s, color .2s;
+        }
+        .sidebar {
+            width: 260px; background: var(--bg2); border-left: 1px solid var(--border);
+            display: flex; flex-direction: column; transition: transform .3s, margin-right .3s; flex-shrink: 0;
+        }
+        .sidebar.hidden { margin-right: -260px; }
+        .sidebar-header { padding: 16px; }
+        .new-chat-btn {
+            width: 100%; padding: 12px; background: var(--accent); color: var(--accent-text);
+            border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+            font-size: 15px; font-weight: 700; font-family: inherit; transition: background .2s;
+        }
+        .new-chat-btn:hover { background: var(--accent2); }
+        .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
+        .chat-item {
+            padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: background .15s;
+        }
+        .chat-item:hover { background: var(--hover); }
+        .chat-item.active { background: var(--bg3); border: 1px solid var(--border); }
+        .chat-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+        .chat-item-del {
+            background: none; border: none; color: var(--dim); cursor: pointer;
+            padding: 4px; border-radius: 4px; opacity: 0; transition: opacity .15s, color .15s; font-family: inherit; font-size: 12px;
+        }
+        .chat-item:hover .chat-item-del { opacity: 1; }
+        .chat-item-del:hover { color: var(--text); }
+        .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+        .sidebar-footer button {
+            flex: 1; padding: 10px; background: var(--bg3); color: var(--text);
+            border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+            font-size: 13px; font-family: inherit; transition: background .15s;
+        }
+        .sidebar-footer button:hover { background: var(--hover); }
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar {
+            height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid var(--border); background: var(--bg2); flex-shrink: 0;
+        }
+        .icon-btn {
+            background: none; border: 1px solid transparent; color: var(--text);
+            cursor: pointer; padding: 8px 12px; border-radius: 8px; font-size: 16px;
+            font-family: inherit; transition: background .15s;
+        }
+        .icon-btn:hover { background: var(--hover); border-color: var(--border); }
+        .model-select {
+            flex: 1; max-width: 340px; padding: 8px 12px; background: var(--bg3);
+            color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+            font-size: 13px; font-family: inherit; cursor: pointer; outline: none;
+        }
+        .messages { flex: 1; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
+        .message { display: flex; gap: 12px; max-width: 860px; width: 100%; margin: 0 auto; animation: fade .3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+            flex-shrink: 0; overflow: hidden; border: 1px solid var(--border);
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+        .message.user .avatar { background: var(--user); color: var(--user-text); }
+        .message.assistant .avatar { background: var(--bg3); color: var(--text); }
+        .message-content {
+            flex: 1; min-width: 0; padding: 12px 16px; border-radius: 12px;
+            line-height: 1.75; font-size: 15px; word-wrap: break-word; overflow-wrap: break-word;
+        }
+        .message.user .message-content { background: var(--user); color: var(--user-text); border: 1px solid var(--border); }
+        .message.assistant .message-content { background: var(--bot); border: 1px solid var(--border); }
+        .message-content p { margin: 8px 0; }
+        .message-content p:first-child { margin-top: 0; }
+        .message-content p:last-child { margin-bottom: 0; }
+        .message-content pre {
+            background: #0d0d0d; border: 1px solid var(--border); border-radius: 8px;
+            padding: 12px; overflow-x: auto; margin: 10px 0; direction: ltr; text-align: left;
+            position: relative; color: #e5e5e5;
+        }
+        .message-content code { font-family: 'Fira Code', Consolas, monospace; font-size: 13px; direction: ltr; unicode-bidi: embed; }
+        .message-content :not(pre) > code { background: rgba(128,128,128,.2); padding: 2px 6px; border-radius: 4px; }
+        .message-content ul, .message-content ol { padding-right: 24px; margin: 8px 0; }
+        .message-content a { color: var(--text); text-decoration: underline; }
+        .message-content blockquote { border-right: 3px solid var(--dim); padding-right: 12px; margin: 10px 0; color: var(--dim); }
+        .code-copy {
+            position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.25); color: #fff; padding: 4px 8px;
+            border-radius: 4px; cursor: pointer; font-size: 11px; opacity: 0; transition: opacity .15s; font-family: inherit;
+        }
+        .message-content pre:hover .code-copy { opacity: 1; }
+        .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
+        .agent-avatar-large {
+            width: 110px; height: 110px; border-radius: 50%; background: var(--bg3);
+            border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 700; margin-bottom: 18px; overflow: hidden;
+            box-shadow: var(--shadow); animation: agentFloat 3s ease-in-out infinite;
+        }
+        .agent-avatar-large img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
+        @keyframes agentFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .empty-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+        .empty-subtitle { color: var(--dim); font-size: 15px; margin-bottom: 8px; line-height: 1.7; max-width: 520px; }
+        .welcome-list { color: var(--dim); font-size: 14px; margin: 14px 0 28px; text-align: right; max-width: 440px; line-height: 1.9; }
+        .welcome-list li { list-style: none; padding-right: 4px; }
+        .welcome-list li::before { content: '-'; color: var(--text); margin-left: 8px; font-size: 12px; }
+        .agent-signature {
+            display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim);
+            margin-top: 10px; padding: 6px 14px; border-radius: 20px; background: var(--bg3);
+            border: 1px solid var(--border); letter-spacing: .3px;
+        }
+        .agent-signature img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); filter: grayscale(100%); }
+        .agent-signature strong { color: var(--text); font-weight: 700; }
+        .suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; max-width: 640px; width: 100%; }
+        .suggestion {
+            padding: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+            cursor: pointer; text-align: right; color: var(--text); font-size: 14px; font-family: inherit;
+            transition: border-color .15s, background .15s;
+        }
+        .suggestion:hover { border-color: var(--text); background: var(--hover); }
+        .input-area { padding: 16px; border-top: 1px solid var(--border); background: var(--bg2); }
+        .input-form {
+            max-width: 860px; margin: 0 auto; display: flex; gap: 8px; background: var(--bg3);
+            border: 1px solid var(--border); border-radius: 12px; padding: 8px; transition: border-color .15s;
+        }
+        .input-form:focus-within { border-color: var(--text); }
+        .input-form textarea {
+            flex: 1; background: none; border: none; color: var(--text); font-size: 15px;
+            font-family: inherit; resize: none; outline: none; padding: 8px; max-height: 200px;
+            min-height: 24px; line-height: 1.5;
+        }
+        .send-btn {
+            background: var(--accent); color: var(--accent-text); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 700;
+            font-family: inherit; transition: background .15s, opacity .15s; flex-shrink: 0;
+        }
+        .send-btn:hover:not(:disabled) { background: var(--accent2); }
+        .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .footer-note { text-align: center; font-size: 11px; color: var(--dim); margin-top: 8px; }
+        dialog {
+            border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+            border-radius: 16px; padding: 24px; max-width: 480px; width: calc(100% - 32px); font-family: inherit;
+        }
+        dialog::backdrop { background: rgba(0,0,0,.75); backdrop-filter: blur(4px); }
+        dialog h2 { margin-bottom: 16px; font-size: 20px; }
+        .dialog-field { margin-bottom: 16px; }
+        .dialog-field label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+        .dialog-field input {
+            width: 100%; padding: 10px 12px; background: var(--bg3); border: 1px solid var(--border);
+            color: var(--text); border-radius: 8px; font-family: inherit; font-size: 14px;
+            outline: none; direction: ltr; text-align: left;
+        }
+        .dialog-field input:focus { border-color: var(--text); }
+        .dialog-hint { font-size: 12px; color: var(--dim); margin-top: 6px; }
+        .dialog-actions { display: flex; gap: 8px; justify-content: flex-start; margin-top: 20px; }
+        .btn {
+            padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border);
+            background: var(--bg3); color: var(--text); font-family: inherit; font-size: 14px; transition: background .15s;
+        }
+        .btn:hover { background: var(--hover); }
+        .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent2); }
+        .proposal-card { background: var(--bg2); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-top: 12px; }
+        .proposal-title {
+            font-weight: 700; color: var(--text); margin-bottom: 8px; padding-bottom: 6px;
+            border-bottom: 1px solid var(--border); font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .proposal-body {
+            color: var(--text); font-size: 13px; background: var(--bg3); border: 1px solid var(--border);
+            padding: 10px; border-radius: 8px; margin-bottom: 12px; line-height: 1.7;
+        }
+        .proposal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-approve {
+            background: var(--accent); color: var(--accent-text); border: 1px solid var(--border);
+            padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; font-family: inherit;
+        }
+        .btn-reject {
+            background: var(--bg3); color: var(--dim); border: 1px solid var(--border);
+            padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit;
+        }
+        .btn-secondary-mini {
+            background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+            padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: inherit;
+        }
+        .btn-secondary-mini:hover { background: var(--hover); }
+        .proposal-status {
+            color: var(--text); font-weight: 700; font-size: 13px; padding: 10px;
+            background: var(--bg3); border: 1px solid var(--border); border-radius: 6px;
+        }
+        .entity-table-wrap { overflow-x: auto; max-height: 360px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); margin-top: 8px; }
+        .entity-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; }
+        .entity-table thead { background: var(--bg3); position: sticky; top: 0; z-index: 1; }
+        .entity-table thead th { padding: 10px 12px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--text); font-size: 12px; }
+        .entity-table tbody tr { cursor: pointer; transition: background .15s; border-bottom: 1px solid var(--border); }
+        .entity-table tbody tr:hover { background: var(--hover); }
+        .entity-table tbody td { padding: 10px 12px; color: var(--text); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--hover); }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; box-shadow: var(--shadow); }
+            .sidebar.hidden { margin-right: 0; transform: translateX(100%); }
+            .empty-title { font-size: 22px; }
+            .messages { padding: 16px 12px; }
+            .agent-avatar-large { width: 90px; height: 90px; }
+        }
+    </style>
 </head>
 <body>
-<aside class="sidebar hidden" id="sidebar">
-  <div class="sidebar-header"><button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button></div>
-  <div class="chat-list" id="chatList"></div>
-  <div class="sidebar-footer">
-    <button id="settingsBtn">الإعدادات</button>
-    <button id="themeBtn">الوضع الفاتح</button>
-  </div>
-</aside>
 
-<main class="main">
-  <header class="topbar">
-    <button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button>
-    <select class="model-select" id="modelSelect"></select>
-  </header>
-  <div class="messages" id="messages"></div>
-  <div class="input-area">
-    <form class="input-form" id="chatForm">
-      <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
-      <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
-    </form>
-    <div class="footer-note"></div>
-  </div>
-</main>
-
-<dialog id="settingsDialog">
-  <h2>الإعدادات</h2>
-  <div class="dialog-field">
-    <label for="backendUrlInput">رابط الخادم الوسيط (Worker URL)</label>
-    <input type="url" id="backendUrlInput" placeholder="https://your-worker.workers.dev">
-    <div class="dialog-hint">الصق رابط الـ Worker الذي نشرته على Cloudflare</div>
-  </div>
-  <div class="dialog-field">
-    <label for="companyIdInput">معرف الشركة (Company UUID)</label>
-    <input type="text" id="companyIdInput" placeholder="00000000-0000-0000-0000-000000000000">
-    <div class="dialog-hint">معرّف الشركة لعزل البيانات</div>
-  </div>
-  <div class="dialog-actions">
-    <button class="btn btn-primary" id="saveSettings">حفظ</button>
-    <button class="btn" id="cancelSettings">إلغاء</button>
-  </div>
-</dialog>
-
-<script>
-const BACKEND_URL = "https://workers-playground-broad-dawn-56ff.accessexpert2020.workers.dev";
-const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
-const AGENT_IMAGE = "assets/me.jpeg";
-const USER_IMAGE = "assets/user.png";
-const DEFAULT_MODEL = "openrouter/free";
-
-const state = {
-  backendUrl: localStorage.getItem("or_backend_url") || BACKEND_URL,
-  companyId: localStorage.getItem("or_company_id") || DEFAULT_COMPANY_ID,
-  model: localStorage.getItem("or_model") || DEFAULT_MODEL,
-  chats: JSON.parse(localStorage.getItem("or_chats") || "[]"),
-  activeChatId: localStorage.getItem("or_active_chat") || null,
-  theme: localStorage.getItem("or_theme") || "dark",
-  balanceDate: localStorage.getItem("erp_balance_date") || new Date().toISOString().slice(0, 10),
-  balanceCurrency: localStorage.getItem("erp_balance_currency") || "SYP",
-  isGenerating: false
-};
-
-const $ = (id) => document.getElementById(id);
-const messagesEl = $("messages");
-const chatListEl = $("chatList");
-const inputEl = $("input");
-const sendBtn = $("sendBtn");
-const modelSelect = $("modelSelect");
-const sidebar = $("sidebar");
-const settingsDialog = $("settingsDialog");
-
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
-function renderMarkdown(text) {
-  if (typeof marked === "undefined") return escapeHtml(text).replace(/\n/g, "<br>");
-  const html = marked.parse(text, { breaks: true, gfm: true });
-  return typeof DOMPurify === "undefined" ? html : DOMPurify.sanitize(html);
-}
-
-function saveState() {
-  localStorage.setItem("or_chats", JSON.stringify(state.chats));
-  localStorage.setItem("or_active_chat", state.activeChatId || "");
-  localStorage.setItem("or_model", state.model);
-  localStorage.setItem("or_backend_url", state.backendUrl);
-  localStorage.setItem("or_company_id", state.companyId);
-  localStorage.setItem("or_theme", state.theme);
-  localStorage.setItem("erp_balance_date", state.balanceDate);
-  localStorage.setItem("erp_balance_currency", state.balanceCurrency);
-}
-
-function getActiveChat() { return state.chats.find(c => c.id === state.activeChatId); }
-function ensureActiveChat() {
-  let c = getActiveChat();
-  if (!c) {
-    c = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
-    state.chats.unshift(c);
-    state.activeChatId = c.id;
-    saveState();
-  }
-  return c;
-}
-
-function applyTheme() {
-  document.body.classList.toggle("light", state.theme === "light");
-  $("themeBtn").textContent = state.theme === "light" ? "الوضع الداكن" : "الوضع الفاتح";
-}
-
-async function renderModelSelect() {
-  modelSelect.innerHTML = '<option value="openrouter/free">تلقائي (OpenRouter Free - موصى به)</option>';
-  try {
-    const res = await fetch("https://openrouter.ai/api/v1/models", { headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const freeModels = (data.data || []).filter(m => {
-      const p = m.pricing || {};
-      return String(p.prompt) === "0" && String(p.completion) === "0";
-    });
-    for (const m of freeModels) {
-      if (m.id === "openrouter/free") continue;
-      const opt = document.createElement("option");
-      opt.value = m.id;
-      opt.textContent = m.name || m.id;
-      modelSelect.appendChild(opt);
-    }
-  } catch (_) {}
-  modelSelect.value = modelSelect.querySelector(`option[value="${CSS.escape(state.model)}"]`) ? state.model : DEFAULT_MODEL;
-  state.model = modelSelect.value;
-  saveState();
-}
-
-function renderChatList() {
-  chatListEl.innerHTML = "";
-  if (!state.chats.length) {
-    chatListEl.innerHTML = '<div style="padding:16px;color:var(--dim);font-size:13px;text-align:center">لا توجد محادثات</div>';
-    return;
-  }
-  for (const chat of state.chats) {
-    const item = document.createElement("div");
-    item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
-    item.innerHTML = `<span class="chat-item-title">${escapeHtml(chat.title || "محادثة")}</span><button class="chat-item-del" title="حذف">حذف</button>`;
-    item.querySelector(".chat-item-title").addEventListener("click", () => switchChat(chat.id));
-    item.querySelector(".chat-item-del").addEventListener("click", (e) => { e.stopPropagation(); deleteChat(chat.id); });
-    chatListEl.appendChild(item);
-  }
-}
-
-function createMessageEl(role) {
-  const d = document.createElement("div");
-  d.className = "message " + role;
-  const isUser = role === "user";
-  const src = isUser ? USER_IMAGE : AGENT_IMAGE;
-  const fallback = isUser ? "أنت" : "AI";
-  d.innerHTML = `<div class="avatar"><img src="${src}" alt="${isUser ? "المستخدم" : "الوكيل الذكي"}" onerror="this.style.display='none';this.parentElement.textContent='${fallback}'"></div><div class="message-content"></div>`;
-  return d;
-}
-
-function postProcessCode(container) {
-  container.querySelectorAll("pre").forEach(pre => {
-    if (pre.querySelector(".code-copy")) return;
-    const btn = document.createElement("button");
-    btn.className = "code-copy";
-    btn.textContent = "نسخ";
-    btn.addEventListener("click", () => {
-      const code = pre.querySelector("code")?.innerText || pre.innerText;
-      navigator.clipboard.writeText(code).then(() => {
-        btn.textContent = "تم النسخ";
-        setTimeout(() => (btn.textContent = "نسخ"), 1500);
-      });
-    });
-    pre.appendChild(btn);
-  });
-  container.querySelectorAll("pre code").forEach(b => { try { hljs.highlightElement(b); } catch (_) {} });
-}
-
-function normalizeProposal(proposal) {
-  if (!proposal || typeof proposal !== "object") return null;
-  const t = proposal.proposal_type;
-  if (t === "entity_list" || t === "select_account" || t === "select_partner") {
-    const isPartner = t === "select_partner" || proposal.payload?.selection_mode === "select_partner";
-    const rows = Array.isArray(proposal.payload?.rows) ? proposal.payload.rows : [];
-    const cols = Array.isArray(proposal.payload?.columns) && proposal.payload.columns.length
-      ? proposal.payload.columns
-      : (isPartner
-          ? [
-              { key: "code", label: "المعرّف" },
-              { key: "name", label: "الاسم" },
-              { key: "type", label: "الصفة" },
-            ]
-          : [
-              { key: "code", label: "الرمز" },
-              { key: "name", label: "اسم الحساب" },
-              { key: "balance", label: "الرصيد" },
-              { key: "type", label: "النوع" },
-              { key: "normal", label: "الطبيعة" },
-              { key: "is_deleted", label: "محذوف؟" },
-            ]);
-    return {
-      ...proposal,
-      proposal_type: "entity_list",
-      payload: {
-        ...(proposal.payload || {}),
-        columns: cols,
-        rows: rows.map(r => ({ ...r, balance: r.balance ?? "—" })),
-      },
-    };
-  }
-  return proposal;
-}
-
-async function fetchAccountBalance(code, asOf, currency) {
-  const baseUrl = state.backendUrl.replace(/\/+$/, "");
-  const params = new URLSearchParams({
-    company_id: state.companyId,
-    as_of: asOf,
-    currency: currency,
-    code: code || "",
-  });
-  const res = await fetch(`${baseUrl}/api/accounts/balances?${params.toString()}`);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !Array.isArray(data.rows)) {
-    throw new Error(data.error || `HTTP ${res.status}`);
-  }
-  return data.rows.find(x => String(x.code) === String(code)) || data.rows[0] || null;
-}
-
-function renderProposalCard(container, rawProposal) {
-  const proposal = normalizeProposal(rawProposal);
-  if (!proposal || typeof proposal !== "object") return;
-  const card = document.createElement("div");
-  card.className = "proposal-card";
-  const payload = proposal.payload || {};
-
-  if (proposal.proposal_type === "account_balance_prompt") {
-    const acc = payload.account || {};
-    const curDefault = payload.currency || payload.default_currency || state.balanceCurrency || "SYP";
-    const dateDefault = payload.as_of || payload.default_date || state.balanceDate || new Date().toISOString().slice(0, 10);
-    card.innerHTML = `
-      <div class="proposal-title">
-        <span>${escapeHtml(proposal.title || `${acc.code || ""} — ${acc.name || "حساب"}`)}</span>
-        <span style="font-size:12px;color:var(--dim)">العملة: <strong class="cur-lbl">${escapeHtml(curDefault)}</strong> | التاريخ: <strong class="date-lbl">${escapeHtml(dateDefault)}</strong></span>
-      </div>
-      <div class="proposal-body">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-          <input type="date" class="bal-date" value="${escapeHtml(dateDefault)}" style="padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
-          <select class="bal-cur" style="padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
-            ${["SYP","USD","EUR","TRY","CNY"].map(c => `<option value="${c}" ${c===curDefault?"selected":""}>${c}</option>`).join("")}
-          </select>
-          <button type="button" class="btn-approve bal-fetch">تحديث الرصيد</button>
+    <aside class="sidebar hidden" id="sidebar">
+        <div class="sidebar-header">
+            <button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button>
         </div>
-        <div class="proposal-status bal-result">الرصيد: ${acc.balance != null ? `${escapeHtml(String(acc.balance))} ${escapeHtml(curDefault)}` : "— (اضغط تحديث الرصيد)"}</div>
-      </div>
-    `;
-    card.querySelector(".bal-fetch")?.addEventListener("click", async () => {
-      const d = card.querySelector(".bal-date")?.value || dateDefault;
-      const c = card.querySelector(".bal-cur")?.value || curDefault;
-      state.balanceDate = d;
-      state.balanceCurrency = c;
-      saveState();
-      card.querySelector(".date-lbl").textContent = d;
-      card.querySelector(".cur-lbl").textContent = c;
-      const resBox = card.querySelector(".bal-result");
-      resBox.textContent = "جارٍ جلب الرصيد...";
-      try {
-        const row = await fetchAccountBalance(acc.code || "", d, c);
-        const bal = row?.balance ?? row?.current_balance;
-        resBox.textContent = bal != null ? `رصيد ${acc.code} - ${acc.name || ""} بتاريخ ${d}: ${bal} ${c}` : "تم التحديث، ولم يُرجع الخادم قيمة رصيد بعد.";
-      } catch (err) {
-        resBox.textContent = `خطأ: ${err.message}`;
-      }
-    });
-    container.appendChild(card);
-    return;
-  }
+        <div class="chat-list" id="chatList"></div>
+        <div class="sidebar-footer">
+            <button id="settingsBtn">الإعدادات</button>
+            <button id="themeBtn">الوضع الفاتح</button>
+        </div>
+    </aside>
 
-  if (proposal.proposal_type === "entity_list" && Array.isArray(payload.rows)) {
-    const cols = Array.isArray(payload.columns) ? payload.columns : [];
-    const defaultDate = payload.as_of || state.balanceDate || new Date().toISOString().slice(0, 10);
-    const defaultCurrency = payload.currency || state.balanceCurrency || "SYP";
-    const isAccountList = payload.selection_mode !== "select_partner";
+    <main class="main">
+        <header class="topbar">
+            <button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button>
+            <select class="model-select" id="modelSelect"></select>
+        </header>
+        <div class="messages" id="messages"></div>
+        <div class="input-area">
+            <form class="input-form" id="chatForm">
+                <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+                <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
+            </form>
+            <div class="footer-note">الوكيل الذكي v13 - تصميم المبرمج حمدي إدلبي</div>
+        </div>
+    </main>
 
-    const thead = cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join("");
-    const buildBody = (rows, cur) => rows.map((r, idx) => {
-      const tds = cols.map(c => {
-        const val = r[c.key];
-        if (c.key === "balance") return `<td>${val === "—" || val == null ? "—" : `${escapeHtml(String(val))} ${escapeHtml(cur)}`}</td>`;
-        if (typeof val === "boolean") return `<td>${val ? "نعم" : "لا"}</td>`;
-        return `<td>${escapeHtml(String(val ?? "-"))}</td>`;
-      }).join("");
-      return `<tr data-idx="${idx}">${tds}</tr>`;
-    }).join("");
+    <dialog id="settingsDialog">
+        <h2>الإعدادات</h2>
+        <div class="dialog-field">
+            <label for="backendUrlInput">رابط الخادم الوسيط (Worker URL)</label>
+            <input type="url" id="backendUrlInput" placeholder="https://your-worker.workers.dev">
+            <div class="dialog-hint">الصق رابط الـ Worker الذي نشرته على Cloudflare</div>
+        </div>
+        <div class="dialog-field">
+            <label for="companyIdInput">معرف الشركة (Company UUID)</label>
+            <input type="text" id="companyIdInput" placeholder="00000000-0000-0000-0000-000000000000">
+            <div class="dialog-hint">معرّف الشركة لعزل البيانات (اختياري حالياً)</div>
+        </div>
+        <div class="dialog-actions">
+            <button class="btn btn-primary" id="saveSettings">حفظ</button>
+            <button class="btn" id="cancelSettings">إلغاء</button>
+        </div>
+    </dialog>
 
-    card.innerHTML = `
-      <div class="proposal-title">
-        <span>${escapeHtml(proposal.title || "قائمة الحسابات")}</span>
-        <span style="font-size:12px;color:var(--dim)">العملة: <strong class="cur-lbl">${escapeHtml(defaultCurrency)}</strong> | التاريخ: <strong class="date-lbl">${escapeHtml(defaultDate)}</strong></span>
-      </div>
-      ${isAccountList ? `
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-        <input type="date" class="bal-date" value="${escapeHtml(defaultDate)}" style="padding:6px 8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
-        <select class="bal-cur" style="padding:6px 8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
-          ${["SYP","USD","EUR","TRY","CNY"].map(c => `<option value="${c}" ${c===defaultCurrency?"selected":""}>${c}</option>`).join("")}
-        </select>
-        <button type="button" class="btn-secondary-mini bal-refresh">تحديث الأرصدة</button>
-      </div>` : ""}
-      <div class="entity-table-wrap">
-        <table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${buildBody(payload.rows, defaultCurrency)}</tbody></table>
-      </div>
-      <div class="bal-inline-note"></div>
-    `;
+    <script>
+        // ==========================================
+        // 1. تعريف الثوابت والإعدادات الافتراضية
+        // ==========================================
+        // تم استعادة رابط الـ Worker الخاص بك هنا بالضبط كما زودتني به
+        const BACKEND_URL = "https://workers-playground-broad-dawn-56ff.accessexpert2020.workers.dev";
+        const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
+        const AGENT_IMAGE = "assets/me.jpeg"; 
+        const USER_IMAGE = "assets/user.png"; 
+        const DEFAULT_MODEL = "openrouter/free";
 
-    const bindRows = (rows, cur) => {
-      card.querySelectorAll("tbody tr").forEach(tr => {
-        tr.addEventListener("click", async () => {
-          const row = rows[Number(tr.dataset.idx)];
-          if (!row) return;
-          const d = card.querySelector(".bal-date")?.value || defaultDate;
-          const c = card.querySelector(".bal-cur")?.value || cur;
-          state.balanceDate = d;
-          state.balanceCurrency = c;
-          saveState();
-          if (!isAccountList) {
-            handleSend(`[تحديد المستخدم]: اخترت الشريك ${row.name} (الرمز: ${row.code})`);
-            return;
-          }
-          const noteEl = card.querySelector(".bal-inline-note");
-          noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">جارٍ جلب رصيد ${escapeHtml(row.code)} - ${escapeHtml(row.name)}...</div>`;
-          try {
-            const found = await fetchAccountBalance(row.code, d, c);
-            const bal = found?.balance ?? found?.current_balance;
-            noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">رصيد ${escapeHtml(row.code)} - ${escapeHtml(row.name)} بتاريخ ${escapeHtml(d)}: ${bal != null ? `${escapeHtml(String(bal))} ${escapeHtml(c)}` : "—"}</div>`;
-          } catch (err) {
-            noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">تعذر جلب الرصيد: ${escapeHtml(err.message)}</div>`;
-          }
-        });
-      });
-    };
-    bindRows(payload.rows, defaultCurrency);
+        // ==========================================
+        // 2. كائن الحالة (State) لإدارة بيانات التطبيق
+        // ==========================================
+        const state = {
+            backendUrl: localStorage.getItem("or_backend_url") || BACKEND_URL,
+            companyId: localStorage.getItem("or_company_id") || DEFAULT_COMPANY_ID,
+            model: localStorage.getItem("or_model") || DEFAULT_MODEL,
+            chats: JSON.parse(localStorage.getItem("or_chats") || "[]"),
+            activeChatId: localStorage.getItem("or_active_chat") || null,
+            theme: localStorage.getItem("or_theme") || "dark",
+            balanceDate: localStorage.getItem("erp_balance_date") || new Date().toISOString().slice(0, 10),
+            balanceCurrency: localStorage.getItem("erp_balance_currency") || "SYP",
+            isGenerating: false 
+        };
 
-    card.querySelector(".bal-refresh")?.addEventListener("click", async () => {
-      const d = card.querySelector(".bal-date")?.value || defaultDate;
-      const c = card.querySelector(".bal-cur")?.value || defaultCurrency;
-      state.balanceDate = d;
-      state.balanceCurrency = c;
-      saveState();
-      card.querySelector(".date-lbl").textContent = d;
-      card.querySelector(".cur-lbl").textContent = c;
-      const noteEl = card.querySelector(".bal-inline-note");
-      try {
-        const url = `${state.backendUrl.replace(/\/+$/, "")}/api/accounts/balances?company_id=${encodeURIComponent(state.companyId)}&as_of=${encodeURIComponent(d)}&currency=${encodeURIComponent(c)}`;
-        const res = await fetch(url);
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !Array.isArray(data.rows)) throw new Error(data.error || `HTTP ${res.status}`);
-        const map = new Map(data.rows.map(x => [String(x.code), x]));
-        const merged = payload.rows.map(r => ({ ...r, balance: map.get(String(r.code))?.balance ?? r.balance }));
-        card.querySelector("tbody").innerHTML = buildBody(merged, c);
-        bindRows(merged, c);
-        noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">تم تحديث الأرصدة بعملة ${escapeHtml(c)} حتى ${escapeHtml(d)}.</div>`;
-      } catch (err) {
-        noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">تعذر تحديث الأرصدة: ${escapeHtml(err.message)}</div>`;
-      }
-    });
+        // ==========================================
+        // 3. دوال مساعدة (Helpers) للوصول للعناصر
+        // ==========================================
+        const $ = (id) => document.getElementById(id);
+        const messagesEl = $("messages");
+        const chatListEl = $("chatList");
+        const inputEl = $("input");
+        const sendBtn = $("sendBtn");
+        const modelSelect = $("modelSelect");
+        const sidebar = $("sidebar");
+        const settingsDialog = $("settingsDialog");
 
-    container.appendChild(card);
-    return;
-  }
+        function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+        function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+        function renderMarkdown(text) {
+            if (typeof marked === "undefined") return escapeHtml(text).replace(/\n/g, "<br>");
+            const html = marked.parse(text, { breaks: true, gfm: true });
+            return typeof DOMPurify === "undefined" ? html : DOMPurify.sanitize(html);
+        }
 
-  card.innerHTML = `
-    <div class="proposal-title">${escapeHtml(proposal.title || "مقترح عملية")}</div>
-    <div class="proposal-body">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
-    <div class="proposal-actions">
-      <button type="button" class="btn-approve">${escapeHtml(proposal.button_label || "اعتماد وتنفيذ")}</button>
-      <button type="button" class="btn-reject">رفض</button>
-    </div>
-  `;
+        // ==========================================
+        // 4. دوال إدارة الحالة والحفظ (State Management)
+        // ==========================================
+        function saveState() {
+            localStorage.setItem("or_chats", JSON.stringify(state.chats));
+            localStorage.setItem("or_active_chat", state.activeChatId || "");
+            localStorage.setItem("or_model", state.model);
+            localStorage.setItem("or_backend_url", state.backendUrl);
+            localStorage.setItem("or_company_id", state.companyId);
+            localStorage.setItem("or_theme", state.theme);
+            localStorage.setItem("erp_balance_date", state.balanceDate);
+            localStorage.setItem("erp_balance_currency", state.balanceCurrency);
+        }
 
-  card.querySelector(".btn-approve").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    btn.textContent = "جارٍ التنفيذ...";
-    try {
-      const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/execute-proposal`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proposal, company_id: state.companyId })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      card.innerHTML = `<div class="proposal-status">${escapeHtml(data.message || "تم التنفيذ بنجاح")}</div>`;
-    } catch (err) {
-      card.innerHTML = `<div class="proposal-status">خطأ: ${escapeHtml(err.message)}</div>`;
-    }
-  });
+        function getActiveChat() { return state.chats.find(c => c.id === state.activeChatId); }
+        function ensureActiveChat() {
+            let c = getActiveChat();
+            if (!c) {
+                c = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
+                state.chats.unshift(c);
+                state.activeChatId = c.id;
+                saveState();
+            }
+            return c;
+        }
 
-  card.querySelector(".btn-reject").addEventListener("click", () => {
-    card.innerHTML = '<div class="proposal-status">تم رفض المقترح.</div>';
-  });
+        // ==========================================
+        // 5. دوال واجهة المستخدم (UI Rendering)
+        // ==========================================
+        function applyTheme() {
+            document.body.classList.toggle("light", state.theme === "light");
+            $("themeBtn").textContent = state.theme === "light" ? "الوضع الداكن" : "الوضع الفاتح";
+        }
 
-  container.appendChild(card);
-}
+        async function renderModelSelect() {
+            modelSelect.innerHTML = '<option value="openrouter/free">تلقائي (OpenRouter Free - موصى به)</option>';
+            try {
+                const res = await fetch("https://openrouter.ai/api/v1/models", { headers: { Accept: "application/json" } });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const freeModels = (data.data || []).filter(m => {
+                    const p = m.pricing || {};
+                    return String(p.prompt) === "0" && String(p.completion) === "0";
+                });
+                for (const m of freeModels) {
+                    if (m.id === "openrouter/free") continue;
+                    const opt = document.createElement("option");
+                    opt.value = m.id;
+                    opt.textContent = m.name || m.id;
+                    modelSelect.appendChild(opt);
+                }
+            } catch (_) {}
+            modelSelect.value = modelSelect.querySelector(`option[value="${CSS.escape(state.model)}"]`) ? state.model : DEFAULT_MODEL;
+            state.model = modelSelect.value;
+            saveState();
+        }
 
-function renderMessages() {
-  messagesEl.innerHTML = "";
-  const chat = getActiveChat();
-  if (!chat || !chat.messages.length) { renderEmptyState(); return; }
-  for (const msg of chat.messages) {
-    const el = createMessageEl(msg.role);
-    const content = el.querySelector(".message-content");
-    if (msg.role === "assistant") {
-      content.innerHTML = renderMarkdown(msg.content || "");
-      if (msg.proposal) renderProposalCard(content, msg.proposal);
-      postProcessCode(content);
-    } else {
-      content.textContent = msg.content;
-    }
-    messagesEl.appendChild(el);
-  }
-  scrollToBottom();
-}
+        function renderChatList() {
+            chatListEl.innerHTML = "";
+            if (!state.chats.length) {
+                chatListEl.innerHTML = '<div style="padding:16px;color:var(--dim);font-size:13px;text-align:center">لا توجد محادثات</div>';
+                return;
+            }
+            for (const chat of state.chats) {
+                const item = document.createElement("div");
+                item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+                item.innerHTML = `<span class="chat-item-title">${escapeHtml(chat.title || "محادثة")}</span><button class="chat-item-del" title="حذف">حذف</button>`;
+                item.querySelector(".chat-item-title").addEventListener("click", () => switchChat(chat.id));
+                item.querySelector(".chat-item-del").addEventListener("click", (e) => { e.stopPropagation(); deleteChat(chat.id); });
+                chatListEl.appendChild(item);
+            }
+        }
 
-function renderEmptyState() {
-  messagesEl.innerHTML = `
-    <div class="empty-state">
-      <div class="agent-avatar-large"><img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'"></div>
-      <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
-      <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج والجرد المستمر</div>
-      <ul class="welcome-list">
-        <li>دعم كامل للمخطط المحاسبي الاحترافي وعزل الشركات (Multi-tenant)</li>
-        <li>تعريف وتعديل المواد، الحسابات الشجرية، المستودعات، والشركاء</li>
-        <li>حماية صارمة للبيانات المالية بدقة numeric(18,4) ومنع التكرار</li>
-      </ul>
-      <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong> المتكامل</span></div>
-      <div class="suggestions" style="margin-top:28px">
-        <button class="suggestion" data-prompt="سددنا 50000 من الصندوق لحساب الموردين">سداد لمورد من الصندوق</button>
-        <button class="suggestion" data-prompt="اشترينا 20 قطعة من المستودع الرئيسي">مثال فاتورة مشتريات</button>
-        <button class="suggestion" data-prompt="إخراج مخزني لـ 5 قطع من المستودع الرئيسي">مثال إخراج مخزني</button>
-        <button class="suggestion" data-prompt="ما هي المستودعات والحسابات المتاحة حالياً؟">عرض المستودعات والحسابات</button>
-      </div>
-    </div>
-  `;
-  messagesEl.querySelectorAll(".suggestion").forEach(b => b.addEventListener("click", () => handleSend(b.dataset.prompt)));
-}
+        function createMessageEl(role) {
+            const d = document.createElement("div");
+            d.className = "message " + role;
+            const isUser = role === "user";
+            const src = isUser ? USER_IMAGE : AGENT_IMAGE;
+            const fallback = isUser ? "أنت" : "AI";
+            d.innerHTML = `<div class="avatar"><img src="${src}" alt="${isUser ? "المستخدم" : "الوكيل الذكي"}" onerror="this.style.display='none';this.parentElement.textContent='${fallback}'"></div><div class="message-content"></div>`;
+            return d;
+        }
 
-function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
-function newChat() {
-  const chat = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
-  state.chats.unshift(chat);
-  state.activeChatId = chat.id;
-  saveState(); renderChatList(); renderMessages();
-  if (window.innerWidth <= 768) sidebar.classList.add("hidden");
-  inputEl.focus();
-}
-function switchChat(id) {
-  state.activeChatId = id;
-  saveState(); renderChatList(); renderMessages();
-  if (window.innerWidth <= 768) sidebar.classList.add("hidden");
-}
-function deleteChat(id) {
-  if (!confirm("حذف هذه المحادثة؟")) return;
-  state.chats = state.chats.filter(c => c.id !== id);
-  if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
-  saveState(); renderChatList(); renderMessages();
-}
+        function postProcessCode(container) {
+            container.querySelectorAll("pre").forEach(pre => {
+                if (pre.querySelector(".code-copy")) return;
+                const btn = document.createElement("button");
+                btn.className = "code-copy";
+                btn.textContent = "نسخ";
+                btn.addEventListener("click", () => {
+                    const code = pre.querySelector("code")?.innerText || pre.innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = "تم النسخ";
+                        setTimeout(() => (btn.textContent = "نسخ"), 1500);
+                    });
+                });
+                pre.appendChild(btn);
+            });
+            container.querySelectorAll("pre code").forEach(b => { try { hljs.highlightElement(b); } catch (_) {} });
+        }
 
-async function handleSend(overrideText = "") {
-  const text = (typeof overrideText === "string" && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
-  if (!text || state.isGenerating) return;
-  if (!state.backendUrl) { openSettings(); return; }
-  const chat = ensureActiveChat();
-  if (!overrideText) { inputEl.value = ""; autoResize(); }
-  state.isGenerating = true;
-  sendBtn.disabled = true;
-  chat.messages.push({ role: "user", content: text });
-  if (chat.messages.length === 1) chat.title = text.slice(0, 40) + (text.length > 40 ? "..." : "");
-  saveState(); renderMessages();
+        // ==========================================
+        // 6. الدالة الأساسية: معالجة إرسال الرسالة
+        // ==========================================
+        async function handleSend(overrideText = "") {
+            const text = (typeof overrideText === "string" && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
+            if (!text || state.isGenerating) return;
+            if (!state.backendUrl) { openSettings(); return; }
+            
+            const chat = ensureActiveChat();
+            if (!overrideText) { inputEl.value = ""; autoResize(); }
+            
+            state.isGenerating = true;
+            sendBtn.disabled = true;
+            
+            chat.messages.push({ role: "user", content: text });
+            if (chat.messages.length === 1) chat.title = text.slice(0, 40) + (text.length > 40 ? "..." : "");
+            saveState(); 
+            renderMessages();
 
-  const assistantEl = createMessageEl("assistant");
-  const assistantContent = assistantEl.querySelector(".message-content");
-  assistantContent.textContent = "جارٍ التحليل وتجهيز الرد...";
-  messagesEl.appendChild(assistantEl);
-  scrollToBottom();
+            const assistantEl = createMessageEl("assistant");
+            const assistantContent = assistantEl.querySelector(".message-content");
+            assistantContent.textContent = "جارٍ التحليل وتجهيز الرد...";
+            messagesEl.appendChild(assistantEl);
+            scrollToBottom();
 
-  try {
-    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        prompt: text,
-        history: chat.messages.slice(-8).map(m => ({ role: m.role, content: m.content })),
-        company_id: state.companyId,
-        model: state.model,
-        as_of: state.balanceDate,
-        currency: state.balanceCurrency
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    const replyText = String(data.reply || "تم تحليل الطلب.").replace(/\{[\s\S]*\}$/, "").trim();
-    assistantContent.innerHTML = renderMarkdown(replyText);
-    if (data.proposal) renderProposalCard(assistantContent, data.proposal);
-    postProcessCode(assistantContent);
-    chat.messages.push({ role: "assistant", content: replyText, proposal: data.proposal || null });
-    saveState(); renderChatList();
-  } catch (err) {
-    assistantContent.innerHTML = `<div class="error-banner">خطأ: ${escapeHtml(err.message)}</div>`;
-  } finally {
-    state.isGenerating = false;
-    sendBtn.disabled = false;
-    inputEl.focus();
-    scrollToBottom();
-  }
-}
+            try {
+                const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message: text, 
+                        company_id: state.companyId,
+                        model: state.model
+                    })
+                });
+                
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                
+                const aiResult = data.data || {};
+                let replyText = "تم تحليل الطلب بنجاح.";
+                let proposal = null;
 
-function openSettings() {
-  $("backendUrlInput").value = state.backendUrl;
-  $("companyIdInput").value = state.companyId;
-  settingsDialog.showModal();
-}
-function saveSettings() {
-  let url = $("backendUrlInput").value.trim();
-  if (url && !url.startsWith("http")) url = "https://" + url;
-  state.backendUrl = url;
-  state.companyId = $("companyIdInput").value.trim() || DEFAULT_COMPANY_ID;
-  saveState();
-  settingsDialog.close();
-}
-function autoResize() {
-  inputEl.style.height = "auto";
-  inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
-}
+                if (aiResult.intent === "list_accounts" || aiResult.intent === "list_deleted_accounts") {
+                    replyText = `جارٍ جلب قائمة الحسابات ${aiResult.intent === 'list_deleted_accounts' ? 'المؤرشفة/المحذوفة' : 'النشطة'}...`;
+                    const includeDeleted = aiResult.intent === "list_deleted_accounts" ? "true" : "false";
+                    
+                    const accRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?include_deleted=${includeDeleted}`);
+                    const accData = await accRes.json();
 
-async function init() {
-  applyTheme();
-  await renderModelSelect();
-  renderChatList();
-  if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
-  renderMessages();
+                    if (accData.ok && Array.isArray(accData.rows)) {
+                        replyText = `تم العثور على ${accData.rows.length} حساب.`;
+                        proposal = {
+                            proposal_type: "entity_list",
+                            title: aiResult.intent === "list_deleted_accounts" ? "الحسابات المؤرشفة/المحذوفة" : "دليل الحسابات النشطة",
+                            payload: {
+                                selection_mode: "select_account",
+                                columns: [
+                                    { key: "code", label: "الرمز" },
+                                    { key: "name", label: "اسم الحساب" },
+                                    { key: "type", label: "النوع" },
+                                    { key: "normal", label: "الطبيعة" },
+                                    { key: "is_deleted", label: "محذوف؟" }
+                                ],
+                                rows: accData.rows.map(r => ({
+                                    code: r.code,
+                                    name: r.name,
+                                    type: r.type,
+                                    normal: r.normal,
+                                    is_deleted: r.is_deleted ? "نعم" : "لا"
+                                }))
+                            }
+                        };
+                    } else {
+                        replyText = "فشل في جلب الحسابات: " + (accData.error || "خطأ غير معروف");
+                    }
+                } 
+                else if (aiResult.intent === "journal_entry") {
+                    replyText = `تم فهم طلب القيد المحاسبي. المبلغ: ${aiResult.amount || 'غير محدد'} ${aiResult.currency_code || ''}.`;
+                    proposal = {
+                        proposal_type: "journal_entry_draft",
+                        title: "مسودة قيد محاسبي",
+                        payload: aiResult
+                    };
+                }
+                else if (aiResult.intent === "create_account" || aiResult.intent === "delete_account" || aiResult.intent === "update_account") {
+                    replyText = `تم فهم طلبك بـ ${aiResult.intent === 'create_account' ? 'إنشاء' : aiResult.intent === 'delete_account' ? 'حذف' : 'تعديل'} حساب.`;
+                    proposal = {
+                        proposal_type: "account_action",
+                        title: "تأكيد إجراء على حساب",
+                        payload: aiResult
+                    };
+                }
+                else {
+                    replyText = data.reply || "تم تحليل الطلب، ولكن لم يتم تحديد إجراء تلقائي.";
+                    if (Object.keys(aiResult).length > 0) {
+                        proposal = { proposal_type: "generic", title: "تفاصيل التحليل", payload: aiResult };
+                    }
+                }
 
-  $("newChatBtn").addEventListener("click", newChat);
-  $("settingsBtn").addEventListener("click", openSettings);
-  $("saveSettings").addEventListener("click", saveSettings);
-  $("cancelSettings").addEventListener("click", () => settingsDialog.close());
-  $("themeBtn").addEventListener("click", () => { state.theme = state.theme === "light" ? "dark" : "light"; applyTheme(); saveState(); });
-  $("toggleSidebar").addEventListener("click", () => sidebar.classList.toggle("hidden"));
-  modelSelect.addEventListener("change", () => { state.model = modelSelect.value; saveState(); });
-  $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); handleSend(); });
-  inputEl.addEventListener("input", autoResize);
-  inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+                assistantContent.innerHTML = renderMarkdown(replyText);
+                if (proposal) renderProposalCard(assistantContent, proposal);
+                postProcessCode(assistantContent);
+                
+                chat.messages.push({ role: "assistant", content: replyText, proposal: proposal });
+                saveState(); 
+                renderChatList();
+                
+            } catch (err) {
+                assistantContent.innerHTML = `<div class="error-banner">خطأ: ${escapeHtml(err.message)}</div>`;
+            } finally {
+                state.isGenerating = false;
+                sendBtn.disabled = false;
+                inputEl.focus();
+                scrollToBottom();
+            }
+        }
 
-  if (window.innerWidth > 768) sidebar.classList.remove("hidden");
-  if (!state.backendUrl) setTimeout(openSettings, 400);
-  inputEl.focus();
-}
-init();
-</script>
+        // ==========================================
+        // 7. دالة رسم بطاقات المقترحات والجداول
+        // ==========================================
+        function renderProposalCard(container, rawProposal) {
+            const proposal = rawProposal;
+            if (!proposal || typeof proposal !== "object") return;
+            const card = document.createElement("div");
+            card.className = "proposal-card";
+            const payload = proposal.payload || {};
+
+            if (proposal.proposal_type === "entity_list" && Array.isArray(payload.rows)) {
+                const cols = Array.isArray(payload.columns) ? payload.columns : [];
+                const thead = cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join("");
+                const buildBody = (rows) => rows.map((r, idx) => {
+                    const tds = cols.map(c => {
+                        const val = r[c.key];
+                        if (typeof val === "boolean") return `<td>${val ? "نعم" : "لا"}</td>`;
+                        return `<td>${escapeHtml(String(val ?? "-"))}</td>`;
+                    }).join("");
+                    return `<tr data-idx="${idx}">${tds}</tr>`;
+                }).join("");
+
+                card.innerHTML = `
+                    <div class="proposal-title"><span>${escapeHtml(proposal.title || "قائمة")}</span></div>
+                    <div class="entity-table-wrap">
+                        <table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${buildBody(payload.rows)}</tbody></table>
+                    </div>
+                `;
+                
+                card.querySelectorAll("tbody tr").forEach(tr => {
+                    tr.addEventListener("click", () => {
+                        const row = payload.rows[Number(tr.dataset.idx)];
+                        if (row) handleSend(`[تحديد]: اخترت الحساب ${row.name} (الرمز: ${row.code})`);
+                    });
+                });
+                container.appendChild(card);
+                return;
+            }
+
+            if (proposal.proposal_type === "journal_entry_draft") {
+                card.innerHTML = `
+                    <div class="proposal-title">${escapeHtml(proposal.title)}</div>
+                    <div class="proposal-body" style="direction: rtl; text-align: right;">
+                        <p><strong>المبلغ:</strong> ${payload.amount || 'غير محدد'} ${payload.currency_code || ''}</p>
+                        <p><strong>التاريخ:</strong> ${payload.effective_date || 'اليوم'}</p>
+                        <p><strong>ملاحظات:</strong> ${payload.notes || 'لا يوجد'}</p>
+                        <p><strong>الحساب:</strong> ${payload.account_name || 'غير محدد'} ${payload.account_code ? '(' + payload.account_code + ')' : ''}</p>
+                    </div>
+                    <div class="proposal-actions">
+                        <button type="button" class="btn-approve" onclick="alert('ميزة حفظ القيد قيد التطوير في الـ Worker')">اعتماد وحفظ القيد</button>
+                        <button type="button" class="btn-reject" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم إلغاء المسودة.</div>'">إلغاء</button>
+                    </div>
+                `;
+                container.appendChild(card);
+                return;
+            }
+
+            card.innerHTML = `
+                <div class="proposal-title">${escapeHtml(proposal.title || "مقترح عملية")}</div>
+                <div class="proposal-body">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
+                <div class="proposal-actions">
+                    <button type="button" class="btn-approve" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم اعتماد الإجراء.</div>'">اعتماد</button>
+                    <button type="button" class="btn-reject" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم الرفض.</div>'">رفض</button>
+                </div>
+            `;
+            container.appendChild(card);
+        }
+
+        // ==========================================
+        // 8. دوال عرض الرسائل والحالة الفارغة
+        // ==========================================
+        function renderMessages() {
+            messagesEl.innerHTML = "";
+            const chat = getActiveChat();
+            if (!chat || !chat.messages.length) { renderEmptyState(); return; }
+            for (const msg of chat.messages) {
+                const el = createMessageEl(msg.role);
+                const content = el.querySelector(".message-content");
+                if (msg.role === "assistant") {
+                    content.innerHTML = renderMarkdown(msg.content || "");
+                    if (msg.proposal) renderProposalCard(content, msg.proposal);
+                    postProcessCode(content);
+                } else {
+                    content.textContent = msg.content;
+                }
+                messagesEl.appendChild(el);
+            }
+            scrollToBottom();
+        }
+
+        function renderEmptyState() {
+            messagesEl.innerHTML = `
+                <div class="empty-state">
+                    <div class="agent-avatar-large"><img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'"></div>
+                    <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
+                    <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج</div>
+                    <ul class="welcome-list">
+                        <li>دعم كامل للمخطط المحاسبي وعزل الشركات</li>
+                        <li>تعريف الحسابات، وعرض الأرصدة، وتسجيل القيود</li>
+                        <li>تحليل ذكي للغة العربية وفهم النوايا المحاسبية</li>
+                    </ul>
+                    <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong></span></div>
+                    <div class="suggestions" style="margin-top:28px">
+                        <button class="suggestion" data-prompt="اعرض الحسابات">اعرض الحسابات</button>
+                        <button class="suggestion" data-prompt="اعرض الحسابات المحذوفة">اعرض الحسابات المحذوفة</button>
+                        <button class="suggestion" data-prompt="قيّد مبلغ 50000 دولار من الصندوق إلى البنك">مثال قيد محاسبي</button>
+                        <button class="suggestion" data-prompt="أنشئ حساب جديد اسمه 'مصروفات كهرباء' ورمزه 5001">إنشاء حساب جديد</button>
+                    </div>
+                </div>
+            `;
+            messagesEl.querySelectorAll(".suggestion").forEach(b => b.addEventListener("click", () => handleSend(b.dataset.prompt)));
+        }
+
+        // ==========================================
+        // 9. دوال التحكم في المحادثات والإعدادات
+        // ==========================================
+        function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+        
+        function newChat() {
+            const chat = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
+            state.chats.unshift(chat);
+            state.activeChatId = chat.id;
+            saveState(); renderChatList(); renderMessages();
+            if (window.innerWidth <= 768) sidebar.classList.add("hidden");
+            inputEl.focus();
+        }
+        
+        function switchChat(id) {
+            state.activeChatId = id;
+            saveState(); renderChatList(); renderMessages();
+            if (window.innerWidth <= 768) sidebar.classList.add("hidden");
+        }
+        
+        function deleteChat(id) {
+            if (!confirm("حذف هذه المحادثة؟")) return;
+            state.chats = state.chats.filter(c => c.id !== id);
+            if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
+            saveState(); renderChatList(); renderMessages();
+        }
+
+        function openSettings() {
+            $("backendUrlInput").value = state.backendUrl;
+            $("companyIdInput").value = state.companyId;
+            settingsDialog.showModal();
+        }
+        
+        function saveSettings() {
+            let url = $("backendUrlInput").value.trim();
+            if (url && !url.startsWith("http")) url = "https://" + url;
+            state.backendUrl = url;
+            state.companyId = $("companyIdInput").value.trim() || DEFAULT_COMPANY_ID;
+            saveState();
+            settingsDialog.close();
+        }
+        
+        function autoResize() {
+            inputEl.style.height = "auto";
+            inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+        }
+
+        // ==========================================
+        // 10. دالة التهيئة الأولية (Initialization)
+        // ==========================================
+        async function init() {
+            applyTheme();
+            await renderModelSelect();
+            renderChatList();
+            if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
+            renderMessages();
+
+            $("newChatBtn").addEventListener("click", newChat);
+            $("settingsBtn").addEventListener("click", openSettings);
+            $("saveSettings").addEventListener("click", saveSettings);
+            $("cancelSettings").addEventListener("click", () => settingsDialog.close());
+            $("themeBtn").addEventListener("click", () => { state.theme = state.theme === "light" ? "dark" : "light"; applyTheme(); saveState(); });
+            $("toggleSidebar").addEventListener("click", () => sidebar.classList.toggle("hidden"));
+            modelSelect.addEventListener("change", () => { state.model = modelSelect.value; saveState(); });
+            $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); handleSend(); });
+            inputEl.addEventListener("input", autoResize);
+            inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+            if (window.innerWidth > 768) sidebar.classList.remove("hidden");
+            if (!state.backendUrl) setTimeout(openSettings, 400);
+            inputEl.focus();
+        }
+        
+        init();
+    </script>
 </body>
 </html>
