@@ -96,74 +96,62 @@ dialog h2{margin-bottom:16px;font-size:20px}
 .proposal-card{background:var(--bg2);border:1px solid var(--border);padding:14px;border-radius:10px;margin-top:12px}
 .proposal-title{font-weight:700;color:var(--text);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .proposal-body{color:var(--text);font-size:13px;background:var(--bg3);border:1px solid var(--border);padding:10px;border-radius:8px;margin-bottom:12px;line-height:1.7}
-.proposal-row{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:4px 0;font-size:12px}
-.proposal-row:last-child{border-bottom:none}
-.proposal-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
-.proposal-field{display:flex;flex-direction:column;gap:4px}
-.proposal-field label{font-size:11px;color:var(--dim)}
-.proposal-fields input,.proposal-fields select{width:100%;padding:8px 10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;outline:none}
-.proposal-fields input:focus,.proposal-fields select:focus{border-color:var(--accent)}
 .proposal-actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn-approve{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;transition:background .15s}
-.btn-approve:hover:not(:disabled){background:var(--accent2)}
-.btn-approve:disabled{opacity:.5;cursor:not-allowed}
-.btn-reject{background:var(--bg3);color:var(--dim);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;transition:background .15s,color .15s}
-.btn-reject:hover{background:var(--hover);color:var(--text)}
-.btn-secondary-mini{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;transition:background .15s}
-.btn-secondary-mini:hover{background:var(--hover)}
+.btn-approve{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit}
+.btn-reject{background:var(--bg3);color:var(--dim);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
 .proposal-status{color:var(--text);font-weight:700;font-size:13px;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px}
 .entity-table-wrap{overflow-x:auto;max-height:360px;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-top:8px}
 .entity-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
 .entity-table thead{background:var(--bg3);position:sticky;top:0;z-index:1}
 .entity-table thead th{padding:10px 12px;border-bottom:1px solid var(--border);font-weight:700;color:var(--text);font-size:12px}
-.entity-table thead th:first-child{width:50px;text-align:center}
 .entity-table tbody tr{cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
-.entity-table tbody tr:last-child{border-bottom:none}
 .entity-table tbody tr:hover{background:var(--hover)}
 .entity-table tbody td{padding:10px 12px;color:var(--text)}
-.entity-table tbody td:first-child{text-align:center;font-size:18px;font-weight:700}
-.conf-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:13px;font-weight:800;font-family:'Tajawal',sans-serif}
-.conf-badge.yes{background:rgba(63,191,127,.18);color:#3FBF7F;border:1px solid rgba(63,191,127,.4)}
-.conf-badge.maybe{background:rgba(158,158,158,.12);color:var(--dim);border:1px solid var(--border)}
-.role-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:var(--bg3);border:1px solid var(--border)}
-.role-tag.dual{border-color:var(--accent)}
-.entity-empty{padding:24px;text-align:center;color:var(--dim);font-size:13px}
-.entity-hint{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
-.entity-hint b{color:var(--text)}
-.balance-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:10px;margin-bottom:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
-.balance-toolbar-field{display:flex;flex-direction:column;gap:4px;min-width:140px}
-.balance-toolbar-field label{font-size:11px;color:var(--dim)}
-.balance-toolbar-field input,.balance-toolbar-field select{padding:7px 10px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;outline:none}
-.balance-summary-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
-.balance-stat{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px}
-.balance-stat .k{font-size:11px;color:var(--dim)}
-.balance-stat .v{font-size:15px;font-weight:800;color:var(--text);margin-top:2px}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--hover)}
 @media (max-width:768px){.sidebar{position:fixed;top:0;right:0;bottom:0;z-index:100;box-shadow:var(--shadow)}.sidebar.hidden{margin-right:0;transform:translateX(100%)}.empty-title{font-size:22px}.messages{padding:16px 12px}.agent-avatar-large{width:90px;height:90px}}
 </style>
 </head>
 <body>
 <aside class="sidebar hidden" id="sidebar">
-<div class="sidebar-header"><button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button></div>
-<div class="chat-list" id="chatList"></div>
-<div class="sidebar-footer"><button id="settingsBtn">الإعدادات</button><button id="themeBtn">الوضع الفاتح</button></div>
+  <div class="sidebar-header"><button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button></div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="sidebar-footer">
+    <button id="settingsBtn">الإعدادات</button>
+    <button id="themeBtn">الوضع الفاتح</button>
+  </div>
 </aside>
+
 <main class="main">
-<header class="topbar"><button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button><select class="model-select" id="modelSelect"></select></header>
-<div class="messages" id="messages"></div>
-<div class="input-area">
-<form class="input-form" id="chatForm">
-<textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
-<button type="submit" class="send-btn" id="sendBtn">إرسال</button>
-</form>
-<div class="footer-note">مدعوم بـ OpenRouter عبر Cloudflare Worker</div>
-</div>
+  <header class="topbar">
+    <button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button>
+    <select class="model-select" id="modelSelect"></select>
+  </header>
+  <div class="messages" id="messages"></div>
+  <div class="input-area">
+    <form class="input-form" id="chatForm">
+      <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+      <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
+    </form>
+    <div class="footer-note">مدعوم بـ OpenRouter عبر Cloudflare Worker</div>
+  </div>
 </main>
+
 <dialog id="settingsDialog">
-<h2>الإعدادات</h2>
-<div class="dialog-field"><label for="backendUrlInput">رابط الخادم الوسيط (Worker URL)</label><input type="url" id="backendUrlInput" placeholder="https://your-worker.workers.dev"><div class="dialog-hint">الصق رابط الـ Worker الذي نشرته على Cloudflare</div></div>
-<div class="dialog-field"><label for="companyIdInput">معرف الشركة (Company UUID)</label><input type="text" id="companyIdInput" placeholder="00000000-0000-0000-0000-000000000000"><div class="dialog-hint">معرّف الشركة لعزل البيانات</div></div>
-<div class="dialog-actions"><button class="btn btn-primary" id="saveSettings">حفظ</button><button class="btn" id="cancelSettings">إلغاء</button></div>
+  <h2>الإعدادات</h2>
+  <div class="dialog-field">
+    <label for="backendUrlInput">رابط الخادم الوسيط (Worker URL)</label>
+    <input type="url" id="backendUrlInput" placeholder="https://your-worker.workers.dev">
+    <div class="dialog-hint">الصق رابط الـ Worker الذي نشرته على Cloudflare</div>
+  </div>
+  <div class="dialog-field">
+    <label for="companyIdInput">معرف الشركة (Company UUID)</label>
+    <input type="text" id="companyIdInput" placeholder="00000000-0000-0000-0000-000000000000">
+    <div class="dialog-hint">معرّف الشركة لعزل البيانات</div>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-primary" id="saveSettings">حفظ</button>
+    <button class="btn" id="cancelSettings">إلغاء</button>
+  </div>
 </dialog>
 
 <script>
@@ -171,758 +159,327 @@ const BACKEND_URL = "https://workers-playground-broad-dawn-56ff.accessexpert2020
 const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
 const AGENT_IMAGE = "assets/me.jpeg";
 const USER_IMAGE = "assets/user.png";
-const DEFAULT_MODEL = 'openrouter/free';
-const AVAILABLE_CURRENCIES = ['SYP', 'TRY', 'USD', 'EUR', 'CNY'];
+const DEFAULT_MODEL = "openrouter/free";
+
 const state = {
-  backendUrl: localStorage.getItem('or_backend_url') || BACKEND_URL,
-  companyId: localStorage.getItem('or_company_id') || DEFAULT_COMPANY_ID,
-  model: localStorage.getItem('or_model') || DEFAULT_MODEL,
-  chats: JSON.parse(localStorage.getItem('or_chats') || '[]'),
-  activeChatId: localStorage.getItem('or_active_chat') || null,
-  theme: localStorage.getItem('or_theme') || 'dark',
-  isGenerating: false,
-  balanceDate: localStorage.getItem('erp_balance_date') || new Date().toISOString().slice(0, 10),
-  balanceCurrency: localStorage.getItem('erp_balance_currency') || 'SYP',
-  knownPartners: JSON.parse(localStorage.getItem('erp_known_partners') || '[]'),
-  knownItems: JSON.parse(localStorage.getItem('erp_known_items') || '[]'),
-  knownWarehouses: JSON.parse(localStorage.getItem('erp_known_warehouses') || '[{"code":"WH-01","name":"رئيسي"},{"code":"WH-02","name":"مستودع دمشق"}]')
+  backendUrl: localStorage.getItem("or_backend_url") || BACKEND_URL,
+  companyId: localStorage.getItem("or_company_id") || DEFAULT_COMPANY_ID,
+  model: localStorage.getItem("or_model") || DEFAULT_MODEL,
+  chats: JSON.parse(localStorage.getItem("or_chats") || "[]"),
+  activeChatId: localStorage.getItem("or_active_chat") || null,
+  theme: localStorage.getItem("or_theme") || "dark",
+  isGenerating: false
 };
-let pendingAccountAction = null;
+
 const $ = (id) => document.getElementById(id);
-const messagesEl = $('messages');
-const chatListEl = $('chatList');
-const inputEl = $('input');
-const sendBtn = $('sendBtn');
-const modelSelect = $('modelSelect');
-const sidebar = $('sidebar');
-const settingsDialog = $('settingsDialog');
+const messagesEl = $("messages");
+const chatListEl = $("chatList");
+const inputEl = $("input");
+const sendBtn = $("sendBtn");
+const modelSelect = $("modelSelect");
+const sidebar = $("sidebar");
+const settingsDialog = $("settingsDialog");
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
 function renderMarkdown(text) {
-  if (typeof marked === 'undefined') return escapeHtml(text).replace(/\n/g, '<br>');
+  if (typeof marked === "undefined") return escapeHtml(text).replace(/\n/g, "<br>");
   const html = marked.parse(text, { breaks: true, gfm: true });
-  return typeof DOMPurify === 'undefined' ? html : DOMPurify.sanitize(html);
+  return typeof DOMPurify === "undefined" ? html : DOMPurify.sanitize(html);
 }
+
 function saveState() {
-  localStorage.setItem('or_chats', JSON.stringify(state.chats));
-  localStorage.setItem('or_active_chat', state.activeChatId || '');
-  localStorage.setItem('or_model', state.model);
-  localStorage.setItem('or_backend_url', state.backendUrl);
-  localStorage.setItem('or_company_id', state.companyId);
-  localStorage.setItem('or_theme', state.theme);
-  localStorage.setItem('erp_balance_date', state.balanceDate || '');
-  localStorage.setItem('erp_balance_currency', state.balanceCurrency || 'SYP');
-  localStorage.setItem('erp_known_partners', JSON.stringify(state.knownPartners));
-  localStorage.setItem('erp_known_items', JSON.stringify(state.knownItems));
-  localStorage.setItem('erp_known_warehouses', JSON.stringify(state.knownWarehouses));
+  localStorage.setItem("or_chats", JSON.stringify(state.chats));
+  localStorage.setItem("or_active_chat", state.activeChatId || "");
+  localStorage.setItem("or_model", state.model);
+  localStorage.setItem("or_backend_url", state.backendUrl);
+  localStorage.setItem("or_company_id", state.companyId);
+  localStorage.setItem("or_theme", state.theme);
 }
+
 function getActiveChat() { return state.chats.find(c => c.id === state.activeChatId); }
 function ensureActiveChat() {
   let c = getActiveChat();
-  if (!c) { c = { id: uid(), title: 'محادثة جديدة', messages: [], createdAt: Date.now() }; state.chats.unshift(c); state.activeChatId = c.id; saveState(); }
+  if (!c) {
+    c = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
+    state.chats.unshift(c);
+    state.activeChatId = c.id;
+    saveState();
+  }
   return c;
 }
+
 function applyTheme() {
-  document.body.classList.toggle('light', state.theme === 'light');
-  $('themeBtn').textContent = state.theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
+  document.body.classList.toggle("light", state.theme === "light");
+  $("themeBtn").textContent = state.theme === "light" ? "الوضع الداكن" : "الوضع الفاتح";
 }
+
 async function renderModelSelect() {
   modelSelect.innerHTML = '<option value="openrouter/free">تلقائي (OpenRouter Free - موصى به)</option>';
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/models', { headers: { 'Accept': 'application/json' } });
+    const res = await fetch("https://openrouter.ai/api/v1/models", { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    const freeModels = (data.data || []).filter(m => { const p = m.pricing || {}; return String(p.prompt) === '0' && String(p.completion) === '0'; });
+    const freeModels = (data.data || []).filter(m => {
+      const p = m.pricing || {};
+      return String(p.prompt) === "0" && String(p.completion) === "0";
+    });
     for (const m of freeModels) {
-      if (m.id === 'openrouter/free') continue;
-      const opt = document.createElement('option'); opt.value = m.id; opt.textContent = m.name || m.id; modelSelect.appendChild(opt);
+      if (m.id === "openrouter/free") continue;
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name || m.id;
+      modelSelect.appendChild(opt);
     }
-  } catch (e) { console.warn('تعذر تحميل قائمة النماذج المجانية.', e); }
-  if (modelSelect.querySelector(`option[value="${CSS.escape(state.model)}"]`)) { modelSelect.value = state.model; } 
-  else { modelSelect.value = 'openrouter/free'; state.model = 'openrouter/free'; saveState(); }
+  } catch (_) {}
+  modelSelect.value = modelSelect.querySelector(`option[value="${CSS.escape(state.model)}"]`) ? state.model : DEFAULT_MODEL;
+  state.model = modelSelect.value;
+  saveState();
 }
+
 function renderChatList() {
-  chatListEl.innerHTML = '';
-  if (!state.chats.length) { chatListEl.innerHTML = '<div style="padding:16px;color:var(--dim);font-size:13px;text-align:center">لا توجد محادثات</div>'; return; }
+  chatListEl.innerHTML = "";
+  if (!state.chats.length) {
+    chatListEl.innerHTML = '<div style="padding:16px;color:var(--dim);font-size:13px;text-align:center">لا توجد محادثات</div>';
+    return;
+  }
   for (const chat of state.chats) {
-    const item = document.createElement('div');
-    item.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
-    item.innerHTML = `<span class="chat-item-title">${escapeHtml(chat.title || 'محادثة')}</span><button class="chat-item-del" title="حذف">حذف</button>`;
-    item.querySelector('.chat-item-title').addEventListener('click', () => switchChat(chat.id));
-    item.querySelector('.chat-item-del').addEventListener('click', (e) => { e.stopPropagation(); deleteChat(chat.id); });
+    const item = document.createElement("div");
+    item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+    item.innerHTML = `<span class="chat-item-title">${escapeHtml(chat.title || "محادثة")}</span><button class="chat-item-del" title="حذف">حذف</button>`;
+    item.querySelector(".chat-item-title").addEventListener("click", () => switchChat(chat.id));
+    item.querySelector(".chat-item-del").addEventListener("click", (e) => { e.stopPropagation(); deleteChat(chat.id); });
     chatListEl.appendChild(item);
   }
 }
+
 function createMessageEl(role) {
-  const d = document.createElement('div'); d.className = 'message ' + role;
-  const isUser = role === 'user'; const src = isUser ? USER_IMAGE : AGENT_IMAGE; const fallback = isUser ? 'أنت' : 'AI';
-  d.innerHTML = `<div class="avatar"><img src="${src}" alt="${isUser ? 'المستخدم' : 'الوكيل الذكي'}" onerror="this.style.display='none';this.parentElement.textContent='${fallback}'"></div><div class="message-content"></div>`;
+  const d = document.createElement("div");
+  d.className = "message " + role;
+  const isUser = role === "user";
+  const src = isUser ? USER_IMAGE : AGENT_IMAGE;
+  const fallback = isUser ? "أنت" : "AI";
+  d.innerHTML = `<div class="avatar"><img src="${src}" alt="${isUser ? "المستخدم" : "الوكيل الذكي"}" onerror="this.style.display='none';this.parentElement.textContent='${fallback}'"></div><div class="message-content"></div>`;
   return d;
 }
+
 function postProcessCode(container) {
-  container.querySelectorAll('pre').forEach(pre => {
-    if (pre.querySelector('.code-copy')) return;
-    const btn = document.createElement('button'); btn.className = 'code-copy'; btn.textContent = 'نسخ';
-    btn.addEventListener('click', () => {
-      const code = pre.querySelector('code')?.innerText || pre.innerText;
-      navigator.clipboard.writeText(code).then(() => { btn.textContent = 'تم النسخ'; setTimeout(() => btn.textContent = 'نسخ', 1500); });
+  container.querySelectorAll("pre").forEach(pre => {
+    if (pre.querySelector(".code-copy")) return;
+    const btn = document.createElement("button");
+    btn.className = "code-copy";
+    btn.textContent = "نسخ";
+    btn.addEventListener("click", () => {
+      const code = pre.querySelector("code")?.innerText || pre.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = "تم النسخ";
+        setTimeout(() => (btn.textContent = "نسخ"), 1500);
+      });
     });
     pre.appendChild(btn);
   });
-  container.querySelectorAll('pre code').forEach(b => { try { hljs.highlightElement(b); } catch (e) {} });
+  container.querySelectorAll("pre code").forEach(b => { try { hljs.highlightElement(b); } catch (_) {} });
 }
 
-function resolvePartnerRoleLabel(partnerObj) {
-  if (!partnerObj) return '-';
-  const hasPrimary = Boolean(partnerObj.primary_account_code);
-  const hasSecondary = Boolean(partnerObj.secondary_account_code);
-  const kindVal = String(partnerObj.kind || partnerObj.secondary_kind || '').toLowerCase();
-  if ((hasPrimary && hasSecondary) || kindVal === 'both' || (kindVal.includes('مورد') && kindVal.includes('زبون'))) {
-    return 'مورد وزبون';
+function renderProposalCard(container, proposal) {
+  if (!proposal || typeof proposal !== "object") return;
+  const card = document.createElement("div");
+  card.className = "proposal-card";
+  const payload = proposal.payload || {};
+
+  if (proposal.proposal_type === "entity_list" && Array.isArray(payload.rows)) {
+    const cols = Array.isArray(payload.columns) ? payload.columns : [];
+    const thead = cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join("");
+    const tbody = payload.rows.map(r => {
+      const tds = cols.map(c => `<td>${escapeHtml(String(r[c.key] ?? "-"))}</td>`).join("");
+      return `<tr>${tds}</tr>`;
+    }).join("");
+    card.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || "قائمة")}</div><div class="entity-table-wrap"><table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
+    container.appendChild(card);
+    return;
   }
-  if (kindVal === 'supplier' || kindVal === 'مورد') return 'مورد';
-  if (kindVal === 'customer' || kindVal === 'زبون' || kindVal === 'عميل') return 'زبون';
-  return partnerObj.kind || '-';
-}
 
-function formatBalanceValue(val, currency) {
-  if (val == null || val === '') return '—';
-  const num = Number(val);
-  if (!Number.isFinite(num)) return escapeHtml(String(val));
-  return `${num.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${escapeHtml(currency || state.balanceCurrency || 'SYP')}`;
-}
+  card.innerHTML = `
+    <div class="proposal-title">${escapeHtml(proposal.title || "مقترح عملية")}</div>
+    <div class="proposal-body">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
+    <div class="proposal-actions">
+      <button type="button" class="btn-approve">${escapeHtml(proposal.button_label || "اعتماد وتنفيذ")}</button>
+      <button type="button" class="btn-reject">رفض</button>
+    </div>
+  `;
 
-async function fetchAccountsBalances(asOfDate, currency, code = '') {
-  const baseUrl = state.backendUrl.replace(/\/+$/, '');
-  const params = new URLSearchParams({
-    company_id: state.companyId || DEFAULT_COMPANY_ID,
-    as_of: asOfDate || '',
-    currency: currency || state.balanceCurrency || 'SYP',
-  });
-  if (code) params.set('code', code);
-  const res = await fetch(`${baseUrl}/api/accounts/balances?${params.toString()}`);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.ok) {
-    throw new Error(data.error || `تعذر جلب الأرصدة (HTTP ${res.status})`);
-  }
-  return Array.isArray(data.rows) ? data.rows : [];
-}
-
-function normalizeProposalForUi(proposal) {
-  if (!proposal || typeof proposal !== 'object') return proposal;
-  if (proposal.proposal_type === 'select_account' || proposal.proposal_type === 'select_partner') {
-    const isPartnerList = proposal.proposal_type === 'select_partner';
-    const rawRows = Array.isArray(proposal.payload?.rows) ? proposal.payload.rows : [];
-    const defaultCols = isPartnerList
-      ? [
-          { key: 'code', label: 'المعرّف' },
-          { key: 'name', label: 'الاسم' },
-          { key: 'type', label: 'الصفة' },
-        ]
-      : [
-          { key: 'code', label: 'الرمز' },
-          { key: 'name', label: 'اسم الحساب' },
-          { key: 'balance', label: 'الرصيد' },
-          { key: 'type', label: 'النوع' },
-          { key: 'normal', label: 'الطبيعة' },
-          { key: 'is_deleted', label: 'محذوف؟' },
-        ];
-    return {
-      ...proposal,
-      proposal_type: 'entity_list',
-      payload: {
-        ...(proposal.payload || {}),
-        entity_type: proposal.payload?.entity_type || (isPartnerList ? 'الشركاء' : 'الحسابات'),
-        columns: Array.isArray(proposal.payload?.columns) && proposal.payload.columns.length
-          ? proposal.payload.columns
-          : defaultCols,
-        rows: rawRows.map((r) => ({
-          ...r,
-          balance: r?.balance ?? r?.current_balance ?? '—',
-          confidence: r?.confidence ?? !(r?.is_deleted === true),
-        })),
-      },
-    };
-  }
-  return proposal;
-}
-
-function buildAccountEditableFieldsHtml(proposal) {
-  const p = proposal.payload || {};
-  const isUpdate = proposal.proposal_type === 'update_account';
-  const descValue = p.description_ar ?? p.description ?? p.notes ?? '';
-  const fields = Array.isArray(proposal.editable_fields) && proposal.editable_fields.length
-    ? proposal.editable_fields
-    : [
-        { key: 'code', label: 'رقم / رمز الحساب', type: 'text', value: p.code || '', required: true },
-        { key: 'name', label: isUpdate ? 'اسم الحساب الجديد' : 'اسم الحساب', type: 'text', value: p.name || '', required: true },
-        { key: 'description_ar', label: 'وصف الحساب', type: 'text', value: descValue, required: false },
-        { key: 'type', label: 'نوع الحساب', type: 'select', value: p.type || 'asset', options: ['asset', 'liability', 'equity', 'revenue', 'expense'], required: true },
-        { key: 'normal', label: 'طبيعة الحساب', type: 'select', value: p.normal || 'debit', options: ['debit', 'credit'], required: true },
-        { key: 'parent_code', label: 'رمز الحساب الأب (اختياري)', type: 'text', value: p.parent_code || '', required: false },
-      ];
-
-  return `<div class="proposal-fields">${fields.map(f => {
-    const key = String(f.key || '');
-    const label = String(f.label || key);
-    const val = f.value ?? p[key] ?? (key === 'description_ar' ? descValue : '');
-    if (f.type === 'select' && Array.isArray(f.options)) {
-      const opts = f.options.map(o => `<option value="${escapeHtml(String(o))}" ${String(o) === String(val) ? 'selected' : ''}>${escapeHtml(String(o))}</option>`).join('');
-      return `<div class="proposal-field"><label>${escapeHtml(label)}</label><select data-acc-field="${escapeHtml(key)}">${opts}</select></div>`;
-    }
-    return `<div class="proposal-field"><label>${escapeHtml(label)}</label><input type="${escapeHtml(f.type || 'text')}" data-acc-field="${escapeHtml(key)}" value="${escapeHtml(String(val))}" placeholder="${escapeHtml(label)}" ${f.required ? 'required' : ''}></div>`;
-  }).join('')}</div>`;
-}
-
-function collectAccountFieldsFromBox(proposalBox, basePayload = {}) {
-  const readField = (key, fallback = '') => {
-    const el = proposalBox.querySelector(`[data-acc-field="${key}"]`);
-    return el ? String(el.value ?? '').trim() : fallback;
-  };
-  const descriptionAr = readField('description_ar', readField('description', basePayload.description_ar || basePayload.description || basePayload.notes || ''));
-  return {
-    ...basePayload,
-    code: readField('code', basePayload.code || ''),
-    name: readField('name', basePayload.name || ''),
-    description_ar: descriptionAr,
-    type: readField('type', basePayload.type || 'asset'),
-    normal: readField('normal', basePayload.normal || 'debit'),
-    parent_code: readField('parent_code', basePayload.parent_code || '') || null,
-  };
-}
-
-function buildPartnerEditableFieldsHtml(proposal) {
-  const p = proposal.payload || {};
-  const fields = Array.isArray(proposal.editable_fields) && proposal.editable_fields.length
-    ? proposal.editable_fields
-    : [
-        { key: 'name', label: 'اسم الشريك', type: 'text', value: p.name || '', required: true },
-        { key: 'kind', label: 'صفة الشريك', type: 'select', value: p.kind || 'supplier', options: ['supplier', 'customer', 'both'], required: true },
-        { key: 'parent_code', label: 'رمز الحساب الرئيسي', type: 'text', value: p.parent_code || ((p.kind === 'customer') ? '1200' : '2100'), required: true },
-        { key: 'account_code', label: 'رمز الحساب الفرعي (اختياري)', type: 'text', value: p.account_code || '', required: false },
-      ];
-
-  return `<div class="proposal-fields">${fields.map(f => {
-    const key = String(f.key || '');
-    const label = String(f.label || key);
-    const val = f.value ?? p[key] ?? '';
-    if (f.type === 'select' && Array.isArray(f.options)) {
-      const opts = f.options.map(o => `<option value="${escapeHtml(String(o))}" ${String(o) === String(val) ? 'selected' : ''}>${escapeHtml(String(o))}</option>`).join('');
-      return `<div class="proposal-field"><label>${escapeHtml(label)}</label><select data-partner-field="${escapeHtml(key)}">${opts}</select></div>`;
-    }
-    return `<div class="proposal-field"><label>${escapeHtml(label)}</label><input type="${escapeHtml(f.type || 'text')}" data-partner-field="${escapeHtml(key)}" value="${escapeHtml(String(val))}" placeholder="${escapeHtml(label)}" ${f.required ? 'required' : ''}></div>`;
-  }).join('')}</div>`;
-}
-
-function collectPartnerFieldsFromBox(proposalBox, basePayload = {}) {
-  const readField = (key, fallback = '') => {
-    const el = proposalBox.querySelector(`[data-partner-field="${key}"]`);
-    return el ? String(el.value ?? '').trim() : fallback;
-  };
-  const kind = readField('kind', basePayload.kind || 'supplier');
-  const parentCode = readField('parent_code', basePayload.parent_code || (kind === 'customer' ? '1200' : '2100')) || (kind === 'customer' ? '1200' : '2100');
-  const accountCode = readField('account_code', basePayload.account_code || '') || null;
-  return {
-    ...basePayload,
-    name: readField('name', basePayload.name || basePayload.partner_name || ''),
-    kind,
-    parent_code: parentCode,
-    account_code: accountCode,
-    create_subaccount: basePayload.create_subaccount !== false,
-  };
-}
-
-function harvestReferenceEntities(data) {
-  const proposal = normalizeProposalForUi(data?.proposal); const p = proposal?.payload || {};
-  if (proposal?.proposal_type === 'entity_list' && Array.isArray(p.rows)) {
-    const et = String(p.entity_type || '');
-    if (et.includes('شريك') || et.includes('مورد') || et.includes('زبون') || et.includes('عميل')) {
-      for (const r of p.rows) {
-        if (!r || !r.name) continue;
-        const idx = state.knownPartners.findIndex(x => (r.code && x.code === r.code) || x.name === r.name);
-        const merged = { ...(idx >= 0 ? state.knownPartners[idx] : {}), ...r };
-        if (idx >= 0) state.knownPartners[idx] = merged; else state.knownPartners.push(merged);
-      }
-    } else if (et.includes('ماد') || et.includes('صنف') || et.includes('منتج')) {
-      for (const r of p.rows) {
-        if (!r || (!r.name && !r.code)) continue;
-        const idx = state.knownItems.findIndex(x => (r.code && x.code === r.code) || (r.name && x.name === r.name));
-        const merged = { ...(idx >= 0 ? state.knownItems[idx] : {}), ...r };
-        if (idx >= 0) state.knownItems[idx] = merged; else state.knownItems.push(merged);
-      }
-    } else if (et.includes('مستودع')) {
-      for (const r of p.rows) {
-        if (!r || (!r.name && !r.code)) continue;
-        const idx = state.knownWarehouses.findIndex(x => (r.code && x.code === r.code) || (r.name && x.name === r.name));
-        const merged = { ...(idx >= 0 ? state.knownWarehouses[idx] : {}), ...r };
-        if (idx >= 0) state.knownWarehouses[idx] = merged; else state.knownWarehouses.push(merged);
-      }
-    }
-  }
-  saveState();
-}
-window.harvestReferenceEntities = harvestReferenceEntities;
-
-function appendAssistantNotice(text) {
-  const chat = getActiveChat();
-  if (chat) {
-    chat.messages.push({ role: 'assistant', content: text, proposal: null, sourcePrompt: '' });
-    saveState();
-  }
-  const el = createMessageEl('assistant');
-  el.querySelector('.message-content').innerHTML = renderMarkdown(text);
-  messagesEl.appendChild(el);
-  scrollToBottom();
-}
-
-function formatExecutionResultHtml(result, fallbackJeNote) {
-  const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
-  const stockWarn = result?.stock_warning || result?.invoice?.stock_warning || '';
-  const warnItems = [...warnings, ...(stockWarn ? [stockWarn] : [])].filter(Boolean);
-  let extra = '';
-  if (warnItems.length) {
-    extra += `<div class="step-warn-box" style="margin-top:8px;">${warnItems.map(w => `<div>• ${escapeHtml(String(w))}</div>`).join('')}</div>`;
-  }
-  return `<div class="proposal-status">${escapeHtml(result?.message || 'تم تنفيذ العملية وترحيلها بنجاح')}${escapeHtml(fallbackJeNote || '')}.</div>${extra}`;
-}
-
-async function handleAccountTableRowClick(row, proposal) {
-  const activeAction =
-    proposal?.payload?.selection_mode === "execute_action"
-      ? proposal?.payload?.pending_action
-      : pendingAccountAction;
-
-  if (activeAction && (activeAction.action === "delete_account" || activeAction.action === "update_account")) {
-    if (activeAction.action === "delete_account" && row.selectable_for_action === false) {
-      alert(`لا يمكن حذف الحساب ${row.code} لأن رصيده أو حركاته أو ارتباطاته ليست صفراً.`);
-      return;
-    }
-
-    if (activeAction.action === "update_account" && !String(activeAction.new_name || "").trim()) {
-      const enteredName = prompt(`أدخل الاسم الجديد للحساب ${row.code} (${row.name}):`, row.name);
-      if (!enteredName || !enteredName.trim()) return;
-      activeAction.new_name = enteredName.trim();
-    }
-
-    if (activeAction.action === "delete_account") {
-      const confirmed = confirm(`تأكيد الحذف/التعطيل للحساب:\n${row.code} - ${row.name}`);
-      if (!confirmed) return;
-    }
-
+  card.querySelector(".btn-approve").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = "جارٍ التنفيذ...";
     try {
-      const baseUrl = state.backendUrl.replace(/\/+$/, '');
-      const res = await fetch(`${baseUrl}/api/execute-proposal`, {
+      const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/execute-proposal`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pending_action: activeAction,
-          selected_code: row.code,
-          company_id: state.companyId,
-        }),
+        body: JSON.stringify({ proposal, company_id: state.companyId })
       });
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok || !result.ok) {
-        alert(result.error || "تعذر تنفيذ العملية على الحساب.");
-        return;
-      }
-
-      pendingAccountAction = null;
-      const msg =
-        activeAction.action === "delete_account"
-          ? `تم حذف/تعطيل الحساب ${row.code} (${row.name}).`
-          : `تم تعديل اسم الحساب ${row.code} إلى "${activeAction.new_name}".`;
-      appendAssistantNotice(msg);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      card.innerHTML = `<div class="proposal-status">${escapeHtml(data.message || "تم التنفيذ بنجاح")}</div>`;
     } catch (err) {
-      alert(`خطأ في الاتصال أثناء التنفيذ: ${err?.message || "غير معروف"}`);
-    }
-    return;
-  }
-
-  const entityType = proposal?.payload?.entity_type || 'الحسابات';
-  const primaryName = row.name || row.code || '';
-  handleSend(`[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (الرمز: ${row.code || '-'}، اسم الحساب: ${row.name || '-'}، التاريخ: ${state.balanceDate || '-'}، العملة: ${state.balanceCurrency || 'SYP'})`);
-}
-
-function renderProposalCard(assistantContentElement, rawProposal, sourcePrompt) {
-  let proposal = normalizeProposalForUi(rawProposal);
-  if (!proposal || typeof proposal !== 'object') return;
-  const proposalBox = document.createElement('div'); proposalBox.className = 'proposal-card';
-
-  if (proposal.proposal_type === 'account_balance_prompt') {
-    const acc = proposal.payload?.account || {};
-    const curDefault = proposal.payload?.default_currency || state.balanceCurrency || 'SYP';
-    const dateDefault = state.balanceDate || new Date().toISOString().slice(0, 10);
-    const currencies = Array.isArray(proposal.payload?.supported_currencies) && proposal.payload.supported_currencies.length
-      ? proposal.payload.supported_currencies
-      : AVAILABLE_CURRENCIES;
-
-    proposalBox.innerHTML = `
-      <div class="proposal-title">
-        <span>${escapeHtml(proposal.title || `${acc.code || ''} — ${acc.name || 'حساب'}`)}</span>
-        <span style="font-size:12px;color:var(--dim);">العملة: <strong class="bal-cur-label">${escapeHtml(curDefault)}</strong> | التاريخ: <strong class="bal-date-label">${escapeHtml(dateDefault)}</strong></span>
-      </div>
-      <div class="proposal-body">
-        <div style="margin-bottom:10px;">${escapeHtml(proposal.question || 'يرجى تحديد تاريخ الحسابات والعملة المطلوبة لعرض الرصيد:')}</div>
-        <div class="balance-toolbar">
-          <div class="balance-toolbar-field">
-            <label>تاريخ الحسابات (حتى تاريخ)</label>
-            <input type="date" class="bal-date-input" value="${escapeHtml(dateDefault)}">
-          </div>
-          <div class="balance-toolbar-field">
-            <label>العملة المختارة</label>
-            <select class="bal-cur-select">
-              ${currencies.map(c => `<option value="${escapeHtml(c)}" ${c === curDefault ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-            </select>
-          </div>
-          <button type="button" class="btn-approve bal-fetch-btn">تحديث الرصيد</button>
-        </div>
-        <div class="balance-summary-box">
-          <div class="balance-stat"><div class="k">رمز الحساب</div><div class="v">${escapeHtml(acc.code || '-')}</div></div>
-          <div class="balance-stat"><div class="k">اسم الحساب</div><div class="v">${escapeHtml(acc.name || '-')}</div></div>
-          <div class="balance-stat"><div class="k">الرصيد</div><div class="v bal-value-box">${formatBalanceValue(acc.balance, curDefault)}</div></div>
-        </div>
-        <div class="bal-note" style="font-size:12px;color:var(--dim);">حدد التاريخ والعملة ثم اضغط <strong>تحديث الرصيد</strong>.</div>
-      </div>
-    `;
-
-    const dateInp = proposalBox.querySelector('.bal-date-input');
-    const curSel = proposalBox.querySelector('.bal-cur-select');
-    const fetchBtn = proposalBox.querySelector('.bal-fetch-btn');
-    const valBox = proposalBox.querySelector('.bal-value-box');
-    const noteBox = proposalBox.querySelector('.bal-note');
-    const curLbl = proposalBox.querySelector('.bal-cur-label');
-    const dateLbl = proposalBox.querySelector('.bal-date-label');
-
-    fetchBtn.addEventListener('click', async () => {
-      const asOf = dateInp.value;
-      const cur = curSel.value;
-      if (!asOf || !cur) {
-        noteBox.textContent = 'يرجى تحديد تاريخ الحسابات والعملة أولاً.';
-        return;
-      }
-      state.balanceDate = asOf;
-      state.balanceCurrency = cur;
-      saveState();
-      curLbl.textContent = cur;
-      dateLbl.textContent = asOf;
-      fetchBtn.disabled = true;
-      fetchBtn.textContent = 'جارٍ الحساب...';
-      try {
-        const rows = await fetchAccountsBalances(asOf, cur, acc.code || '');
-        const match = rows.find(r => String(r.code) === String(acc.code)) || rows[0];
-        const bal = match?.balance ?? match?.current_balance ?? null;
-        if (bal == null) {
-          valBox.textContent = '—';
-          noteBox.textContent = `تم جلب بيانات الحساب بتاريخ ${asOf} بعملة ${cur}، لكن حقل الرصيد غير متوفر في الاستجابة بعد.`;
-        } else {
-          valBox.innerHTML = formatBalanceValue(bal, cur);
-          noteBox.textContent = `تم تحديث الرصيد بتاريخ ${asOf} بعملة ${cur}.`;
-        }
-      } catch (err) {
-        noteBox.textContent = `تعذر تحديث الرصيد: ${err.message}`;
-      } finally {
-        fetchBtn.disabled = false;
-        fetchBtn.textContent = 'تحديث الرصيد';
-      }
-    });
-
-    assistantContentElement.appendChild(proposalBox);
-    return;
-  }
-
-  if (proposal.proposal_type === 'entity_list') {
-    const cols = Array.isArray(p.columns) ? p.columns : [];
-    const rows = Array.isArray(p.rows) ? p.rows : [];
-    const entityType = p.entity_type || 'العناصر';
-    const isAccountsList = entityType.includes('حساب');
-    const defaultDate = state.balanceDate || new Date().toISOString().slice(0, 10);
-    const defaultCur = state.balanceCurrency || 'SYP';
-
-    const toolbarHtml = isAccountsList ? `
-      <div class="balance-toolbar">
-        <div class="balance-toolbar-field">
-          <label>تاريخ الحسابات</label>
-          <input type="date" class="list-bal-date" value="${escapeHtml(defaultDate)}">
-        </div>
-        <div class="balance-toolbar-field">
-          <label>العملة المختارة</label>
-          <select class="list-bal-cur">
-            ${AVAILABLE_CURRENCIES.map(c => `<option value="${c}" ${c === defaultCur ? 'selected' : ''}>${c}</option>`).join('')}
-          </select>
-        </div>
-        <button type="button" class="btn-secondary-mini list-bal-refresh">تحديث الأرصدة</button>
-      </div>
-    ` : '';
-
-    const thead = cols.length ? `<tr><th></th>${cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join('')}</tr>` : '';
-    const renderTbodyHtml = (currentRows, curCode) => currentRows.length ? currentRows.map((r, idx) => {
-      const conf = r.confidence === true;
-      const cells = cols.map(c => {
-        const v = r[c.key];
-        if (c.key === 'balance') {
-          return `<td class="bal-cell">${formatBalanceValue(v, curCode)}</td>`;
-        }
-        if (c.key === 'kind' || String(c.label).includes('الصفة')) {
-          const roleStr = resolvePartnerRoleLabel(r);
-          return `<td><span class="role-tag ${roleStr === 'مورد وزبون' ? 'dual' : ''}">${escapeHtml(roleStr)}</span></td>`;
-        }
-        if (typeof v === 'boolean') {
-          return `<td>${v ? 'نعم' : 'لا'}</td>`;
-        }
-        return `<td>${v == null || v === '' ? '<span style="color:var(--dim)">-</span>' : escapeHtml(String(v))}</td>`;
-      }).join('');
-      return `<tr data-idx="${idx}" class="entity-row"><td><span class="conf-badge ${conf ? 'yes' : 'maybe'}" title="${conf ? 'متأكد' : 'غير متأكد'}">${conf ? '✓' : '?'}</span></td>${cells}</tr>`;
-    }).join('') : `<tr><td colspan="${cols.length + 1}" class="entity-empty">لا توجد عناصر لعرضها</td></tr>`;
-
-    const yesCount = rows.filter(r => r.confidence === true).length;
-    const maybeCount = rows.length - yesCount;
-    proposalBox.innerHTML = `
-      <div class="proposal-title">
-        <span>${escapeHtml(proposal.title || 'اختر من القائمة')}</span>
-        ${isAccountsList ? `<span style="font-size:12px;color:var(--dim);">العملة: <strong class="list-cur-badge">${escapeHtml(defaultCur)}</strong> | التاريخ: <strong class="list-date-badge">${escapeHtml(defaultDate)}</strong></span>` : ''}
-      </div>
-      <div class="proposal-body">
-        <div>${escapeHtml(proposal.question || `هذه قائمة ${entityType} المتاحة:`)}</div>
-        ${toolbarHtml}
-        <div class="entity-hint"><span class="conf-badge yes" style="display:inline-flex;width:18px;height:18px;font-size:11px;">✓</span><b>متأكد</b> (${yesCount}) &nbsp;&nbsp;<span class="conf-badge maybe" style="display:inline-flex;width:18px;height:18px;font-size:11px;">?</span><b>غير متأكد</b> (${maybeCount}) — اضغط على أي صف لاختياره</div>
-        <div class="entity-table-wrap"><table class="entity-table"><thead>${thead}</thead><tbody>${renderTbodyHtml(rows, defaultCur)}</tbody></table></div>
-      </div>
-    `;
-
-    const bindRowClicks = (currentRows) => {
-      proposalBox.querySelectorAll('.entity-row').forEach(tr => {
-        tr.addEventListener('click', () => {
-          const idx = Number(tr.dataset.idx);
-          const row = currentRows[idx];
-          if (!row) return;
-          const activeAction =
-            proposal?.payload?.selection_mode === "execute_action"
-              ? proposal?.payload?.pending_action
-              : pendingAccountAction;
-          if (activeAction && (activeAction.action === "delete_account" || activeAction.action === "update_account")) {
-            handleAccountTableRowClick(row, proposal);
-            return;
-          }
-          const primaryName = row.name || row[cols[0]?.key] || '';
-          proposalBox.innerHTML = `<div class="proposal-status">تم اختيار ${escapeHtml(String(primaryName))} — يرجى تحديد التاريخ والعملة لعرض الرصيد.</div>`;
-          handleSend(`[تحديد المستخدم]: اخترت ${entityType}: ${primaryName} (الرمز: ${row.code || '-'}، اسم الحساب: ${row.name || '-'}، التاريخ: ${state.balanceDate || '-'}، العملة: ${state.balanceCurrency || 'SYP'})`);
-        });
-      });
-    };
-
-    bindRowClicks(rows);
-
-    if (isAccountsList) {
-      const refreshBtn = proposalBox.querySelector('.list-bal-refresh');
-      const dateInp = proposalBox.querySelector('.list-bal-date');
-      const curSel = proposalBox.querySelector('.list-bal-cur');
-      const curBadge = proposalBox.querySelector('.list-cur-badge');
-      const dateBadge = proposalBox.querySelector('.list-date-badge');
-      const tbodyEl = proposalBox.querySelector('.entity-table tbody');
-
-      refreshBtn?.addEventListener('click', async () => {
-        const asOf = dateInp.value;
-        const cur = curSel.value;
-        if (!asOf || !cur) return;
-        state.balanceDate = asOf;
-        state.balanceCurrency = cur;
-        saveState();
-        curBadge.textContent = cur;
-        dateBadge.textContent = asOf;
-        refreshBtn.disabled = true;
-        refreshBtn.textContent = 'جارٍ التحديث...';
-        try {
-          const freshRows = await fetchAccountsBalances(asOf, cur);
-          const mapByCode = new Map(freshRows.map(r => [String(r.code), r]));
-          const merged = rows.map(r => {
-            const found = mapByCode.get(String(r.code));
-            return found ? { ...r, ...found, balance: found.balance ?? found.current_balance ?? '—' } : r;
-          });
-          tbodyEl.innerHTML = renderTbodyHtml(merged, cur);
-          bindRowClicks(merged);
-        } catch (err) {
-          alert(`تعذر تحديث الأرصدة: ${err.message}`);
-        } finally {
-          refreshBtn.disabled = false;
-          refreshBtn.textContent = 'تحديث الأرصدة';
-        }
-      });
-    }
-
-    assistantContentElement.appendChild(proposalBox);
-    return;
-  }
-
-  let rowsHtml = '';
-  let editableFieldsHtml = '';
-  const isAccountProposal = proposal.proposal_type === 'create_account' || proposal.proposal_type === 'update_account';
-  const isPartnerProposal = proposal.proposal_type === 'create_partner' || proposal.proposal_type === 'create_partner_with_account' || proposal.proposal_type === 'update_partner';
-
-  if (isPartnerProposal) {
-    const partnerName = p.name || p.partner_name || '-';
-    const roleText = resolvePartnerRoleLabel(p);
-    rowsHtml = `${proposal.question ? `<div style="margin-bottom:8px;white-space:pre-line;">${escapeHtml(proposal.question)}</div>` : ''}<div><strong>الاسم:</strong> ${escapeHtml(partnerName)}</div><div><strong>النوع:</strong> <span class="role-tag">${escapeHtml(roleText)}</span></div>`;
-    editableFieldsHtml = buildPartnerEditableFieldsHtml(proposal);
-  } else if (isAccountProposal) {
-    const descVal = p.description_ar ?? p.description ?? p.notes ?? '';
-    rowsHtml = proposal.question ? `<div style="margin-bottom:8px;white-space:pre-line;">${escapeHtml(proposal.question)}</div>` : '';
-    rowsHtml += `<div><strong>رمز الحساب:</strong> ${escapeHtml(p.code || '')} | <strong>الاسم:</strong> ${escapeHtml(p.name || '')}</div><div><strong>النوع:</strong> ${escapeHtml(p.type || '')} | <strong>الطبيعة:</strong> ${escapeHtml(p.normal || '')}</div>${descVal ? `<div><strong>الوصف:</strong> ${escapeHtml(descVal)}</div>` : ''}`;
-    editableFieldsHtml = buildAccountEditableFieldsHtml(proposal);
-  } else {
-    return;
-  }
-
-  proposalBox.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || 'مقترح عملية جاهز للتنفيذ')}</div><div class="proposal-body">${rowsHtml}</div>${editableFieldsHtml}<div class="proposal-actions"><button type="button" class="btn-approve" id="approve-btn">${escapeHtml(proposal.button_label || 'اعتماد وتنفيذ')}</button><button type="button" class="btn-reject" id="reject-btn">رفض</button></div>`;
-  proposalBox.querySelector('#approve-btn').addEventListener('click', async (e) => {
-    const btn = e.target; btn.disabled = true; btn.textContent = 'جارٍ التنفيذ...';
-    try {
-      const baseUrl = state.backendUrl.replace(/\/+$/, '');
-      let finalProposal = proposal;
-      if (isAccountProposal) {
-        const mergedPayload = collectAccountFieldsFromBox(proposalBox, proposal.payload || {});
-        if (!mergedPayload.code || !mergedPayload.name) throw new Error('يرجى إدخال رمز الحساب واسم الحساب قبل الاعتماد.');
-        finalProposal = { ...proposal, payload: mergedPayload };
-      } else if (isPartnerProposal) {
-        const mergedPayload = collectPartnerFieldsFromBox(proposalBox, proposal.payload || {});
-        if (!mergedPayload.name) throw new Error('يرجى إدخال اسم الشريك قبل الاعتماد.');
-        finalProposal = { ...proposal, payload: mergedPayload };
-      }
-      const res = await fetch(`${baseUrl}/api/execute-proposal`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ proposal: finalProposal, company_id: state.companyId })
-      });
-      const result = await res.json().catch(() => ({}));
-      if (res.ok && result.ok) {
-        proposalBox.innerHTML = formatExecutionResultHtml(result, '');
-      } else {
-        throw new Error(result.error || 'فشل تنفيذ العملية');
-      }
-    } catch (err) {
-      proposalBox.innerHTML = `<div class="proposal-status">خطأ في التنفيذ: ${escapeHtml(err.message)}</div>`;
+      card.innerHTML = `<div class="proposal-status">خطأ: ${escapeHtml(err.message)}</div>`;
     }
   });
-  proposalBox.querySelector('#reject-btn').addEventListener('click', () => {
-    pendingAccountAction = null;
-    proposalBox.innerHTML = '<div class="proposal-status" style="color:var(--dim);font-weight:400;">تم رفض وإلغاء هذا المقترح.</div>';
+
+  card.querySelector(".btn-reject").addEventListener("click", () => {
+    card.innerHTML = '<div class="proposal-status">تم رفض المقترح.</div>';
   });
-  assistantContentElement.appendChild(proposalBox);
+
+  container.appendChild(card);
 }
-window.renderProposalCard = renderProposalCard;
 
 function renderMessages() {
-  messagesEl.innerHTML = ''; const chat = getActiveChat();
+  messagesEl.innerHTML = "";
+  const chat = getActiveChat();
   if (!chat || !chat.messages.length) { renderEmptyState(); return; }
   for (const msg of chat.messages) {
-    const el = createMessageEl(msg.role); const content = el.querySelector('.message-content');
-    if (msg.role === 'assistant') { content.innerHTML = renderMarkdown(msg.content || ''); if (msg.proposal) renderProposalCard(content, msg.proposal, msg.sourcePrompt || ''); postProcessCode(content); } 
-    else { content.textContent = msg.content; }
+    const el = createMessageEl(msg.role);
+    const content = el.querySelector(".message-content");
+    if (msg.role === "assistant") {
+      content.innerHTML = renderMarkdown(msg.content || "");
+      if (msg.proposal) renderProposalCard(content, msg.proposal);
+      postProcessCode(content);
+    } else {
+      content.textContent = msg.content;
+    }
     messagesEl.appendChild(el);
   }
   scrollToBottom();
 }
 
 function renderEmptyState() {
-  messagesEl.innerHTML = `<div class="empty-state"><div class="agent-avatar-large"><img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'"></div><div class="empty-title">أهلاً بك في الوكيل الذكي</div><div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج والجرد المستمر</div><div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong> المتكامل</span></div><div class="suggestions" style="margin-top:28px"><button class="suggestion" data-prompt="اعرض لي شجرة الحسابات أو قائمة الحسابات الموجودة حالياً">عرض الحسابات والأرصدة</button><button class="suggestion" data-prompt="أضف مورد جديد">إضافة مورد</button></div></div>`;
-  messagesEl.querySelectorAll('.suggestion').forEach(b => { b.addEventListener('click', () => { handleSend(b.dataset.prompt); }); });
+  messagesEl.innerHTML = `
+    <div class="empty-state">
+      <div class="agent-avatar-large"><img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'"></div>
+      <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
+      <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج والجرد المستمر</div>
+      <ul class="welcome-list">
+        <li>دعم كامل للمخطط المحاسبي الاحترافي وعزل الشركات (Multi-tenant)</li>
+        <li>تعريف وتعديل المواد، الحسابات الشجرية، المستودعات، والشركاء</li>
+        <li>حماية صارمة للبيانات المالية بدقة numeric(18,4) ومنع التكرار</li>
+      </ul>
+      <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong> المتكامل</span></div>
+      <div class="suggestions" style="margin-top:28px">
+        <button class="suggestion" data-prompt="سددنا 50000 من الصندوق لحساب الموردين">سداد لمورد من الصندوق</button>
+        <button class="suggestion" data-prompt="اشترينا 20 قطعة من المستودع الرئيسي">مثال فاتورة مشتريات</button>
+        <button class="suggestion" data-prompt="إخراج مخزني لـ 5 قطع من المستودع الرئيسي">مثال إخراج مخزني</button>
+        <button class="suggestion" data-prompt="ما هي المستودعات والحسابات المتاحة حالياً؟">عرض المستودعات والحسابات</button>
+      </div>
+    </div>
+  `;
+  messagesEl.querySelectorAll(".suggestion").forEach(b => b.addEventListener("click", () => handleSend(b.dataset.prompt)));
 }
 
 function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 function newChat() {
-  pendingAccountAction = null;
-  const chat = { id: uid(), title: 'محادثة جديدة', messages: [], createdAt: Date.now() };
-  state.chats.unshift(chat); state.activeChatId = chat.id; saveState(); renderChatList(); renderMessages();
-  if (window.innerWidth <= 768) sidebar.classList.add('hidden'); inputEl.focus();
+  const chat = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
+  state.chats.unshift(chat);
+  state.activeChatId = chat.id;
+  saveState(); renderChatList(); renderMessages();
+  if (window.innerWidth <= 768) sidebar.classList.add("hidden");
+  inputEl.focus();
 }
-function switchChat(id) { pendingAccountAction = null; state.activeChatId = id; saveState(); renderChatList(); renderMessages(); if (window.innerWidth <= 768) sidebar.classList.add('hidden'); }
+function switchChat(id) {
+  state.activeChatId = id;
+  saveState(); renderChatList(); renderMessages();
+  if (window.innerWidth <= 768) sidebar.classList.add("hidden");
+}
 function deleteChat(id) {
-  if (!confirm('حذف هذه المحادثة؟')) return;
-  pendingAccountAction = null;
+  if (!confirm("حذف هذه المحادثة؟")) return;
   state.chats = state.chats.filter(c => c.id !== id);
   if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
   saveState(); renderChatList(); renderMessages();
 }
 
-async function handleSend(overrideText = '') {
-  pendingAccountAction = null;
-  const text = (typeof overrideText === 'string' && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
+async function handleSend(overrideText = "") {
+  const text = (typeof overrideText === "string" && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
   if (!text || state.isGenerating) return;
   if (!state.backendUrl) { openSettings(); return; }
   const chat = ensureActiveChat();
-  if (!overrideText) { inputEl.value = ''; autoResize(); }
-  state.isGenerating = true; sendBtn.disabled = true;
-  chat.messages.push({ role: 'user', content: text });
-  if (chat.messages.length === 1) chat.title = text.slice(0, 40) + (text.length > 40 ? '...' : '');
+  if (!overrideText) { inputEl.value = ""; autoResize(); }
+  state.isGenerating = true;
+  sendBtn.disabled = true;
+  chat.messages.push({ role: "user", content: text });
+  if (chat.messages.length === 1) chat.title = text.slice(0, 40) + (text.length > 40 ? "..." : "");
   saveState(); renderMessages();
-  const assistantEl = createMessageEl('assistant'); const assistantContent = assistantEl.querySelector('.message-content');
-  assistantContent.textContent = 'جارٍ التحليل وتجهيز الرد...'; messagesEl.appendChild(assistantEl); scrollToBottom();
+
+  const assistantEl = createMessageEl("assistant");
+  const assistantContent = assistantEl.querySelector(".message-content");
+  assistantContent.textContent = "جارٍ التحليل وتجهيز الرد...";
+  messagesEl.appendChild(assistantEl);
+  scrollToBottom();
+
   try {
-    const baseUrl = state.backendUrl.replace(/\/+$/, '');
-    const recentHistory = chat.messages.slice(-8).map(m => ({ role: m.role, content: m.content }));
-    const response = await fetch(`${baseUrl}/api/interpret`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt: text,
-        history: recentHistory,
+        history: chat.messages.slice(-8).map(m => ({ role: m.role, content: m.content })),
         company_id: state.companyId,
-        model: state.model,
-        as_of: state.balanceDate,
-        currency: state.balanceCurrency,
+        model: state.model
       })
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) { throw new Error(data.error || `HTTP ${response.status}`); }
-    const proposal = normalizeProposalForUi(data?.proposal);
-    if (
-      proposal?.proposal_type === "entity_list" &&
-      proposal?.payload?.selection_mode === "execute_action" &&
-      proposal?.payload?.pending_action
-    ) {
-      pendingAccountAction = proposal.payload.pending_action;
-    } else {
-      pendingAccountAction = null;
-    }
-    harvestReferenceEntities({ ...data, proposal });
-    const replyText = data.reply || 'تم تحليل الطلب.';
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    const replyText = data.reply || "تم تحليل الطلب.";
     assistantContent.innerHTML = renderMarkdown(replyText);
-    if (proposal) { renderProposalCard(assistantContent, proposal, text); }
+    if (data.proposal) renderProposalCard(assistantContent, data.proposal);
     postProcessCode(assistantContent);
-    chat.messages.push({ role: 'assistant', content: replyText, proposal: proposal || null, sourcePrompt: text });
+    chat.messages.push({ role: "assistant", content: replyText, proposal: data.proposal || null });
     saveState(); renderChatList();
   } catch (err) {
-    assistantContent.innerHTML = ''; const b = document.createElement('div'); b.className = 'error-banner'; b.textContent = 'خطأ: ' + err.message; assistantContent.appendChild(b);
+    assistantContent.innerHTML = `<div class="error-banner">خطأ: ${escapeHtml(err.message)}</div>`;
   } finally {
-    state.isGenerating = false; sendBtn.disabled = false; inputEl.focus(); scrollToBottom();
+    state.isGenerating = false;
+    sendBtn.disabled = false;
+    inputEl.focus();
+    scrollToBottom();
   }
 }
 
-function openSettings() { $('backendUrlInput').value = state.backendUrl; $('companyIdInput').value = state.companyId; settingsDialog.showModal(); }
-function saveSettings() {
-  let url = $('backendUrlInput').value.trim(); if (url && !url.startsWith('http')) url = 'https://' + url;
-  const cid = $('companyIdInput').value.trim() || DEFAULT_COMPANY_ID;
-  state.backendUrl = url; state.companyId = cid; saveState(); settingsDialog.close();
-  if (state.backendUrl && getActiveChat()?.messages.length === 0) renderMessages();
+function openSettings() {
+  $("backendUrlInput").value = state.backendUrl;
+  $("companyIdInput").value = state.companyId;
+  settingsDialog.showModal();
 }
-function autoResize() { inputEl.style.height = 'auto'; inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + 'px'; }
+function saveSettings() {
+  let url = $("backendUrlInput").value.trim();
+  if (url && !url.startsWith("http")) url = "https://" + url;
+  state.backendUrl = url;
+  state.companyId = $("companyIdInput").value.trim() || DEFAULT_COMPANY_ID;
+  saveState();
+  settingsDialog.close();
+}
+function autoResize() {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+}
 
 async function init() {
-  applyTheme(); await renderModelSelect(); renderChatList();
+  applyTheme();
+  await renderModelSelect();
+  renderChatList();
   if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
   renderMessages();
-  $('newChatBtn').addEventListener('click', newChat);
-  $('settingsBtn').addEventListener('click', openSettings);
-  $('saveSettings').addEventListener('click', saveSettings);
-  $('cancelSettings').addEventListener('click', () => settingsDialog.close());
-  $('themeBtn').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; applyTheme(); saveState(); });
-  $('toggleSidebar').addEventListener('click', () => sidebar.classList.toggle('hidden'));
-  modelSelect.addEventListener('change', () => { state.model = modelSelect.value; saveState(); });
-  $('chatForm').addEventListener('submit', (e) => { e.preventDefault(); handleSend(); });
-  inputEl.addEventListener('input', autoResize);
-  inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
-  if (window.innerWidth > 768) sidebar.classList.remove('hidden');
+
+  $("newChatBtn").addEventListener("click", newChat);
+  $("settingsBtn").addEventListener("click", openSettings);
+  $("saveSettings").addEventListener("click", saveSettings);
+  $("cancelSettings").addEventListener("click", () => settingsDialog.close());
+  $("themeBtn").addEventListener("click", () => { state.theme = state.theme === "light" ? "dark" : "light"; applyTheme(); saveState(); });
+  $("toggleSidebar").addEventListener("click", () => sidebar.classList.toggle("hidden"));
+  modelSelect.addEventListener("change", () => { state.model = modelSelect.value; saveState(); });
+  $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); handleSend(); });
+  inputEl.addEventListener("input", autoResize);
+  inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+  if (window.innerWidth > 768) sidebar.classList.remove("hidden");
   if (!state.backendUrl) setTimeout(openSettings, 400);
   inputEl.focus();
 }
