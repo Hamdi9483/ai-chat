@@ -1,18 +1,33 @@
 <!DOCTYPE html>
+<!-- تعريف نوع المستند كـ HTML5 -->
 <html lang="ar" dir="rtl">
 <head>
+    <!-- ترميز الأحرف لدعم اللغة العربية -->
     <meta charset="UTF-8">
+    <!-- ضبط العرض ليتناسب مع جميع الشاشات -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوكيل الذكي v13 - تصميم المبرمج حمدي إدلبي</title>
+    <!-- عنوان الصفحة في تبويب المتصفح -->
+    <title>الوكيل الذكي v13.1 - تصميم المبرمج حمدي إدلبي</title>
+    
+    <!-- استيراد خط تجوال من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- استيراد تنسيق مكتبة highlight.js لتلوين الأكواد -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    
+    <!-- مكتبة marked.js لتحويل Markdown إلى HTML -->
     <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+    <!-- مكتبة highlight.js لتلوين الأكواد -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- مكتبة DOMPurify لتنقية HTML ومنع هجمات XSS -->
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
 
     <style>
+        /* ==========================================
+           متغيرات الألوان للوضع الداكن (الافتراضي)
+           ========================================== */
         :root {
             --bg: #0a0a0a; --bg2: #121212; --bg3: #1c1c1c; --hover: #262626;
             --border: #333333; --text: #f5f5f5; --dim: #9e9e9e;
@@ -20,6 +35,7 @@
             --user: #262626; --user-text: #ffffff; --bot: #141414;
             --danger: #a3a3a3; --shadow: 0 4px 24px rgba(0,0,0,.6);
         }
+        /* متغيرات الوضع الفاتح */
         body.light {
             --bg: #f4f4f4; --bg2: #ffffff; --bg3: #eaeaea; --hover: #dcdcdc;
             --border: #cccccc; --text: #111111; --dim: #595959;
@@ -27,6 +43,10 @@
             --user: #1a1a1a; --user-text: #ffffff; --bot: #ffffff;
             --danger: #404040; --shadow: 0 4px 24px rgba(0,0,0,.08);
         }
+
+        /* ==========================================
+           التنسيقات العامة
+           ========================================== */
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; }
         body {
@@ -35,6 +55,10 @@
             display: flex; height: 100vh; overflow: hidden;
             transition: background .2s, color .2s;
         }
+
+        /* ==========================================
+           تنسيق الشريط الجانبي
+           ========================================== */
         .sidebar {
             width: 260px; background: var(--bg2); border-left: 1px solid var(--border);
             display: flex; flex-direction: column; transition: transform .3s, margin-right .3s; flex-shrink: 0;
@@ -68,6 +92,10 @@
             font-size: 13px; font-family: inherit; transition: background .15s;
         }
         .sidebar-footer button:hover { background: var(--hover); }
+
+        /* ==========================================
+           تنسيق المنطقة الرئيسية
+           ========================================== */
         .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
         .topbar {
             height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px;
@@ -84,6 +112,10 @@
             color: var(--text); border: 1px solid var(--border); border-radius: 8px;
             font-size: 13px; font-family: inherit; cursor: pointer; outline: none;
         }
+
+        /* ==========================================
+           تنسيق منطقة الرسائل
+           ========================================== */
         .messages { flex: 1; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
         .message { display: flex; gap: 12px; max-width: 860px; width: 100%; margin: 0 auto; animation: fade .3s ease; }
         @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -120,6 +152,10 @@
             border-radius: 4px; cursor: pointer; font-size: 11px; opacity: 0; transition: opacity .15s; font-family: inherit;
         }
         .message-content pre:hover .code-copy { opacity: 1; }
+
+        /* ==========================================
+           تنسيق الحالة الفارغة والاقتراحات
+           ========================================== */
         .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
         .agent-avatar-large {
             width: 110px; height: 110px; border-radius: 50%; background: var(--bg3);
@@ -148,6 +184,10 @@
             transition: border-color .15s, background .15s;
         }
         .suggestion:hover { border-color: var(--text); background: var(--hover); }
+
+        /* ==========================================
+           تنسيق منطقة الإدخال
+           ========================================== */
         .input-area { padding: 16px; border-top: 1px solid var(--border); background: var(--bg2); }
         .input-form {
             max-width: 860px; margin: 0 auto; display: flex; gap: 8px; background: var(--bg3);
@@ -167,6 +207,10 @@
         .send-btn:hover:not(:disabled) { background: var(--accent2); }
         .send-btn:disabled { opacity: .5; cursor: not-allowed; }
         .footer-note { text-align: center; font-size: 11px; color: var(--dim); margin-top: 8px; }
+
+        /* ==========================================
+           تنسيق النافذة المنبثقة للإعدادات
+           ========================================== */
         dialog {
             border: 1px solid var(--border); background: var(--bg2); color: var(--text);
             border-radius: 16px; padding: 24px; max-width: 480px; width: calc(100% - 32px); font-family: inherit;
@@ -190,6 +234,10 @@
         .btn:hover { background: var(--hover); }
         .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
         .btn-primary:hover { background: var(--accent2); }
+
+        /* ==========================================
+           تنسيق بطاقات المقترحات والجداول
+           ========================================== */
         .proposal-card { background: var(--bg2); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-top: 12px; }
         .proposal-title {
             font-weight: 700; color: var(--text); margin-bottom: 8px; padding-bottom: 6px;
@@ -224,10 +272,19 @@
         .entity-table tbody tr { cursor: pointer; transition: background .15s; border-bottom: 1px solid var(--border); }
         .entity-table tbody tr:hover { background: var(--hover); }
         .entity-table tbody td { padding: 10px 12px; color: var(--text); }
+        .error-banner { background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 8px; font-size: 14px; }
+
+        /* ==========================================
+           تنسيق شريط التمرير
+           ========================================== */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--hover); }
+
+        /* ==========================================
+           تنسيقات التجاوب مع الشاشات الصغيرة
+           ========================================== */
         @media (max-width: 768px) {
             .sidebar { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; box-shadow: var(--shadow); }
             .sidebar.hidden { margin-right: 0; transform: translateX(100%); }
@@ -239,6 +296,7 @@
 </head>
 <body>
 
+    <!-- الشريط الجانبي -->
     <aside class="sidebar hidden" id="sidebar">
         <div class="sidebar-header">
             <button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button>
@@ -250,6 +308,7 @@
         </div>
     </aside>
 
+    <!-- المنطقة الرئيسية -->
     <main class="main">
         <header class="topbar">
             <button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button>
@@ -261,10 +320,11 @@
                 <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
                 <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
             </form>
-            <div class="footer-note">الوكيل الذكي v13 - تصميم المبرمج حمدي إدلبي</div>
+            <div class="footer-note">الوكيل الذكي v13.1 - تصميم المبرمج حمدي إدلبي</div>
         </div>
     </main>
 
+    <!-- نافذة الإعدادات -->
     <dialog id="settingsDialog">
         <h2>الإعدادات</h2>
         <div class="dialog-field">
@@ -283,15 +343,18 @@
         </div>
     </dialog>
 
+    <!-- ==========================================
+         كود JavaScript الرئيسي
+         ========================================== -->
     <script>
         // ==========================================
         // 1. تعريف الثوابت والإعدادات الافتراضية
         // ==========================================
-        // تم استعادة رابط الـ Worker الخاص بك هنا بالضبط كما زودتني به
+        // رابط الـ Worker الخاص بك
         const BACKEND_URL = "https://workers-playground-broad-dawn-56ff.accessexpert2020.workers.dev";
         const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
-        const AGENT_IMAGE = "assets/me.jpeg"; 
-        const USER_IMAGE = "assets/user.png"; 
+        const AGENT_IMAGE = "assets/me.jpeg";
+        const USER_IMAGE = "assets/user.png";
         const DEFAULT_MODEL = "openrouter/free";
 
         // ==========================================
@@ -306,11 +369,11 @@
             theme: localStorage.getItem("or_theme") || "dark",
             balanceDate: localStorage.getItem("erp_balance_date") || new Date().toISOString().slice(0, 10),
             balanceCurrency: localStorage.getItem("erp_balance_currency") || "SYP",
-            isGenerating: false 
+            isGenerating: false
         };
 
         // ==========================================
-        // 3. دوال مساعدة (Helpers) للوصول للعناصر
+        // 3. دوال مساعدة (Helpers)
         // ==========================================
         const $ = (id) => document.getElementById(id);
         const messagesEl = $("messages");
@@ -321,8 +384,13 @@
         const sidebar = $("sidebar");
         const settingsDialog = $("settingsDialog");
 
+        // توليد معرف فريد
         function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+        
+        // تأمين النصوص من XSS
         function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+        
+        // تحويل Markdown إلى HTML آمن
         function renderMarkdown(text) {
             if (typeof marked === "undefined") return escapeHtml(text).replace(/\n/g, "<br>");
             const html = marked.parse(text, { breaks: true, gfm: true });
@@ -330,7 +398,7 @@
         }
 
         // ==========================================
-        // 4. دوال إدارة الحالة والحفظ (State Management)
+        // 4. دوال إدارة الحالة والحفظ
         // ==========================================
         function saveState() {
             localStorage.setItem("or_chats", JSON.stringify(state.chats));
@@ -344,6 +412,7 @@
         }
 
         function getActiveChat() { return state.chats.find(c => c.id === state.activeChatId); }
+        
         function ensureActiveChat() {
             let c = getActiveChat();
             if (!c) {
@@ -356,7 +425,7 @@
         }
 
         // ==========================================
-        // 5. دوال واجهة المستخدم (UI Rendering)
+        // 5. دوال واجهة المستخدم
         // ==========================================
         function applyTheme() {
             document.body.classList.toggle("light", state.theme === "light");
@@ -451,7 +520,7 @@
 
             const assistantEl = createMessageEl("assistant");
             const assistantContent = assistantEl.querySelector(".message-content");
-            assistantContent.textContent = "جارٍ التحليل وتجهيز الرد...";
+            assistantContent.textContent = "جارٍ التحليل...";
             messagesEl.appendChild(assistantEl);
             scrollToBottom();
 
@@ -459,24 +528,49 @@
                 const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        message: text, 
-                        company_id: state.companyId,
-                        model: state.model
-                    })
+                    body: JSON.stringify({ message: text, company_id: state.companyId, model: state.model })
                 });
                 
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
                 
                 const aiResult = data.data || {};
-                let replyText = "تم تحليل الطلب بنجاح.";
+                let replyText = "تم تحليل الطلب.";
                 let proposal = null;
 
-                if (aiResult.intent === "list_accounts" || aiResult.intent === "list_deleted_accounts") {
-                    replyText = `جارٍ جلب قائمة الحسابات ${aiResult.intent === 'list_deleted_accounts' ? 'المؤرشفة/المحذوفة' : 'النشطة'}...`;
+                // 🔥 1. معالجة select_account (عرض تفاصيل حساب محدد)
+                if (aiResult.intent === "select_account") {
+                    replyText = `جارٍ جلب تفاصيل الحساب ${aiResult.account_name || aiResult.account_code}...`;
+                    try {
+                        const accRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?code=${encodeURIComponent(aiResult.account_code)}`);
+                        const accData = await accRes.json();
+                        
+                        if (accData.ok && Array.isArray(accData.rows) && accData.rows.length > 0) {
+                            const acc = accData.rows[0];
+                            replyText = `✅ تم العثور على الحساب.`;
+                            proposal = {
+                                proposal_type: "account_details",
+                                title: `تفاصيل الحساب: ${acc.name}`,
+                                payload: {
+                                    code: acc.code,
+                                    name: acc.name,
+                                    type: acc.type,
+                                    normal: acc.normal,
+                                    description: acc.description_ar || "لا يوجد وصف",
+                                    is_postable: acc.is_postable ? "نعم (فرعي)" : "لا (تجميعي)"
+                                }
+                            };
+                        } else {
+                            replyText = `⚠️ لم يتم العثور على الحساب برمز: ${aiResult.account_code}`;
+                        }
+                    } catch (fetchErr) {
+                        replyText = `خطأ في جلب الحساب: ${fetchErr.message}`;
+                    }
+                }
+                // 2. معالجة عرض القوائم
+                else if (aiResult.intent === "list_accounts" || aiResult.intent === "list_deleted_accounts") {
+                    replyText = `جارٍ جلب قائمة الحسابات...`;
                     const includeDeleted = aiResult.intent === "list_deleted_accounts" ? "true" : "false";
-                    
                     const accRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?include_deleted=${includeDeleted}`);
                     const accData = await accRes.json();
 
@@ -484,47 +578,37 @@
                         replyText = `تم العثور على ${accData.rows.length} حساب.`;
                         proposal = {
                             proposal_type: "entity_list",
-                            title: aiResult.intent === "list_deleted_accounts" ? "الحسابات المؤرشفة/المحذوفة" : "دليل الحسابات النشطة",
+                            title: aiResult.intent === "list_deleted_accounts" ? "الحسابات المحذوفة" : "دليل الحسابات النشطة",
                             payload: {
                                 selection_mode: "select_account",
                                 columns: [
                                     { key: "code", label: "الرمز" },
                                     { key: "name", label: "اسم الحساب" },
                                     { key: "type", label: "النوع" },
-                                    { key: "normal", label: "الطبيعة" },
-                                    { key: "is_deleted", label: "محذوف؟" }
+                                    { key: "normal", label: "الطبيعة" }
                                 ],
-                                rows: accData.rows.map(r => ({
-                                    code: r.code,
-                                    name: r.name,
-                                    type: r.type,
-                                    normal: r.normal,
-                                    is_deleted: r.is_deleted ? "نعم" : "لا"
-                                }))
+                                rows: accData.rows.map(r => ({ code: r.code, name: r.name, type: r.type, normal: r.normal }))
                             }
                         };
-                    } else {
-                        replyText = "فشل في جلب الحسابات: " + (accData.error || "خطأ غير معروف");
                     }
                 } 
+                // 3. معالجة إنشاء حساب جديد
+                else if (aiResult.intent === "create_account") {
+                    replyText = `تم تجهيز مسودة لإنشاء حساب: ${aiResult.account_name || 'غير محدد'}.`;
+                    proposal = {
+                        proposal_type: "create_account_draft",
+                        title: "تأكيد إنشاء حساب جديد",
+                        payload: aiResult
+                    };
+                }
+                // 4. معالجة القيود المحاسبية
                 else if (aiResult.intent === "journal_entry") {
-                    replyText = `تم فهم طلب القيد المحاسبي. المبلغ: ${aiResult.amount || 'غير محدد'} ${aiResult.currency_code || ''}.`;
-                    proposal = {
-                        proposal_type: "journal_entry_draft",
-                        title: "مسودة قيد محاسبي",
-                        payload: aiResult
-                    };
+                    replyText = `تم فهم طلب القيد. المبلغ: ${aiResult.amount || 'غير محدد'} ${aiResult.currency_code || ''}.`;
+                    proposal = { proposal_type: "journal_entry_draft", title: "مسودة قيد محاسبي", payload: aiResult };
                 }
-                else if (aiResult.intent === "create_account" || aiResult.intent === "delete_account" || aiResult.intent === "update_account") {
-                    replyText = `تم فهم طلبك بـ ${aiResult.intent === 'create_account' ? 'إنشاء' : aiResult.intent === 'delete_account' ? 'حذف' : 'تعديل'} حساب.`;
-                    proposal = {
-                        proposal_type: "account_action",
-                        title: "تأكيد إجراء على حساب",
-                        payload: aiResult
-                    };
-                }
+                // 5. المعالجة الافتراضية
                 else {
-                    replyText = data.reply || "تم تحليل الطلب، ولكن لم يتم تحديد إجراء تلقائي.";
+                    replyText = "تم تحليل الطلب.";
                     if (Object.keys(aiResult).length > 0) {
                         proposal = { proposal_type: "generic", title: "تفاصيل التحليل", payload: aiResult };
                     }
@@ -558,25 +642,42 @@
             card.className = "proposal-card";
             const payload = proposal.payload || {};
 
+            // 🔥 أ) عرض تفاصيل حساب محدد
+            if (proposal.proposal_type === "account_details") {
+                card.innerHTML = `
+                    <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
+                    <div class="proposal-body" style="direction: rtl; text-align: right;">
+                        <p><strong>الرمز:</strong> ${escapeHtml(payload.code)}</p>
+                        <p><strong>الاسم:</strong> ${escapeHtml(payload.name)}</p>
+                        <p><strong>النوع:</strong> ${escapeHtml(payload.type)}</p>
+                        <p><strong>الطبيعة:</strong> ${escapeHtml(payload.normal)}</p>
+                        <p><strong>قابلية التقييد:</strong> ${escapeHtml(payload.is_postable)}</p>
+                        <p><strong>الوصف:</strong> ${escapeHtml(payload.description)}</p>
+                    </div>
+                    <div class="proposal-actions">
+                        <button type="button" class="btn-secondary-mini" onclick="handleSend('ما هو رصيد الحساب ${payload.code}؟')">عرض الرصيد</button>
+                        <button type="button" class="btn-secondary-mini" onclick="handleSend('عدل الحساب ${payload.code}')">تعديل الحساب</button>
+                    </div>
+                `;
+                container.appendChild(card);
+                return;
+            }
+
+            // ب) عرض قائمة الحسابات
             if (proposal.proposal_type === "entity_list" && Array.isArray(payload.rows)) {
                 const cols = Array.isArray(payload.columns) ? payload.columns : [];
                 const thead = cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join("");
                 const buildBody = (rows) => rows.map((r, idx) => {
-                    const tds = cols.map(c => {
-                        const val = r[c.key];
-                        if (typeof val === "boolean") return `<td>${val ? "نعم" : "لا"}</td>`;
-                        return `<td>${escapeHtml(String(val ?? "-"))}</td>`;
-                    }).join("");
+                    const tds = cols.map(c => `<td>${escapeHtml(String(r[c.key] ?? "-"))}</td>`).join("");
                     return `<tr data-idx="${idx}">${tds}</tr>`;
                 }).join("");
 
                 card.innerHTML = `
-                    <div class="proposal-title"><span>${escapeHtml(proposal.title || "قائمة")}</span></div>
+                    <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                     <div class="entity-table-wrap">
                         <table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${buildBody(payload.rows)}</tbody></table>
                     </div>
                 `;
-                
                 card.querySelectorAll("tbody tr").forEach(tr => {
                     tr.addEventListener("click", () => {
                         const row = payload.rows[Number(tr.dataset.idx)];
@@ -587,6 +688,33 @@
                 return;
             }
 
+            // ج) معالجة إنشاء حساب جديد
+            if (proposal.proposal_type === "create_account_draft") {
+                const missing = payload.missing_fields || [];
+                const hasErrors = missing.includes("account_code") || missing.includes("account_type");
+                
+                card.innerHTML = `
+                    <div class="proposal-title">${escapeHtml(proposal.title)}</div>
+                    <div class="proposal-body" style="direction: rtl; text-align: right;">
+                        <p><strong>الاسم:</strong> ${escapeHtml(payload.account_name || 'غير محدد')}</p>
+                        <p><strong>الرمز:</strong> ${escapeHtml(payload.account_code || 'غير محدد')} ${missing.includes('account_code') ? '⚠️ مطلوب' : ''}</p>
+                        <p><strong>النوع:</strong> ${escapeHtml(payload.account_type || 'غير محدد')} ${missing.includes('account_type') ? '⚠️ مطلوب' : ''}</p>
+                        <p><strong>الطبيعة:</strong> ${escapeHtml(payload.account_normal || 'غير محدد')}</p>
+                        ${hasErrors ? '<p style="color:var(--danger); font-size:12px; margin-top:8px;">⚠️ لا يمكن الحفظ: يرجى تزويدي برمز الحساب ونوعه</p>' : ''}
+                    </div>
+                    <div class="proposal-actions">
+                        <button type="button" class="btn-approve" ${hasErrors ? 'disabled style="opacity:0.5; cursor:not-allowed"' : ''} 
+                            onclick="executeCreateAccount(this, ${JSON.stringify(JSON.stringify(payload))})">
+                            ${hasErrors ? 'بيانات ناقصة' : 'اعتماد وحفظ الحساب'}
+                        </button>
+                        <button type="button" class="btn-reject" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم إلغاء الإنشاء.</div>'">إلغاء</button>
+                    </div>
+                `;
+                container.appendChild(card);
+                return;
+            }
+
+            // د) مسودة القيد
             if (proposal.proposal_type === "journal_entry_draft") {
                 card.innerHTML = `
                     <div class="proposal-title">${escapeHtml(proposal.title)}</div>
@@ -594,30 +722,63 @@
                         <p><strong>المبلغ:</strong> ${payload.amount || 'غير محدد'} ${payload.currency_code || ''}</p>
                         <p><strong>التاريخ:</strong> ${payload.effective_date || 'اليوم'}</p>
                         <p><strong>ملاحظات:</strong> ${payload.notes || 'لا يوجد'}</p>
-                        <p><strong>الحساب:</strong> ${payload.account_name || 'غير محدد'} ${payload.account_code ? '(' + payload.account_code + ')' : ''}</p>
                     </div>
                     <div class="proposal-actions">
-                        <button type="button" class="btn-approve" onclick="alert('ميزة حفظ القيد قيد التطوير في الـ Worker')">اعتماد وحفظ القيد</button>
-                        <button type="button" class="btn-reject" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم إلغاء المسودة.</div>'">إلغاء</button>
+                        <button type="button" class="btn-approve" onclick="alert('ميزة حفظ القيد قيد التطوير')">اعتماد</button>
+                        <button type="button" class="btn-reject" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم الإلغاء.</div>'">إلغاء</button>
                     </div>
                 `;
                 container.appendChild(card);
                 return;
             }
 
+            // هـ) المعالجة الافتراضية
             card.innerHTML = `
-                <div class="proposal-title">${escapeHtml(proposal.title || "مقترح عملية")}</div>
+                <div class="proposal-title">${escapeHtml(proposal.title || "مقترح")}</div>
                 <div class="proposal-body">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
-                <div class="proposal-actions">
-                    <button type="button" class="btn-approve" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم اعتماد الإجراء.</div>'">اعتماد</button>
-                    <button type="button" class="btn-reject" onclick="this.parentElement.parentElement.innerHTML='<div class=\\'proposal-status\\'>تم الرفض.</div>'">رفض</button>
-                </div>
             `;
             container.appendChild(card);
         }
 
         // ==========================================
-        // 8. دوال عرض الرسائل والحالة الفارغة
+        // 8. دالة جديدة لتنفيذ حفظ الحساب فعلياً
+        // ==========================================
+        async function executeCreateAccount(btnElement, payloadString) {
+            try {
+                const payload = JSON.parse(payloadString);
+                btnElement.disabled = true;
+                btnElement.textContent = "جارٍ الحفظ...";
+
+                const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        code: payload.account_code,
+                        name: payload.account_name,
+                        type: payload.account_type,
+                        normal: payload.account_normal || "debit",
+                        is_postable: true
+                    })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                btnElement.parentElement.parentElement.innerHTML = `
+                    <div class="proposal-status" style="color: #4ade80;">
+                        ✅ تم إنشاء الحساب "${data.data.name}" (رمز: ${data.data.code}) بنجاح!
+                    </div>
+                `;
+                
+            } catch (err) {
+                btnElement.disabled = false;
+                btnElement.textContent = "إعادة المحاولة";
+                alert("فشل الحفظ: " + err.message);
+            }
+        }
+
+        // ==========================================
+        // 9. دوال عرض الرسائل والحالة الفارغة
         // ==========================================
         function renderMessages() {
             messagesEl.innerHTML = "";
@@ -654,7 +815,7 @@
                         <button class="suggestion" data-prompt="اعرض الحسابات">اعرض الحسابات</button>
                         <button class="suggestion" data-prompt="اعرض الحسابات المحذوفة">اعرض الحسابات المحذوفة</button>
                         <button class="suggestion" data-prompt="قيّد مبلغ 50000 دولار من الصندوق إلى البنك">مثال قيد محاسبي</button>
-                        <button class="suggestion" data-prompt="أنشئ حساب جديد اسمه 'مصروفات كهرباء' ورمزه 5001">إنشاء حساب جديد</button>
+                        <button class="suggestion" data-prompt="أنشئ حساب جديد اسمه مصروفات سفر ورمزه 6001 ونوعه expense">إنشاء حساب جديد</button>
                     </div>
                 </div>
             `;
@@ -662,7 +823,7 @@
         }
 
         // ==========================================
-        // 9. دوال التحكم في المحادثات والإعدادات
+        // 10. دوال التحكم في المحادثات والإعدادات
         // ==========================================
         function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
         
@@ -709,7 +870,7 @@
         }
 
         // ==========================================
-        // 10. دالة التهيئة الأولية (Initialization)
+        // 11. دالة التهيئة الأولية
         // ==========================================
         async function init() {
             applyTheme();
