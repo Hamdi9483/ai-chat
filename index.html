@@ -134,7 +134,7 @@ dialog h2{margin-bottom:16px;font-size:20px}
       <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
       <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
     </form>
-    <div class="footer-note">مدعوم بـ OpenRouter عبر Cloudflare Worker</div>
+    <div class="footer-note"></div>
   </div>
 </main>
 
@@ -170,6 +170,8 @@ const state = {
   chats: JSON.parse(localStorage.getItem("or_chats") || "[]"),
   activeChatId: localStorage.getItem("or_active_chat") || null,
   theme: localStorage.getItem("or_theme") || "dark",
+  balanceDate: localStorage.getItem("erp_balance_date") || new Date().toISOString().slice(0, 10),
+  balanceCurrency: localStorage.getItem("erp_balance_currency") || "SYP",
   isGenerating: false
 };
 
@@ -197,6 +199,8 @@ function saveState() {
   localStorage.setItem("or_backend_url", state.backendUrl);
   localStorage.setItem("or_company_id", state.companyId);
   localStorage.setItem("or_theme", state.theme);
+  localStorage.setItem("erp_balance_date", state.balanceDate);
+  localStorage.setItem("erp_balance_currency", state.balanceCurrency);
 }
 
 function getActiveChat() { return state.chats.find(c => c.id === state.activeChatId); }
@@ -283,7 +287,7 @@ function postProcessCode(container) {
   container.querySelectorAll("pre code").forEach(b => { try { hljs.highlightElement(b); } catch (_) {} });
 }
 
-function normalizeAccountProposal(proposal) {
+function normalizeProposal(proposal) {
   if (!proposal || typeof proposal !== "object") return null;
   const t = proposal.proposal_type;
   if (t === "entity_list" || t === "select_account" || t === "select_partner") {
@@ -295,7 +299,7 @@ function normalizeAccountProposal(proposal) {
           ? [
               { key: "code", label: "المعرّف" },
               { key: "name", label: "الاسم" },
-              { key: "kind", label: "الصفة" },
+              { key: "type", label: "الصفة" },
             ]
           : [
               { key: "code", label: "الرمز" },
@@ -318,17 +322,76 @@ function normalizeAccountProposal(proposal) {
   return proposal;
 }
 
+async function fetchAccountBalance(code, asOf, currency) {
+  const baseUrl = state.backendUrl.replace(/\/+$/, "");
+  const params = new URLSearchParams({
+    company_id: state.companyId,
+    as_of: asOf,
+    currency: currency,
+    code: code || "",
+  });
+  const res = await fetch(`${baseUrl}/api/accounts/balances?${params.toString()}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !Array.isArray(data.rows)) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data.rows.find(x => String(x.code) === String(code)) || data.rows[0] || null;
+}
+
 function renderProposalCard(container, rawProposal) {
-  const proposal = normalizeAccountProposal(rawProposal);
+  const proposal = normalizeProposal(rawProposal);
   if (!proposal || typeof proposal !== "object") return;
   const card = document.createElement("div");
   card.className = "proposal-card";
   const payload = proposal.payload || {};
 
+  if (proposal.proposal_type === "account_balance_prompt") {
+    const acc = payload.account || {};
+    const curDefault = payload.currency || payload.default_currency || state.balanceCurrency || "SYP";
+    const dateDefault = payload.as_of || payload.default_date || state.balanceDate || new Date().toISOString().slice(0, 10);
+    card.innerHTML = `
+      <div class="proposal-title">
+        <span>${escapeHtml(proposal.title || `${acc.code || ""} — ${acc.name || "حساب"}`)}</span>
+        <span style="font-size:12px;color:var(--dim)">العملة: <strong class="cur-lbl">${escapeHtml(curDefault)}</strong> | التاريخ: <strong class="date-lbl">${escapeHtml(dateDefault)}</strong></span>
+      </div>
+      <div class="proposal-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <input type="date" class="bal-date" value="${escapeHtml(dateDefault)}" style="padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
+          <select class="bal-cur" style="padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
+            ${["SYP","USD","EUR","TRY","CNY"].map(c => `<option value="${c}" ${c===curDefault?"selected":""}>${c}</option>`).join("")}
+          </select>
+          <button type="button" class="btn-approve bal-fetch">تحديث الرصيد</button>
+        </div>
+        <div class="proposal-status bal-result">الرصيد: ${acc.balance != null ? `${escapeHtml(String(acc.balance))} ${escapeHtml(curDefault)}` : "— (اضغط تحديث الرصيد)"}</div>
+      </div>
+    `;
+    card.querySelector(".bal-fetch")?.addEventListener("click", async () => {
+      const d = card.querySelector(".bal-date")?.value || dateDefault;
+      const c = card.querySelector(".bal-cur")?.value || curDefault;
+      state.balanceDate = d;
+      state.balanceCurrency = c;
+      saveState();
+      card.querySelector(".date-lbl").textContent = d;
+      card.querySelector(".cur-lbl").textContent = c;
+      const resBox = card.querySelector(".bal-result");
+      resBox.textContent = "جارٍ جلب الرصيد...";
+      try {
+        const row = await fetchAccountBalance(acc.code || "", d, c);
+        const bal = row?.balance ?? row?.current_balance;
+        resBox.textContent = bal != null ? `رصيد ${acc.code} - ${acc.name || ""} بتاريخ ${d}: ${bal} ${c}` : "تم التحديث، ولم يُرجع الخادم قيمة رصيد بعد.";
+      } catch (err) {
+        resBox.textContent = `خطأ: ${err.message}`;
+      }
+    });
+    container.appendChild(card);
+    return;
+  }
+
   if (proposal.proposal_type === "entity_list" && Array.isArray(payload.rows)) {
     const cols = Array.isArray(payload.columns) ? payload.columns : [];
-    const defaultDate = localStorage.getItem("erp_balance_date") || new Date().toISOString().slice(0, 10);
-    const defaultCurrency = localStorage.getItem("erp_balance_currency") || "SYP";
+    const defaultDate = payload.as_of || state.balanceDate || new Date().toISOString().slice(0, 10);
+    const defaultCurrency = payload.currency || state.balanceCurrency || "SYP";
+    const isAccountList = payload.selection_mode !== "select_partner";
 
     const thead = cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join("");
     const buildBody = (rows, cur) => rows.map((r, idx) => {
@@ -346,26 +409,43 @@ function renderProposalCard(container, rawProposal) {
         <span>${escapeHtml(proposal.title || "قائمة الحسابات")}</span>
         <span style="font-size:12px;color:var(--dim)">العملة: <strong class="cur-lbl">${escapeHtml(defaultCurrency)}</strong> | التاريخ: <strong class="date-lbl">${escapeHtml(defaultDate)}</strong></span>
       </div>
+      ${isAccountList ? `
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
         <input type="date" class="bal-date" value="${escapeHtml(defaultDate)}" style="padding:6px 8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
         <select class="bal-cur" style="padding:6px 8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
           ${["SYP","USD","EUR","TRY","CNY"].map(c => `<option value="${c}" ${c===defaultCurrency?"selected":""}>${c}</option>`).join("")}
         </select>
         <button type="button" class="btn-secondary-mini bal-refresh">تحديث الأرصدة</button>
-      </div>
+      </div>` : ""}
       <div class="entity-table-wrap">
         <table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${buildBody(payload.rows, defaultCurrency)}</tbody></table>
       </div>
+      <div class="bal-inline-note"></div>
     `;
 
     const bindRows = (rows, cur) => {
       card.querySelectorAll("tbody tr").forEach(tr => {
-        tr.addEventListener("click", () => {
+        tr.addEventListener("click", async () => {
           const row = rows[Number(tr.dataset.idx)];
           if (!row) return;
           const d = card.querySelector(".bal-date")?.value || defaultDate;
           const c = card.querySelector(".bal-cur")?.value || cur;
-          handleSend(`[تحديد المستخدم]: اخترت الحساب ${row.code} - ${row.name} (التاريخ: ${d}، العملة: ${c})`);
+          state.balanceDate = d;
+          state.balanceCurrency = c;
+          saveState();
+          if (!isAccountList) {
+            handleSend(`[تحديد المستخدم]: اخترت الشريك ${row.name} (الرمز: ${row.code})`);
+            return;
+          }
+          const noteEl = card.querySelector(".bal-inline-note");
+          noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">جارٍ جلب رصيد ${escapeHtml(row.code)} - ${escapeHtml(row.name)}...</div>`;
+          try {
+            const found = await fetchAccountBalance(row.code, d, c);
+            const bal = found?.balance ?? found?.current_balance;
+            noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">رصيد ${escapeHtml(row.code)} - ${escapeHtml(row.name)} بتاريخ ${escapeHtml(d)}: ${bal != null ? `${escapeHtml(String(bal))} ${escapeHtml(c)}` : "—"}</div>`;
+          } catch (err) {
+            noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">تعذر جلب الرصيد: ${escapeHtml(err.message)}</div>`;
+          }
         });
       });
     };
@@ -374,21 +454,25 @@ function renderProposalCard(container, rawProposal) {
     card.querySelector(".bal-refresh")?.addEventListener("click", async () => {
       const d = card.querySelector(".bal-date")?.value || defaultDate;
       const c = card.querySelector(".bal-cur")?.value || defaultCurrency;
-      localStorage.setItem("erp_balance_date", d);
-      localStorage.setItem("erp_balance_currency", c);
+      state.balanceDate = d;
+      state.balanceCurrency = c;
+      saveState();
       card.querySelector(".date-lbl").textContent = d;
       card.querySelector(".cur-lbl").textContent = c;
+      const noteEl = card.querySelector(".bal-inline-note");
       try {
         const url = `${state.backendUrl.replace(/\/+$/, "")}/api/accounts/balances?company_id=${encodeURIComponent(state.companyId)}&as_of=${encodeURIComponent(d)}&currency=${encodeURIComponent(c)}`;
         const res = await fetch(url);
         const data = await res.json().catch(() => ({}));
-        if (res.ok && Array.isArray(data.rows)) {
-          const map = new Map(data.rows.map(x => [String(x.code), x]));
-          const merged = payload.rows.map(r => ({ ...r, balance: map.get(String(r.code))?.balance ?? r.balance }));
-          card.querySelector("tbody").innerHTML = buildBody(merged, c);
-          bindRows(merged, c);
-        }
-      } catch (_) {}
+        if (!res.ok || !Array.isArray(data.rows)) throw new Error(data.error || `HTTP ${res.status}`);
+        const map = new Map(data.rows.map(x => [String(x.code), x]));
+        const merged = payload.rows.map(r => ({ ...r, balance: map.get(String(r.code))?.balance ?? r.balance }));
+        card.querySelector("tbody").innerHTML = buildBody(merged, c);
+        bindRows(merged, c);
+        noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">تم تحديث الأرصدة بعملة ${escapeHtml(c)} حتى ${escapeHtml(d)}.</div>`;
+      } catch (err) {
+        noteEl.innerHTML = `<div class="proposal-status" style="margin-top:8px">تعذر تحديث الأرصدة: ${escapeHtml(err.message)}</div>`;
+      }
     });
 
     container.appendChild(card);
@@ -518,7 +602,9 @@ async function handleSend(overrideText = "") {
         prompt: text,
         history: chat.messages.slice(-8).map(m => ({ role: m.role, content: m.content })),
         company_id: state.companyId,
-        model: state.model
+        model: state.model,
+        as_of: state.balanceDate,
+        currency: state.balanceCurrency
       })
     });
     const data = await res.json().catch(() => ({}));
