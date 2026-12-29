@@ -99,6 +99,8 @@ dialog h2{margin-bottom:16px;font-size:20px}
 .proposal-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn-approve{background:var(--accent);color:var(--accent-text);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit}
 .btn-reject{background:var(--bg3);color:var(--dim);border:1px solid var(--border);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
+.btn-secondary-mini{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit}
+.btn-secondary-mini:hover{background:var(--hover)}
 .proposal-status{color:var(--text);font-weight:700;font-size:13px;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px}
 .entity-table-wrap{overflow-x:auto;max-height:360px;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-top:8px}
 .entity-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
@@ -281,7 +283,43 @@ function postProcessCode(container) {
   container.querySelectorAll("pre code").forEach(b => { try { hljs.highlightElement(b); } catch (_) {} });
 }
 
-function renderProposalCard(container, proposal) {
+function normalizeAccountProposal(proposal) {
+  if (!proposal || typeof proposal !== "object") return null;
+  const t = proposal.proposal_type;
+  if (t === "entity_list" || t === "select_account" || t === "select_partner") {
+    const isPartner = t === "select_partner" || proposal.payload?.selection_mode === "select_partner";
+    const rows = Array.isArray(proposal.payload?.rows) ? proposal.payload.rows : [];
+    const cols = Array.isArray(proposal.payload?.columns) && proposal.payload.columns.length
+      ? proposal.payload.columns
+      : (isPartner
+          ? [
+              { key: "code", label: "المعرّف" },
+              { key: "name", label: "الاسم" },
+              { key: "kind", label: "الصفة" },
+            ]
+          : [
+              { key: "code", label: "الرمز" },
+              { key: "name", label: "اسم الحساب" },
+              { key: "balance", label: "الرصيد" },
+              { key: "type", label: "النوع" },
+              { key: "normal", label: "الطبيعة" },
+              { key: "is_deleted", label: "محذوف؟" },
+            ]);
+    return {
+      ...proposal,
+      proposal_type: "entity_list",
+      payload: {
+        ...(proposal.payload || {}),
+        columns: cols,
+        rows: rows.map(r => ({ ...r, balance: r.balance ?? "—" })),
+      },
+    };
+  }
+  return proposal;
+}
+
+function renderProposalCard(container, rawProposal) {
+  const proposal = normalizeAccountProposal(rawProposal);
   if (!proposal || typeof proposal !== "object") return;
   const card = document.createElement("div");
   card.className = "proposal-card";
@@ -289,12 +327,70 @@ function renderProposalCard(container, proposal) {
 
   if (proposal.proposal_type === "entity_list" && Array.isArray(payload.rows)) {
     const cols = Array.isArray(payload.columns) ? payload.columns : [];
+    const defaultDate = localStorage.getItem("erp_balance_date") || new Date().toISOString().slice(0, 10);
+    const defaultCurrency = localStorage.getItem("erp_balance_currency") || "SYP";
+
     const thead = cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join("");
-    const tbody = payload.rows.map(r => {
-      const tds = cols.map(c => `<td>${escapeHtml(String(r[c.key] ?? "-"))}</td>`).join("");
-      return `<tr>${tds}</tr>`;
+    const buildBody = (rows, cur) => rows.map((r, idx) => {
+      const tds = cols.map(c => {
+        const val = r[c.key];
+        if (c.key === "balance") return `<td>${val === "—" || val == null ? "—" : `${escapeHtml(String(val))} ${escapeHtml(cur)}`}</td>`;
+        if (typeof val === "boolean") return `<td>${val ? "نعم" : "لا"}</td>`;
+        return `<td>${escapeHtml(String(val ?? "-"))}</td>`;
+      }).join("");
+      return `<tr data-idx="${idx}">${tds}</tr>`;
     }).join("");
-    card.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || "قائمة")}</div><div class="entity-table-wrap"><table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
+
+    card.innerHTML = `
+      <div class="proposal-title">
+        <span>${escapeHtml(proposal.title || "قائمة الحسابات")}</span>
+        <span style="font-size:12px;color:var(--dim)">العملة: <strong class="cur-lbl">${escapeHtml(defaultCurrency)}</strong> | التاريخ: <strong class="date-lbl">${escapeHtml(defaultDate)}</strong></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <input type="date" class="bal-date" value="${escapeHtml(defaultDate)}" style="padding:6px 8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
+        <select class="bal-cur" style="padding:6px 8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;font-family:inherit">
+          ${["SYP","USD","EUR","TRY","CNY"].map(c => `<option value="${c}" ${c===defaultCurrency?"selected":""}>${c}</option>`).join("")}
+        </select>
+        <button type="button" class="btn-secondary-mini bal-refresh">تحديث الأرصدة</button>
+      </div>
+      <div class="entity-table-wrap">
+        <table class="entity-table"><thead><tr>${thead}</tr></thead><tbody>${buildBody(payload.rows, defaultCurrency)}</tbody></table>
+      </div>
+    `;
+
+    const bindRows = (rows, cur) => {
+      card.querySelectorAll("tbody tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const row = rows[Number(tr.dataset.idx)];
+          if (!row) return;
+          const d = card.querySelector(".bal-date")?.value || defaultDate;
+          const c = card.querySelector(".bal-cur")?.value || cur;
+          handleSend(`[تحديد المستخدم]: اخترت الحساب ${row.code} - ${row.name} (التاريخ: ${d}، العملة: ${c})`);
+        });
+      });
+    };
+    bindRows(payload.rows, defaultCurrency);
+
+    card.querySelector(".bal-refresh")?.addEventListener("click", async () => {
+      const d = card.querySelector(".bal-date")?.value || defaultDate;
+      const c = card.querySelector(".bal-cur")?.value || defaultCurrency;
+      localStorage.setItem("erp_balance_date", d);
+      localStorage.setItem("erp_balance_currency", c);
+      card.querySelector(".date-lbl").textContent = d;
+      card.querySelector(".cur-lbl").textContent = c;
+      try {
+        const url = `${state.backendUrl.replace(/\/+$/, "")}/api/accounts/balances?company_id=${encodeURIComponent(state.companyId)}&as_of=${encodeURIComponent(d)}&currency=${encodeURIComponent(c)}`;
+        const res = await fetch(url);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && Array.isArray(data.rows)) {
+          const map = new Map(data.rows.map(x => [String(x.code), x]));
+          const merged = payload.rows.map(r => ({ ...r, balance: map.get(String(r.code))?.balance ?? r.balance }));
+          card.querySelector("tbody").innerHTML = buildBody(merged, c);
+          bindRows(merged, c);
+        }
+      } catch (_) {}
+    });
+
     container.appendChild(card);
     return;
   }
@@ -427,7 +523,7 @@ async function handleSend(overrideText = "") {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    const replyText = data.reply || "تم تحليل الطلب.";
+    const replyText = String(data.reply || "تم تحليل الطلب.").replace(/\{[\s\S]*\}$/, "").trim();
     assistantContent.innerHTML = renderMarkdown(replyText);
     if (data.proposal) renderProposalCard(assistantContent, data.proposal);
     postProcessCode(assistantContent);
