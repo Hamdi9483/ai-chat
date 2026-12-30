@@ -286,7 +286,8 @@
     </dialog>
 
     <script>
-        <script>
+        
+    <script>
     const BACKEND_URL = "https://workers-playground-broad-dawn-56ff.accessexpert2020.workers.dev";
     const DEFAULT_COMPANY_ID = "00000000-0000-0000-0000-000000000000";
     const AGENT_IMAGE = "assets/me.jpeg";
@@ -471,6 +472,46 @@
                     }
                 };
             }
+            else if (aiResult.intent === "show_entries_report") {
+                replyText = `📋 جاهز لإعداد تقرير القيود.`;
+                proposal = {
+                    proposal_type: "entries_report_form",
+                    title: "تقرير القيود المحولة",
+                    payload: {
+                        initial_date: aiResult.report_date || state.balanceDate,
+                        initial_currency: aiResult.currency_code || state.balanceCurrency
+                    }
+                };
+            }
+            else if (aiResult.intent === "list_accounts") {
+                // 🔥 إذا طُلب عرض الحسابات مع الأرصدة
+                if (aiResult._show_balances || aiResult.currency_code || aiResult.report_date) {
+                    replyText = `📊 جاهز لعرض الحسابات مع الأرصدة.`;
+                    proposal = {
+                        proposal_type: "balance_report_form",
+                        title: "الحسابات مع الأرصدة",
+                        payload: {
+                            initial_date: aiResult.report_date || state.balanceDate,
+                            initial_currency: aiResult.currency_code || state.balanceCurrency
+                        }
+                    };
+                } else {
+                    replyText = `جارٍ جلب القائمة...`;
+                    const accRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts`);
+                    const accData = await accRes.json();
+                    if (accData.ok && Array.isArray(accData.rows)) {
+                        replyText = `تم العثور على ${accData.rows.length} حساب.`;
+                        proposal = {
+                            proposal_type: "entity_list",
+                            title: "دليل الحسابات النشطة",
+                            payload: {
+                                columns: [{ key: "code", label: "الرمز" }, { key: "name", label: "اسم الحساب" }, { key: "type", label: "النوع" }],
+                                rows: accData.rows.map(r => ({ code: r.code, name: r.name, type: r.type }))
+                            }
+                        };
+                    }
+                }
+            }
             else if (aiResult.intent === "journal_entry") {
                 replyText = `📝 جارٍ تجهيز مسودة القيد...`;
                 
@@ -569,38 +610,17 @@
                     }
                 }
             }
-            else if (aiResult.intent === "list_accounts" || aiResult.intent === "list_deleted_accounts") {
-                replyText = `جارٍ جلب القائمة...`;
-                const includeDeleted = aiResult.intent === "list_deleted_accounts" ? "true" : "false";
-                // 🔥 إصلاح: جلب الحسابات مع الأرصدة
-                const accRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?include_deleted=${includeDeleted}&with_balance=true`);
-                const accData = await accRes.json();
-                if (accData.ok && Array.isArray(accData.rows)) {
-                    replyText = `تم العثور على ${accData.rows.length} حساب.`;
-                    proposal = {
-                        proposal_type: "entity_list",
-                        title: aiResult.intent === "list_deleted_accounts" ? "الحسابات المحذوفة" : "دليل الحسابات النشطة",
-                        payload: {
-                            // 🔥 إصلاح: إضافة عمود الرصيد
-                            columns: [
-                                { key: "code", label: "الرمز" }, 
-                                { key: "name", label: "اسم الحساب" }, 
-                                { key: "type", label: "النوع" },
-                                { key: "balance", label: "الرصيد" }
-                            ],
-                            rows: accData.rows.map(r => ({ 
-                                code: r.code, 
-                                name: r.name, 
-                                type: r.type,
-                                balance: r.balance !== undefined ? formatNumber(r.balance) : "0.00"
-                            }))
-                        }
-                    };
-                }
-            }
             else if (aiResult.intent === "create_account") {
                 replyText = `تم تجهيز مسودة لإنشاء حساب.`;
-                proposal = { proposal_type: "create_account_draft", title: "تأكيد إنشاء حساب جديد", payload: aiResult };
+                proposal = { 
+                    proposal_type: "create_account_draft", 
+                    title: "تأكيد إنشاء حساب جديد", 
+                    payload: {
+                        ...aiResult,
+                        suggested_code: aiResult.suggested_code,
+                        suggested_type: aiResult.suggested_type
+                    }
+                };
             }
             else {
                 replyText = "تم تحليل الطلب.";
@@ -637,9 +657,6 @@
             card.innerHTML = `
                 <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                 <div class="proposal-body" style="direction: rtl; text-align: right;">
-                    <p style="margin-bottom: 12px; color: var(--dim); font-size: 12px;">
-                        سيظهر تقرير بأرصدة جميع الحسابات محوّلة إلى العملة التي تختارها، بتاريخ التقرير الذي تحدده.
-                    </p>
                     <div style="margin-bottom: 10px;">
                         <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير:</label>
                         <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || today)}" 
@@ -752,6 +769,111 @@
             return;
         }
 
+        if (proposal.proposal_type === "entries_report_form") {
+            const today = new Date().toISOString().slice(0, 10);
+            card.innerHTML = `
+                <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
+                <div class="proposal-body" style="direction: rtl; text-align: right;">
+                    <div style="margin-bottom: 10px;">
+                        <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير:</label>
+                        <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || today)}" 
+                            style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">2️⃣ العملة المستهدفة:</label>
+                        <select class="report-currency" disabled
+                            style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <option value="">اختر التاريخ أولاً...</option>
+                        </select>
+                    </div>
+                    <div class="report-status" style="font-size: 12px; color: var(--dim); margin-top: 8px;"></div>
+                </div>
+                <div class="proposal-actions">
+                    <button type="button" class="btn-approve" data-action="generate-entries-report" disabled style="opacity:0.5; cursor:not-allowed;">
+                        عرض القيود
+                    </button>
+                    <button type="button" class="btn-reject" data-action="cancel-entries-report">إلغاء</button>
+                </div>
+                <div class="report-result" style="margin-top: 12px;"></div>
+            `;
+            
+            const dateInput = card.querySelector(".report-date");
+            const currencySelect = card.querySelector(".report-currency");
+            const statusEl = card.querySelector(".report-status");
+            const generateBtn = card.querySelector('[data-action="generate-entries-report"]');
+            const resultEl = card.querySelector(".report-result");
+            
+            dateInput.addEventListener("change", async () => {
+                const date = dateInput.value;
+                if (!date) return;
+                
+                currencySelect.disabled = true;
+                currencySelect.innerHTML = '<option value="">جارٍ جلب العملات...</option>';
+                statusEl.textContent = "جارٍ جلب أسعار الصرف المتاحة...";
+                
+                try {
+                    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/available?date=${encodeURIComponent(date)}`);
+                    const data = await res.json();
+                    
+                    if (data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
+                        currencySelect.innerHTML = '<option value="">-- اختر العملة --</option>';
+                        for (const cur of data.rows) {
+                            const opt = document.createElement("option");
+                            opt.value = cur.currency_code;
+                            opt.textContent = `${cur.currency_code} - ${cur.currency_name || ''} (سعر: ${formatNumber(cur.sell_price)})`;
+                            currencySelect.appendChild(opt);
+                        }
+                        currencySelect.disabled = false;
+                        statusEl.textContent = `✅ تم جلب ${data.rows.length} عملة متاحة`;
+                    }
+                } catch (err) {
+                    statusEl.textContent = `❌ خطأ: ${err.message}`;
+                }
+            });
+            
+            currencySelect.addEventListener("change", () => {
+                if (currencySelect.value) {
+                    generateBtn.disabled = false;
+                    generateBtn.style.opacity = "1";
+                    generateBtn.style.cursor = "pointer";
+                }
+            });
+            
+            setTimeout(() => dateInput.dispatchEvent(new Event("change")), 100);
+            
+            generateBtn.addEventListener("click", async () => {
+                const date = dateInput.value;
+                const currency = currencySelect.value;
+                if (!date || !currency) return;
+                
+                generateBtn.disabled = true;
+                generateBtn.textContent = "جارٍ الحساب...";
+                resultEl.innerHTML = '<div class="proposal-status">جارٍ جلب القيود...</div>';
+                
+                try {
+                    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/entries/report?date=${encodeURIComponent(date)}&currency=${encodeURIComponent(currency)}`);
+                    const data = await res.json();
+                    
+                    if (!data.ok) throw new Error(data.error || "فشل جلب التقرير");
+                    
+                    renderEntriesReport(resultEl, data);
+                    generateBtn.textContent = "تحديث التقرير";
+                    generateBtn.disabled = false;
+                } catch (err) {
+                    resultEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);">❌ خطأ: ${escapeHtml(err.message)}</div>`;
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = "عرض القيود";
+                }
+            });
+            
+            card.querySelector('[data-action="cancel-entries-report"]').addEventListener("click", () => {
+                card.innerHTML = `<div class="proposal-status">تم إلغاء التقرير.</div>`;
+            });
+            
+            container.appendChild(card);
+            return;
+        }
+
         if (proposal.proposal_type === "journal_entry_form") {
             const p = payload;
             const hasErrors = !p.debit_account || !p.credit_account || !p.amount || !p.currency_code;
@@ -761,7 +883,7 @@
                 <div class="proposal-body" style="direction: rtl; text-align: right;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                         <div>
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الحساب المدين (المستلم):</label>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الحساب المدين:</label>
                             <div style="padding: 8px; background: ${p.debit_account ? 'var(--bg)' : 'rgba(239, 68, 68, 0.1)'}; border: 1px solid var(--border); border-radius: 6px;">
                                 ${p.debit_account 
                                     ? `<strong>${escapeHtml(p.debit_account.code)}</strong> - ${escapeHtml(p.debit_account.name)}`
@@ -770,7 +892,7 @@
                             </div>
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الحساب الدائن (المُدفِع):</label>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الحساب الدائن:</label>
                             <div style="padding: 8px; background: ${p.credit_account ? 'var(--bg)' : 'rgba(239, 68, 68, 0.1)'}; border: 1px solid var(--border); border-radius: 6px;">
                                 ${p.credit_account 
                                     ? `<strong>${escapeHtml(p.credit_account.code)}</strong> - ${escapeHtml(p.credit_account.name)}`
@@ -801,7 +923,7 @@
                         <textarea class="entry-description" rows="2"
                             style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;">${escapeHtml(p.description || '')}</textarea>
                     </div>
-                    ${hasErrors ? '<p style="color:var(--danger); font-size:12px; margin-top:8px;">⚠️ لا يمكن حفظ القيد: يرجى التأكد من وجود الحسابين والمبلغ والعملة</p>' : ''}
+                    ${hasErrors ? '<p style="color:var(--danger); font-size:12px; margin-top:8px;">⚠️ لا يمكن حفظ القيد</p>' : ''}
                 </div>
                 <div class="proposal-actions">
                     <button type="button" class="btn-approve" ${hasErrors ? 'disabled style="opacity:0.5; cursor:not-allowed"' : ''} 
@@ -837,7 +959,6 @@
                     const data = await res.json().catch(() => ({}));
                     if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
                     
-                    // 🔥 إصلاح: عرض رقم القيد بشكل صحيح
                     const entryId = data.data?.id || "غير متوفر";
                     card.innerHTML = `
                         <div class="proposal-status" style="color: var(--success);">
@@ -859,6 +980,81 @@
             return;
         }
 
+        if (proposal.proposal_type === "create_account_draft") {
+            const missing = payload.missing_fields || [];
+            const hasErrors = missing.includes("account_code") || missing.includes("account_type");
+            
+            card.innerHTML = `
+                <div class="proposal-title">${escapeHtml(proposal.title)}</div>
+                <div class="proposal-body" style="direction: rtl; text-align: right;">
+                    <div style="margin-bottom: 10px;">
+                        <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الاسم:</label>
+                        <input type="text" class="acc-name" value="${escapeHtml(payload.account_name || '')}" 
+                            style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الرمز المقترح:</label>
+                        <input type="text" class="acc-code" value="${escapeHtml(payload.suggested_code || payload.account_code || '')}" 
+                            style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">النوع المقترح:</label>
+                        <select class="acc-type" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <option value="asset" ${payload.suggested_type === 'asset' ? 'selected' : ''}>أصول (asset)</option>
+                            <option value="liability" ${payload.suggested_type === 'liability' ? 'selected' : ''}>خصوم (liability)</option>
+                            <option value="equity" ${payload.suggested_type === 'equity' ? 'selected' : ''}>حقوق ملكية (equity)</option>
+                            <option value="revenue" ${payload.suggested_type === 'revenue' ? 'selected' : ''}>إيرادات (revenue)</option>
+                            <option value="expense" ${payload.suggested_type === 'expense' ? 'selected' : ''}>مصروفات (expense)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الوصف:</label>
+                        <textarea class="acc-desc" rows="2"
+                            style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;"></textarea>
+                    </div>
+                </div>
+                <div class="proposal-actions">
+                    <button type="button" class="btn-approve" data-action="create-account">اعتماد وحفظ الحساب</button>
+                    <button type="button" class="btn-reject" data-action="cancel-create">إلغاء</button>
+                </div>
+            `;
+            
+            card.querySelector('[data-action="create-account"]').addEventListener("click", async (e) => {
+                const btn = e.currentTarget;
+                btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+                
+                try {
+                    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            code: card.querySelector(".acc-code").value,
+                            name: card.querySelector(".acc-name").value,
+                            type: card.querySelector(".acc-type").value,
+                            normal: "debit",
+                            is_postable: true,
+                            description_ar: card.querySelector(".acc-desc").value
+                        })
+                    });
+                    
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                    
+                    card.innerHTML = `<div class="proposal-status" style="color: var(--success);">✅ تم إنشاء الحساب بنجاح!</div>`;
+                } catch (err) {
+                    btn.disabled = false; btn.textContent = "إعادة المحاولة";
+                    alert("فشل الحفظ: " + err.message);
+                }
+            });
+            
+            card.querySelector('[data-action="cancel-create"]').addEventListener("click", () => {
+                card.innerHTML = `<div class="proposal-status">تم إلغاء الإنشاء.</div>`;
+            });
+            
+            container.appendChild(card);
+            return;
+        }
+
         if (proposal.proposal_type === "account_details") {
             card.innerHTML = `
                 <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
@@ -870,7 +1066,7 @@
                 </div>
                 <div class="proposal-actions">
                     <button type="button" class="btn-secondary-mini" data-action="balance" data-code="${escapeHtml(payload.code)}">عرض الرصيد</button>
-                    <button type="button" class="btn-secondary-mini" data-action="edit" data-id="${payload.id}" data-code="${escapeHtml(payload.code)}">تعديل</button>
+                    <button type="button" class="btn-secondary-mini" data-action="edit" data-id="${payload.id}">تعديل</button>
                 </div>
             `;
             card.querySelector('[data-action="balance"]').addEventListener("click", () => handleSend(`رصيد الحساب ${payload.code}`));
@@ -888,7 +1084,7 @@
                     <p style="font-size: 22px; font-weight: 800; color: var(--success); margin-top: 12px;">الرصيد: ${formatNumber(payload.balance)}</p>
                 </div>
                 <div class="proposal-actions">
-                    <button type="button" class="btn-secondary-mini" data-action="edit-direct" data-id="${payload.id}" data-code="${escapeHtml(payload.code)}">تعديل الحساب</button>
+                    <button type="button" class="btn-secondary-mini" data-action="edit-direct" data-id="${payload.id}">تعديل الحساب</button>
                 </div>
             `;
             card.querySelector('[data-action="edit-direct"]').addEventListener("click", () => renderUpdateForm(container, payload));
@@ -979,53 +1175,6 @@
             return;
         }
 
-        if (proposal.proposal_type === "create_account_draft") {
-            const missing = payload.missing_fields || [];
-            const hasErrors = missing.includes("account_code") || missing.includes("account_type");
-            card.innerHTML = `
-                <div class="proposal-title">${escapeHtml(proposal.title)}</div>
-                <div class="proposal-body" style="direction: rtl; text-align: right;">
-                    <p><strong>الاسم:</strong> ${escapeHtml(payload.account_name || 'غير محدد')}</p>
-                    <p><strong>الرمز:</strong> ${escapeHtml(payload.account_code || 'غير محدد')} ${missing.includes('account_code') ? '⚠️ مطلوب' : ''}</p>
-                    <p><strong>النوع:</strong> ${escapeHtml(payload.account_type || 'غير محدد')} ${missing.includes('account_type') ? '⚠️ مطلوب' : ''}</p>
-                    ${hasErrors ? '<p style="color:var(--danger); font-size:12px; margin-top:8px;">⚠️ بيانات ناقصة</p>' : ''}
-                </div>
-                <div class="proposal-actions">
-                    <button type="button" class="btn-approve" ${hasErrors ? 'disabled style="opacity:0.5; cursor:not-allowed"' : ''} 
-                        data-action="create-account" data-payload="${escapeHtml(JSON.stringify(payload))}">
-                        ${hasErrors ? 'بيانات ناقصة' : 'اعتماد وحفظ الحساب'}
-                    </button>
-                    <button type="button" class="btn-reject" data-action="cancel-create">إلغاء</button>
-                </div>
-            `;
-            card.querySelector('[data-action="create-account"]')?.addEventListener("click", async (e) => {
-                const btn = e.currentTarget;
-                try {
-                    const p = JSON.parse(btn.dataset.payload);
-                    btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
-                    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            code: p.account_code, name: p.account_name, type: p.account_type,
-                            normal: p.account_normal || "debit", is_postable: true
-                        })
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-                    card.innerHTML = `<div class="proposal-status" style="color: var(--success);">✅ تم إنشاء الحساب بنجاح!</div>`;
-                } catch (err) {
-                    btn.disabled = false; btn.textContent = "إعادة المحاولة";
-                    alert("فشل الحفظ: " + err.message);
-                }
-            });
-            card.querySelector('[data-action="cancel-create"]')?.addEventListener("click", () => {
-                card.innerHTML = `<div class="proposal-status">تم إلغاء الإنشاء.</div>`;
-            });
-            container.appendChild(card);
-            return;
-        }
-
         card.innerHTML = `<div class="proposal-title">${escapeHtml(proposal.title || "مقترح")}</div><div class="proposal-body">${escapeHtml(JSON.stringify(payload, null, 2))}</div>`;
         container.appendChild(card);
     }
@@ -1068,9 +1217,6 @@
                     💱 العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
                     📊 عدد الحسابات: <strong style="color: var(--text);">${rows.length}</strong>
                 </div>
-                <div style="font-size: 11px; color: var(--dim);">
-                    آلية التحويل: كل قيد يُحوَّل إلى SYP بسعر تاريخ القيد، ثم يُجمَع ويُحوَّل إلى ${escapeHtml(targetCurrency)} بسعر تاريخ التقرير.
-                </div>
             </div>
             <div class="entity-table-wrap" style="max-height: 500px;">
                 <table class="entity-table">
@@ -1078,168 +1224,6 @@
                         <tr>
                             <th>الرمز</th>
                             <th>اسم الحساب</th>
-                            <th style="text-align:left;">الرصيد الأصلي</th>
-                            <th style="text-align:left;">الرصيد بـ SYP</th>
-                            <th style="text-align:left;">الرصيد بـ ${escapeHtml(targetCurrency)}</th>
-                        </tr>
-                    </thead>
-                    <tbody>${bodyHtml || '<tr><td colspan="5" style="text-align:center; padding:20px;">لا توجد بيانات</td></tr>'}</tbody>
-                    <tfoot style="background: var(--bg3); position: sticky; bottom: 0; font-weight: 800;">
-                        <tr>
-                            <td colspan="2" style="padding: 10px 12px;">إجمالي الأصول</td>
-                            <td></td>
-                            <td></td>
-                            <td style="text-align:left; direction:ltr; padding: 10px 12px; color: var(--success);">${formatNumber(totals.assets)} ${escapeHtml(targetCurrency)}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 12px;">إجمالي الخصوم</td>
-                            <td></td>
-                            <td></td>
-                            <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.liabilities)} ${escapeHtml(targetCurrency)}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 12px;">إجمالي حقوق الملكية</td>
-                            <td></td>
-                            <td></td>
-                            <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.equity)} ${escapeHtml(targetCurrency)}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 12px;">إجمالي الإيرادات</td>
-                            <td></td>
-                            <td></td>
-                            <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.revenue)} ${escapeHtml(targetCurrency)}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 12px;">إجمالي المصروفات</td>
-                            <td></td>
-                            <td></td>
-                            <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.expense)} ${escapeHtml(targetCurrency)}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        `;
-        
-        container.querySelectorAll("tbody tr").forEach(tr => {
-            tr.addEventListener("click", () => {
-                const code = tr.dataset.code;
-                if (code) handleSend(`[تحديد]: اخترت الحساب (الرمز: ${code})`);
-            });
-        });
-    }
-
-    function renderUpdateForm(container, payload) {
-        container.innerHTML = "";
-        renderProposalCard(container, {
-            proposal_type: "update_account_form",
-            title: `تعديل الحساب: ${payload.name}`,
-            payload: payload
-        });
-    }
-
-    function renderMessages() {
-        messagesEl.innerHTML = "";
-        const chat = getActiveChat();
-        if (!chat || !chat.messages.length) { renderEmptyState(); return; }
-        for (const msg of chat.messages) {
-            const el = createMessageEl(msg.role);
-            const content = el.querySelector(".message-content");
-            if (msg.role === "assistant") {
-                content.innerHTML = renderMarkdown(msg.content || "");
-                if (msg.proposal) renderProposalCard(content, msg.proposal);
-                postProcessCode(content);
-            } else {
-                content.textContent = msg.content;
-            }
-            messagesEl.appendChild(el);
-        }
-        scrollToBottom();
-    }
-
-    function renderEmptyState() {
-        messagesEl.innerHTML = `
-            <div class="empty-state">
-                <div class="agent-avatar-large"><img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'"></div>
-                <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
-                <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج</div>
-                <ul class="welcome-list">
-                    <li>عرض الأرصدة بعملة معينة وتاريخ معين مع التحويل التلقائي</li>
-                    <li>تسجيل القيود المحاسبية باللغة العربية</li>
-                    <li>تعريف الحسابات، وعرض الأرصدة، وتسجيل القيود</li>
-                </ul>
-                <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong></span></div>
-                <div class="suggestions" style="margin-top:28px">
-                    <button class="suggestion" data-prompt="اعرض الأرصدة بالدولار">📊 الأرصدة بالدولار</button>
-                    <button class="suggestion" data-prompt="تم دفع 1000 دولار من رأس المال إلى الصندوق">💸 قيد محاسبي</button>
-                    <button class="suggestion" data-prompt="اعرض الحسابات">📋 دليل الحسابات</button>
-                    <button class="suggestion" data-prompt="رصيد الحساب 1102">💰 رصيد حساب</button>
-                </div>
-            </div>
-        `;
-        messagesEl.querySelectorAll(".suggestion").forEach(b => b.addEventListener("click", () => handleSend(b.dataset.prompt)));
-    }
-
-    function newChat() {
-        const chat = { id: uid(), title: "محادثة جديدة", messages: [], createdAt: Date.now() };
-        state.chats.unshift(chat);
-        state.activeChatId = chat.id;
-        saveState(); renderChatList(); renderMessages();
-        if (window.innerWidth <= 768) sidebar.classList.add("hidden");
-        inputEl.focus();
-    }
-    function switchChat(id) {
-        state.activeChatId = id;
-        saveState(); renderChatList(); renderMessages();
-        if (window.innerWidth <= 768) sidebar.classList.add("hidden");
-    }
-    function deleteChat(id) {
-        if (!confirm("حذف هذه المحادثة؟")) return;
-        state.chats = state.chats.filter(c => c.id !== id);
-        if (state.activeChatId === id) state.activeChatId = state.chats[0]?.id || null;
-        saveState(); renderChatList(); renderMessages();
-    }
-    function openSettings() {
-        $("backendUrlInput").value = state.backendUrl;
-        $("companyIdInput").value = state.companyId;
-        settingsDialog.showModal();
-    }
-    function saveSettings() {
-        let url = $("backendUrlInput").value.trim();
-        if (url && !url.startsWith("http")) url = "https://" + url;
-        state.backendUrl = url;
-        state.companyId = $("companyIdInput").value.trim() || DEFAULT_COMPANY_ID;
-        saveState();
-        settingsDialog.close();
-    }
-    function autoResize() {
-        inputEl.style.height = "auto";
-        inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
-    }
-
-    async function init() {
-        applyTheme();
-        await renderModelSelect();
-        renderChatList();
-        if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
-        renderMessages();
-
-        $("newChatBtn").addEventListener("click", newChat);
-        $("settingsBtn").addEventListener("click", openSettings);
-        $("saveSettings").addEventListener("click", saveSettings);
-        $("cancelSettings").addEventListener("click", () => settingsDialog.close());
-        $("themeBtn").addEventListener("click", () => { state.theme = state.theme === "light" ? "dark" : "light"; applyTheme(); saveState(); });
-        $("toggleSidebar").addEventListener("click", () => sidebar.classList.toggle("hidden"));
-        modelSelect.addEventListener("change", () => { state.model = modelSelect.value; saveState(); });
-        $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); handleSend(); });
-        inputEl.addEventListener("input", autoResize);
-        inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
-
-        if (window.innerWidth > 768) sidebar.classList.remove("hidden");
-        if (!state.backendUrl) setTimeout(openSettings, 400);
-        inputEl.focus();
-    }
-    
-    init();
 </script>
     </script>
 </body>
