@@ -1269,13 +1269,12 @@
         }
 
 
-
-                function renderEntriesReport(container, data) {
+        function renderEntriesReport(container, data) {
             const rows = data.rows || [];
             const targetCurrency = data.target_currency;
             const reportDate = data.report_date;
+            const isAllDates = reportDate === "all" || !reportDate;
             
-            // حساب المجاميع
             let totalOriginal = 0;
             let totalSyp = 0;
             let totalConverted = 0;
@@ -1316,12 +1315,14 @@
             container.innerHTML = `
                 <div style="margin-bottom: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;">
                     <div style="font-size: 12px; color: var(--dim); margin-bottom: 6px;">
-                        📅 تاريخ التقرير: <strong style="color: var(--text);">${escapeHtml(reportDate)}</strong> | 
+                        📅 الفترة: <strong style="color: var(--text);">${isAllDates ? 'جميع التواريخ' : escapeHtml(reportDate)}</strong> | 
                         💱 العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
                         📊 عدد القيود: <strong style="color: var(--text);">${rows.length}</strong>
                     </div>
                     <div style="font-size: 11px; color: var(--dim);">
-                        آلية التحويل: المبلغ الأصلي × سعر الصرف إلى SYP ÷ سعر الصرف إلى ${escapeHtml(targetCurrency)}
+                        ${isAllDates 
+                            ? '⚠️ عرض جميع القيود بدون فلتر تاريخ. أسعار الصرف لكل قيد مأخوذة من تاريخ القيد نفسه.'
+                            : `آلية التحويل: المبلغ الأصلي × سعر الصرف إلى SYP ÷ سعر الصرف إلى ${escapeHtml(targetCurrency)}`}
                     </div>
                 </div>
                 <div class="entity-table-wrap" style="max-height: 500px;">
@@ -1340,7 +1341,7 @@
                         ${rows.length > 0 ? `
                         <tfoot style="background: var(--bg3); position: sticky; bottom: 0; font-weight: 800;">
                             <tr>
-                                <td colspan="4" style="padding: 10px 12px;">الإجمالي</td>
+                                <td colspan="4" style="padding: 10px 12px;">الإجمالي (${rows.length} قيد)</td>
                                 <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totalSyp)} SYP</td>
                                 <td style="text-align:left; direction:ltr; padding: 10px 12px; color: var(--success);">${formatNumber(totalConverted)} ${escapeHtml(targetCurrency)}</td>
                             </tr>
