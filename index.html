@@ -1268,24 +1268,45 @@
             });
         }
 
-        function renderEntriesReport(container, data) {
+
+
+                function renderEntriesReport(container, data) {
             const rows = data.rows || [];
             const targetCurrency = data.target_currency;
             const reportDate = data.report_date;
+            
+            // حساب المجاميع
+            let totalOriginal = 0;
+            let totalSyp = 0;
+            let totalConverted = 0;
+            
+            for (const row of rows) {
+                totalOriginal += Number(row.original_amount) || 0;
+                totalSyp += Number(row.amount_syp) || 0;
+                totalConverted += Number(row.converted_amount) || 0;
+            }
             
             const buildRow = (r) => {
                 const origAmount = formatNumber(r.original_amount);
                 const amountSyp = formatNumber(r.amount_syp);
                 const convertedAmount = formatNumber(r.converted_amount);
+                const rateToSyp = formatNumber(r.rate_to_syp);
+                const rateToTarget = formatNumber(r.rate_to_target);
+                
                 return `
-                    <tr>
+                    <tr title="سعر التحويل إلى SYP: ${rateToSyp} | سعر التحويل إلى ${targetCurrency}: ${rateToTarget}">
                         <td>${escapeHtml(r.entry_date)}</td>
                         <td>${escapeHtml(r.description || '-')}</td>
-                        <td>${escapeHtml(r.debit_account_code)} - ${escapeHtml(r.debit_account_name)}</td>
-                        <td>${escapeHtml(r.credit_account_code)} - ${escapeHtml(r.credit_account_name)}</td>
-                        <td style="text-align:left; direction:ltr;">${escapeHtml(r.original_currency)} ${origAmount}</td>
-                        <td style="text-align:left; direction:ltr;">${amountSyp} SYP</td>
-                        <td style="text-align:left; direction:ltr; font-weight:700;">${convertedAmount} ${escapeHtml(targetCurrency)}</td>
+                        <td><strong>${escapeHtml(r.debit_account_code)}</strong><br><small>${escapeHtml(r.debit_account_name)}</small></td>
+                        <td><strong>${escapeHtml(r.credit_account_code)}</strong><br><small>${escapeHtml(r.credit_account_name)}</small></td>
+                        <td style="text-align:left; direction:ltr;">
+                            <strong>${origAmount}</strong> ${escapeHtml(r.original_currency)}<br>
+                            <small style="color:var(--dim);">× ${rateToSyp} = ${amountSyp} SYP</small>
+                        </td>
+                        <td style="text-align:left; direction:ltr; font-weight:700;">
+                            ${convertedAmount} ${escapeHtml(targetCurrency)}<br>
+                            <small style="color:var(--dim);">÷ ${rateToTarget}</small>
+                        </td>
                     </tr>
                 `;
             };
@@ -1299,6 +1320,9 @@
                         💱 العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
                         📊 عدد القيود: <strong style="color: var(--text);">${rows.length}</strong>
                     </div>
+                    <div style="font-size: 11px; color: var(--dim);">
+                        آلية التحويل: المبلغ الأصلي × سعر الصرف إلى SYP ÷ سعر الصرف إلى ${escapeHtml(targetCurrency)}
+                    </div>
                 </div>
                 <div class="entity-table-wrap" style="max-height: 500px;">
                     <table class="entity-table">
@@ -1309,15 +1333,24 @@
                                 <th>الحساب المدين</th>
                                 <th>الحساب الدائن</th>
                                 <th style="text-align:left;">المبلغ الأصلي</th>
-                                <th style="text-align:left;">بـ SYP</th>
                                 <th style="text-align:left;">بـ ${escapeHtml(targetCurrency)}</th>
                             </tr>
                         </thead>
-                        <tbody>${bodyHtml || '<tr><td colspan="7" style="text-align:center; padding:20px;">لا توجد قيود</td></tr>'}</tbody>
+                        <tbody>${bodyHtml || '<tr><td colspan="6" style="text-align:center; padding:20px;">لا توجد قيود</td></tr>'}</tbody>
+                        ${rows.length > 0 ? `
+                        <tfoot style="background: var(--bg3); position: sticky; bottom: 0; font-weight: 800;">
+                            <tr>
+                                <td colspan="4" style="padding: 10px 12px;">الإجمالي</td>
+                                <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totalSyp)} SYP</td>
+                                <td style="text-align:left; direction:ltr; padding: 10px 12px; color: var(--success);">${formatNumber(totalConverted)} ${escapeHtml(targetCurrency)}</td>
+                            </tr>
+                        </tfoot>
+                        ` : ''}
                     </table>
                 </div>
             `;
         }
+                         
 
         function renderUpdateForm(container, payload) {
             container.innerHTML = "";
