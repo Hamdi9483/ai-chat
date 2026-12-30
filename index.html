@@ -771,16 +771,22 @@
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                     <div class="proposal-body" style="direction: rtl; text-align: right;">
+                        <p style="margin-bottom: 12px; color: var(--dim); font-size: 12px;">
+                            💡 اترك التاريخ فارغاً لعرض <strong>جميع القيود</strong> بغض النظر عن تاريخها.
+                        </p>
                         <div style="margin-bottom: 10px;">
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير:</label>
-                            <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || today)}" 
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير (اختياري):</label>
+                            <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || '')}" 
                                 style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <button type="button" class="clear-date-btn" style="margin-top:6px; padding:4px 10px; background:var(--bg3); border:1px solid var(--border); color:var(--dim); border-radius:4px; cursor:pointer; font-size:11px; font-family:inherit;">
+                                🗑️ مسح التاريخ (عرض الكل)
+                            </button>
                         </div>
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">2️⃣ العملة المستهدفة:</label>
                             <select class="report-currency" disabled
                                 style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
-                                <option value="">اختر التاريخ أولاً...</option>
+                                <option value="">اختر التاريخ أولاً أو امسح التاريخ...</option>
                             </select>
                         </div>
                         <div class="report-status" style="font-size: 12px; color: var(--dim); margin-top: 8px;"></div>
@@ -799,17 +805,20 @@
                 const statusEl = card.querySelector(".report-status");
                 const generateBtn = card.querySelector('[data-action="generate-entries-report"]');
                 const resultEl = card.querySelector(".report-result");
+                const clearDateBtn = card.querySelector(".clear-date-btn");
                 
-                dateInput.addEventListener("change", async () => {
-                    const date = dateInput.value;
-                    if (!date) return;
-                    
+                // 🔥 دالة جلب العملات (تعمل مع أو بدون تاريخ)
+                const loadCurrencies = async (date) => {
                     currencySelect.disabled = true;
                     currencySelect.innerHTML = '<option value="">جارٍ جلب العملات...</option>';
-                    statusEl.textContent = "جارٍ جلب أسعار الصرف المتاحة...";
+                    
+                    const fetchDate = date || today; // إذا لم يكن تاريخ، استخدم اليوم لجلب الأسعار
+                    statusEl.textContent = date 
+                        ? "جارٍ جلب أسعار الصرف المتاحة..." 
+                        : "📋 سيتم عرض جميع القيود. أسعار الصرف ستُؤخذ من أحدث تاريخ متاح...";
                     
                     try {
-                        const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/available?date=${encodeURIComponent(date)}`);
+                        const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/available?date=${encodeURIComponent(fetchDate)}`);
                         const data = await res.json();
                         
                         if (data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
@@ -821,34 +830,58 @@
                                 currencySelect.appendChild(opt);
                             }
                             currencySelect.disabled = false;
-                            statusEl.textContent = `✅ تم جلب ${data.rows.length} عملة متاحة`;
+                            statusEl.textContent = date 
+                                ? `✅ تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}`
+                                : `✅ تم جلب ${data.rows.length} عملة. سيتم عرض جميع القيود بدون فلتر تاريخ.`;
                         }
                     } catch (err) {
                         statusEl.textContent = `❌ خطأ: ${err.message}`;
                     }
+                };
+                
+                // عند تغيير التاريخ
+                dateInput.addEventListener("change", () => {
+                    loadCurrencies(dateInput.value || null);
                 });
                 
+                // 🔥 زر مسح التاريخ
+                clearDateBtn.addEventListener("click", () => {
+                    dateInput.value = "";
+                    loadCurrencies(null);
+                });
+                
+                // عند تغيير العملة
                 currencySelect.addEventListener("change", () => {
                     if (currencySelect.value) {
                         generateBtn.disabled = false;
                         generateBtn.style.opacity = "1";
                         generateBtn.style.cursor = "pointer";
+                    } else {
+                        generateBtn.disabled = true;
+                        generateBtn.style.opacity = "0.5";
+                        generateBtn.style.cursor = "not-allowed";
                     }
                 });
                 
-                setTimeout(() => dateInput.dispatchEvent(new Event("change")), 100);
+                // تحميل العملات عند ظهور البطاقة
+                setTimeout(() => loadCurrencies(dateInput.value || null), 100);
                 
+                // زر عرض القيود
                 generateBtn.addEventListener("click", async () => {
                     const date = dateInput.value;
                     const currency = currencySelect.value;
-                    if (!date || !currency) return;
+                    if (!currency) return;
                     
                     generateBtn.disabled = true;
                     generateBtn.textContent = "جارٍ الحساب...";
                     resultEl.innerHTML = '<div class="proposal-status">جارٍ جلب القيود...</div>';
                     
                     try {
-                        const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/entries/report?date=${encodeURIComponent(date)}&currency=${encodeURIComponent(currency)}`);
+                        // 🔥 بناء الرابط: التاريخ اختياري
+                        let url = `${state.backendUrl.replace(/\/+$/, "")}/api/entries/report?currency=${encodeURIComponent(currency)}`;
+                        if (date) url += `&date=${encodeURIComponent(date)}`;
+                        
+                        const res = await fetch(url);
                         const data = await res.json();
                         
                         if (!data.ok) throw new Error(data.error || "فشل جلب التقرير");
@@ -871,111 +904,7 @@
                 return;
             }
 
-            if (proposal.proposal_type === "journal_entry_form") {
-                const p = payload;
-                const hasErrors = !p.debit_account || !p.credit_account || !p.amount || !p.currency_code;
-                
-                card.innerHTML = `
-                    <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
-                    <div class="proposal-body" style="direction: rtl; text-align: right;">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
-                            <div>
-                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الحساب المدين:</label>
-                                <div style="padding: 8px; background: ${p.debit_account ? 'var(--bg)' : 'rgba(239, 68, 68, 0.1)'}; border: 1px solid var(--border); border-radius: 6px;">
-                                    ${p.debit_account 
-                                        ? `<strong>${escapeHtml(p.debit_account.code)}</strong> - ${escapeHtml(p.debit_account.name)}`
-                                        : `⚠️ لم يتم العثور على: ${escapeHtml(p.debit_account_name || 'غير محدد')}`
-                                    }
-                                </div>
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الحساب الدائن:</label>
-                                <div style="padding: 8px; background: ${p.credit_account ? 'var(--bg)' : 'rgba(239, 68, 68, 0.1)'}; border: 1px solid var(--border); border-radius: 6px;">
-                                    ${p.credit_account 
-                                        ? `<strong>${escapeHtml(p.credit_account.code)}</strong> - ${escapeHtml(p.credit_account.name)}`
-                                        : `⚠️ لم يتم العثور على: ${escapeHtml(p.credit_account_name || 'غير محدد')}`
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
-                            <div>
-                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">المبلغ:</label>
-                                <input type="number" class="entry-amount" value="${p.amount || ''}" step="0.01"
-                                    style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">العملة:</label>
-                                <input type="text" class="entry-currency" value="${escapeHtml(p.currency_code || 'SYP')}" maxlength="3"
-                                    style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; text-transform:uppercase;">
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">التاريخ:</label>
-                                <input type="date" class="entry-date" value="${escapeHtml(p.effective_date || new Date().toISOString().slice(0, 10))}"
-                                    style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
-                            </div>
-                        </div>
-                        <div>
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الوصف:</label>
-                            <textarea class="entry-description" rows="2"
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;">${escapeHtml(p.description || '')}</textarea>
-                        </div>
-                        ${hasErrors ? '<p style="color:var(--danger); font-size:12px; margin-top:8px;">⚠️ لا يمكن حفظ القيد</p>' : ''}
-                    </div>
-                    <div class="proposal-actions">
-                        <button type="button" class="btn-approve" ${hasErrors ? 'disabled style="opacity:0.5; cursor:not-allowed"' : ''} 
-                            data-action="save-entry" 
-                            data-debit-id="${p.debit_account?.id || ''}" 
-                            data-credit-id="${p.credit_account?.id || ''}">
-                            ${hasErrors ? 'بيانات ناقصة' : 'حفظ القيد'}
-                        </button>
-                        <button type="button" class="btn-reject" data-action="cancel-entry">إلغاء</button>
-                    </div>
-                `;
-                
-                card.querySelector('[data-action="save-entry"]').addEventListener("click", async (e) => {
-                    const btn = e.currentTarget;
-                    btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
-                    
-                    try {
-                        const entryData = {
-                            debit_account_id: parseInt(btn.dataset.debitId),
-                            credit_account_id: parseInt(btn.dataset.creditId),
-                            amount: parseFloat(card.querySelector(".entry-amount").value),
-                            currency: card.querySelector(".entry-currency").value.toUpperCase(),
-                            entry_date: card.querySelector(".entry-date").value,
-                            description: card.querySelector(".entry-description").value
-                        };
-                        
-                        const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/entries`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(entryData)
-                        });
-                        
-                        const data = await res.json().catch(() => ({}));
-                        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-                        
-                        const entryId = data.data?.id || "غير متوفر";
-                        card.innerHTML = `
-                            <div class="proposal-status" style="color: var(--success);">
-                                ✅ تم حفظ القيد بنجاح!<br>
-                                <small style="color: var(--dim);">رقم القيد: ${entryId} | التاريخ: ${entryData.entry_date}</small>
-                            </div>
-                        `;
-                    } catch (err) {
-                        btn.disabled = false; btn.textContent = "إعادة المحاولة";
-                        alert("فشل حفظ القيد: " + err.message);
-                    }
-                });
-                
-                card.querySelector('[data-action="cancel-entry"]').addEventListener("click", () => {
-                    card.innerHTML = `<div class="proposal-status">تم إلغاء القيد.</div>`;
-                });
-                
-                container.appendChild(card);
-                return;
-            }
+            
 
             if (proposal.proposal_type === "create_account_draft") {
                 card.innerHTML = `
