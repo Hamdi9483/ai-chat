@@ -394,7 +394,11 @@
             return null;
         }
 
-        async function handleSend(overrideText = "") {
+
+
+
+
+                async function handleSend(overrideText = "") {
             const text = (typeof overrideText === "string" && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
             if (!text || state.isGenerating) return;
             if (!state.backendUrl) { openSettings(); return; }
@@ -417,26 +421,40 @@
             scrollToBottom();
 
             try {
-                const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ message: text, company_id: state.companyId, model: state.model })
-                });
+                // 🔥 Fallback 0: التحقق من الأنماط الثابتة أولاً (سريع جداً، بدون AI)
+                const localResult = localIntentFallback(text);
+                let aiResult = null;
                 
-                const data = await res.json().catch(() => ({}));
-                
-                let aiResult = {};
-                
-                // 🔥 Fallback 1: إذا فشل الـ Worker، استخدم الـ fallback المحلي
-                if (!res.ok || !data.ok) {
-                    console.warn("API failed, using local fallback:", data.error);
-                    const localResult = localIntentFallback(text);
-                    if (localResult) {
-                        aiResult = localResult;
-                    } else {
-                        throw new Error(data.error || `HTTP ${res.status}`);
-                    }
+                if (localResult) {
+                    // إذا تعرفنا على النمط محلياً، نستخدمه مباشرة
+                    aiResult = localResult;
+                    console.log("✅ Local fallback matched:", localResult.intent);
                 } else {
+                    // وإلا نستدعي الـ AI
+                    const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: text, company_id: state.companyId, model: state.model })
+                    });
+                    
+                    const data = await res.json().catch(() => ({}));
+                    
+                    if (res.ok && data.ok && data.data && data.data.intent) {
+                        aiResult = data.data;
+                    } else {
+                        // Fallback 1: إذا فشل الـ Worker
+                        console.warn("API failed, using local fallback:", data.error);
+                        const fallback = localIntentFallback(text);
+                        if (fallback) {
+                            aiResult = fallback;
+                        } else {
+                            throw new Error(data.error || `HTTP ${res.status}`);
+                        }
+                    }
+                }
+               
+                    
+                    else {
                     aiResult = data.data || {};
                     
                     // 🔥 Fallback 2: إذا كان الـ AIResult فارغاً أو بدون intent
