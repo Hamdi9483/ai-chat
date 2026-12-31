@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوكيل الذكي v16.0 - تصميم المبرمج حمدي إدلبي</title>
+    <title>الوكيل الذكي v17.0 - تصميم المبرمج حمدي إدلبي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -31,104 +31,51 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; }
-        body {
-            font-family: 'Tajawal', sans-serif;
-            background: var(--bg); color: var(--text);
-            display: flex; height: 100vh; overflow: hidden;
-            transition: background .2s, color .2s;
-        }
-        .sidebar {
-            width: 260px; background: var(--bg2); border-left: 1px solid var(--border);
-            display: flex; flex-direction: column; transition: transform .3s, margin-right .3s; flex-shrink: 0;
-        }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; transition: background .2s, color .2s; }
+        .sidebar { width: 260px; background: var(--bg2); border-left: 1px solid var(--border); display: flex; flex-direction: column; transition: transform .3s, margin-right .3s; flex-shrink: 0; }
         .sidebar.hidden { margin-right: -260px; }
         .sidebar-header { padding: 16px; }
-        .new-chat-btn {
-            width: 100%; padding: 12px; background: var(--accent); color: var(--accent-text);
-            border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
-            font-size: 15px; font-weight: 700; font-family: inherit; transition: background .2s;
-        }
+        .new-chat-btn { width: 100%; padding: 12px; background: var(--accent); color: var(--accent-text); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 700; font-family: inherit; transition: background .2s; }
         .new-chat-btn:hover { background: var(--accent2); }
         .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
-        .chat-item {
-            padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px;
-            display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: background .15s;
-        }
+        .chat-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: background .15s; }
         .chat-item:hover { background: var(--hover); }
         .chat-item.active { background: var(--bg3); border: 1px solid var(--border); }
         .chat-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-        .chat-item-del {
-            background: none; border: none; color: var(--dim); cursor: pointer;
-            padding: 4px; border-radius: 4px; opacity: 0; transition: opacity .15s, color .15s; font-family: inherit; font-size: 12px;
-        }
+        .chat-item-del { background: none; border: none; color: var(--dim); cursor: pointer; padding: 4px; border-radius: 4px; opacity: 0; transition: opacity .15s, color .15s; font-family: inherit; font-size: 12px; }
         .chat-item:hover .chat-item-del { opacity: 1; }
         .chat-item-del:hover { color: var(--text); }
         .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
-        .sidebar-footer button {
-            flex: 1; padding: 10px; background: var(--bg3); color: var(--text);
-            border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
-            font-size: 13px; font-family: inherit; transition: background .15s;
-        }
+        .sidebar-footer button { flex: 1; padding: 10px; background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; transition: background .15s; }
         .sidebar-footer button:hover { background: var(--hover); }
         .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-        .topbar {
-            height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px;
-            border-bottom: 1px solid var(--border); background: var(--bg2); flex-shrink: 0;
-        }
-        .icon-btn {
-            background: none; border: 1px solid transparent; color: var(--text);
-            cursor: pointer; padding: 8px 12px; border-radius: 8px; font-size: 16px;
-            font-family: inherit; transition: background .15s;
-        }
+        .topbar { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); background: var(--bg2); flex-shrink: 0; }
+        .icon-btn { background: none; border: 1px solid transparent; color: var(--text); cursor: pointer; padding: 8px 12px; border-radius: 8px; font-size: 16px; font-family: inherit; transition: background .15s; }
         .icon-btn:hover { background: var(--hover); border-color: var(--border); }
-        .model-select {
-            flex: 1; max-width: 340px; padding: 8px 12px; background: var(--bg3);
-            color: var(--text); border: 1px solid var(--border); border-radius: 8px;
-            font-size: 13px; font-family: inherit; cursor: pointer; outline: none;
-        }
+        .model-select { flex: 1; max-width: 340px; padding: 8px 12px; background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer; outline: none; }
         .messages { flex: 1; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
         .message { display: flex; gap: 12px; max-width: 860px; width: 100%; margin: 0 auto; animation: fade .3s ease; }
         @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .avatar {
-            width: 36px; height: 36px; border-radius: 50%; display: flex;
-            align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
-            flex-shrink: 0; overflow: hidden; border: 1px solid var(--border);
-        }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border); }
         .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
         .message.user .avatar { background: var(--user); color: var(--user-text); }
         .message.assistant .avatar { background: var(--bg3); color: var(--text); }
-        .message-content {
-            flex: 1; min-width: 0; padding: 12px 16px; border-radius: 12px;
-            line-height: 1.75; font-size: 15px; word-wrap: break-word; overflow-wrap: break-word;
-        }
+        .message-content { flex: 1; min-width: 0; padding: 12px 16px; border-radius: 12px; line-height: 1.75; font-size: 15px; word-wrap: break-word; overflow-wrap: break-word; }
         .message.user .message-content { background: var(--user); color: var(--user-text); border: 1px solid var(--border); }
         .message.assistant .message-content { background: var(--bot); border: 1px solid var(--border); }
         .message-content p { margin: 8px 0; }
         .message-content p:first-child { margin-top: 0; }
         .message-content p:last-child { margin-bottom: 0; }
-        .message-content pre {
-            background: #0d0d0d; border: 1px solid var(--border); border-radius: 8px;
-            padding: 12px; overflow-x: auto; margin: 10px 0; direction: ltr; text-align: left;
-            position: relative; color: #e5e5e5;
-        }
+        .message-content pre { background: #0d0d0d; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 10px 0; direction: ltr; text-align: left; position: relative; color: #e5e5e5; }
         .message-content code { font-family: 'Fira Code', Consolas, monospace; font-size: 13px; direction: ltr; unicode-bidi: embed; }
         .message-content :not(pre) > code { background: rgba(128,128,128,.2); padding: 2px 6px; border-radius: 4px; }
         .message-content ul, .message-content ol { padding-right: 24px; margin: 8px 0; }
         .message-content a { color: var(--text); text-decoration: underline; }
         .message-content blockquote { border-right: 3px solid var(--dim); padding-right: 12px; margin: 10px 0; color: var(--dim); }
-        .code-copy {
-            position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,.15);
-            border: 1px solid rgba(255,255,255,.25); color: #fff; padding: 4px 8px;
-            border-radius: 4px; cursor: pointer; font-size: 11px; opacity: 0; transition: opacity .15s; font-family: inherit;
-        }
+        .code-copy { position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); color: #fff; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; opacity: 0; transition: opacity .15s; font-family: inherit; }
         .message-content pre:hover .code-copy { opacity: 1; }
         .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
-        .agent-avatar-large {
-            width: 110px; height: 110px; border-radius: 50%; background: var(--bg3);
-            border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
-            font-size: 24px; font-weight: 700; margin-bottom: 18px; overflow: hidden;
-            box-shadow: var(--shadow); animation: agentFloat 3s ease-in-out infinite;
-        }
+        .agent-avatar-large { width: 110px; height: 110px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin-bottom: 18px; overflow: hidden; box-shadow: var(--shadow); animation: agentFloat 3s ease-in-out infinite; }
         .agent-avatar-large img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
         @keyframes agentFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .empty-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
@@ -136,89 +83,42 @@
         .welcome-list { color: var(--dim); font-size: 14px; margin: 14px 0 28px; text-align: right; max-width: 440px; line-height: 1.9; }
         .welcome-list li { list-style: none; padding-right: 4px; }
         .welcome-list li::before { content: '-'; color: var(--text); margin-left: 8px; font-size: 12px; }
-        .agent-signature {
-            display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim);
-            margin-top: 10px; padding: 6px 14px; border-radius: 20px; background: var(--bg3);
-            border: 1px solid var(--border); letter-spacing: .3px;
-        }
+        .agent-signature { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); margin-top: 10px; padding: 6px 14px; border-radius: 20px; background: var(--bg3); border: 1px solid var(--border); letter-spacing: .3px; }
         .agent-signature img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); filter: grayscale(100%); }
         .agent-signature strong { color: var(--text); font-weight: 700; }
         .suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; max-width: 640px; width: 100%; }
-        .suggestion {
-            padding: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
-            cursor: pointer; text-align: right; color: var(--text); font-size: 14px; font-family: inherit;
-            transition: border-color .15s, background .15s;
-        }
+        .suggestion { padding: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; text-align: right; color: var(--text); font-size: 14px; font-family: inherit; transition: border-color .15s, background .15s; }
         .suggestion:hover { border-color: var(--text); background: var(--hover); }
         .input-area { padding: 16px; border-top: 1px solid var(--border); background: var(--bg2); }
-        .input-form {
-            max-width: 860px; margin: 0 auto; display: flex; gap: 8px; background: var(--bg3);
-            border: 1px solid var(--border); border-radius: 12px; padding: 8px; transition: border-color .15s;
-        }
+        .input-form { max-width: 860px; margin: 0 auto; display: flex; gap: 8px; background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 8px; transition: border-color .15s; }
         .input-form:focus-within { border-color: var(--text); }
-        .input-form textarea {
-            flex: 1; background: none; border: none; color: var(--text); font-size: 15px;
-            font-family: inherit; resize: none; outline: none; padding: 8px; max-height: 200px;
-            min-height: 24px; line-height: 1.5;
-        }
-        .send-btn {
-            background: var(--accent); color: var(--accent-text); border: 1px solid var(--border);
-            border-radius: 8px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 700;
-            font-family: inherit; transition: background .15s, opacity .15s; flex-shrink: 0;
-        }
+        .input-form textarea { flex: 1; background: none; border: none; color: var(--text); font-size: 15px; font-family: inherit; resize: none; outline: none; padding: 8px; max-height: 200px; min-height: 24px; line-height: 1.5; }
+        .send-btn { background: var(--accent); color: var(--accent-text); border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 700; font-family: inherit; transition: background .15s, opacity .15s; flex-shrink: 0; }
         .send-btn:hover:not(:disabled) { background: var(--accent2); }
         .send-btn:disabled { opacity: .5; cursor: not-allowed; }
         .footer-note { text-align: center; font-size: 11px; color: var(--dim); margin-top: 8px; }
-        dialog {
-            border: 1px solid var(--border); background: var(--bg2); color: var(--text);
-            border-radius: 16px; padding: 24px; max-width: 480px; width: calc(100% - 32px); font-family: inherit;
-        }
+        dialog { border: 1px solid var(--border); background: var(--bg2); color: var(--text); border-radius: 16px; padding: 24px; max-width: 480px; width: calc(100% - 32px); font-family: inherit; }
         dialog::backdrop { background: rgba(0,0,0,.75); backdrop-filter: blur(4px); }
         dialog h2 { margin-bottom: 16px; font-size: 20px; }
         .dialog-field { margin-bottom: 16px; }
         .dialog-field label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
-        .dialog-field input, .dialog-field select {
-            width: 100%; padding: 10px 12px; background: var(--bg3); border: 1px solid var(--border);
-            color: var(--text); border-radius: 8px; font-family: inherit; font-size: 14px;
-            outline: none; direction: ltr; text-align: left;
-        }
+        .dialog-field input, .dialog-field select { width: 100%; padding: 10px 12px; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; direction: ltr; text-align: left; }
         .dialog-field input:focus, .dialog-field select:focus { border-color: var(--text); }
         .dialog-hint { font-size: 12px; color: var(--dim); margin-top: 6px; }
         .dialog-actions { display: flex; gap: 8px; justify-content: flex-start; margin-top: 20px; }
-        .btn {
-            padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border);
-            background: var(--bg3); color: var(--text); font-family: inherit; font-size: 14px; transition: background .15s;
-        }
+        .btn { padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-family: inherit; font-size: 14px; transition: background .15s; }
         .btn:hover { background: var(--hover); }
         .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
         .btn-primary:hover { background: var(--accent2); }
         .proposal-card { background: var(--bg2); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-top: 12px; }
-        .proposal-title {
-            font-weight: 700; color: var(--text); margin-bottom: 8px; padding-bottom: 6px;
-            border-bottom: 1px solid var(--border); font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-        }
-        .proposal-body {
-            color: var(--text); font-size: 13px; background: var(--bg3); border: 1px solid var(--border);
-            padding: 10px; border-radius: 8px; margin-bottom: 12px; line-height: 1.7;
-        }
+        .proposal-title { font-weight: 700; color: var(--text); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .proposal-body { color: var(--text); font-size: 13px; background: var(--bg3); border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 12px; line-height: 1.7; }
         .proposal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-approve {
-            background: var(--accent); color: var(--accent-text); border: 1px solid var(--border);
-            padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; font-family: inherit;
-        }
-        .btn-reject {
-            background: var(--bg3); color: var(--dim); border: 1px solid var(--border);
-            padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit;
-        }
-        .btn-secondary-mini {
-            background: var(--bg3); color: var(--text); border: 1px solid var(--border);
-            padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: inherit;
-        }
+        .btn-approve { background: var(--accent); color: var(--accent-text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; font-family: inherit; }
+        .btn-reject { background: var(--bg3); color: var(--dim); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; }
+        .btn-secondary-mini { background: var(--bg3); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: inherit; }
         .btn-secondary-mini:hover { background: var(--hover); }
-        .proposal-status {
-            color: var(--text); font-weight: 700; font-size: 13px; padding: 10px;
-            background: var(--bg3); border: 1px solid var(--border); border-radius: 6px;
-        }
+        .proposal-status { color: var(--text); font-weight: 700; font-size: 13px; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; }
         .entity-table-wrap { overflow-x: auto; max-height: 500px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); margin-top: 8px; }
         .entity-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; }
         .entity-table thead { background: var(--bg3); position: sticky; top: 0; z-index: 1; }
@@ -242,16 +142,13 @@
 </head>
 <body>
     <aside class="sidebar hidden" id="sidebar">
-        <div class="sidebar-header">
-            <button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button>
-        </div>
+        <div class="sidebar-header"><button class="new-chat-btn" id="newChatBtn">محادثة جديدة</button></div>
         <div class="chat-list" id="chatList"></div>
         <div class="sidebar-footer">
             <button id="settingsBtn">الإعدادات</button>
             <button id="themeBtn">الوضع الفاتح</button>
         </div>
     </aside>
-
     <main class="main">
         <header class="topbar">
             <button class="icon-btn" id="toggleSidebar" title="القائمة">القائمة</button>
@@ -263,10 +160,9 @@
                 <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
                 <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
             </form>
-            <div class="footer-note">الوكيل الذكي v16.0 - تصميم المبرمج حمدي إدلبي</div>
+            <div class="footer-note">الوكيل الذكي v17.0 - تصميم المبرمج حمدي إدلبي</div>
         </div>
     </main>
-
     <dialog id="settingsDialog">
         <h2>الإعدادات</h2>
         <div class="dialog-field">
@@ -582,7 +478,7 @@
                                     const balData = await balRes.json();
                                     if (balData.ok) {
                                         replyText = `✅ تم حساب الرصيد.`;
-                                        proposal = { proposal_type: "account_balance", title: `رصيد الحساب: ${acc.name}`, payload: { code: acc.code, name: acc.name, type: acc.type, normal: acc.normal, balance: balData.balance } };
+                                        proposal = { proposal_type: "account_balance", title: `رصيد الحساب: ${acc.name}`, payload: { id: acc.id, code: acc.code, name: acc.name, type: acc.type, normal: acc.normal, balance: balData.balance } };
                                     } else {
                                         replyText = `⚠️ تعذر حساب الرصيد: ${balData.error}`;
                                     }
@@ -612,11 +508,7 @@
                     proposal = { 
                         proposal_type: "create_account_draft", 
                         title: "تأكيد إنشاء حساب جديد", 
-                        payload: {
-                            ...aiResult,
-                            suggested_code: aiResult.suggested_code,
-                            suggested_type: aiResult.suggested_type
-                        }
+                        payload: { ...aiResult, suggested_code: aiResult.suggested_code, suggested_type: aiResult.suggested_type }
                     };
                 }
                 else {
@@ -656,27 +548,22 @@
                     <div class="proposal-body" style="direction: rtl; text-align: right;">
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير:</label>
-                            <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || today)}" 
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || today)}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                         </div>
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">2️⃣ العملة المستهدفة:</label>
-                            <select class="report-currency" disabled
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <select class="report-currency" disabled style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                                 <option value="">اختر التاريخ أولاً...</option>
                             </select>
                         </div>
                         <div class="report-status" style="font-size: 12px; color: var(--dim); margin-top: 8px;"></div>
                     </div>
                     <div class="proposal-actions">
-                        <button type="button" class="btn-approve" data-action="generate-report" disabled style="opacity:0.5; cursor:not-allowed;">
-                            عرض الأرصدة
-                        </button>
+                        <button type="button" class="btn-approve" data-action="generate-report" disabled style="opacity:0.5; cursor:not-allowed;">عرض الأرصدة</button>
                         <button type="button" class="btn-reject" data-action="cancel-report">إلغاء</button>
                     </div>
                     <div class="report-result" style="margin-top: 12px;"></div>
                 `;
-                
                 const dateInput = card.querySelector(".report-date");
                 const currencySelect = card.querySelector(".report-currency");
                 const statusEl = card.querySelector(".report-status");
@@ -686,15 +573,12 @@
                 dateInput.addEventListener("change", async () => {
                     const date = dateInput.value;
                     if (!date) return;
-                    
                     currencySelect.disabled = true;
                     currencySelect.innerHTML = '<option value="">جارٍ جلب العملات...</option>';
                     statusEl.textContent = "جارٍ جلب أسعار الصرف المتاحة...";
-                    
                     try {
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/available?date=${encodeURIComponent(date)}`);
                         const data = await res.json();
-                        
                         if (data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
                             currencySelect.innerHTML = '<option value="">-- اختر العملة --</option>';
                             for (const cur of data.rows) {
@@ -706,13 +590,8 @@
                             }
                             currencySelect.disabled = false;
                             statusEl.textContent = `✅ تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}`;
-                        } else {
-                            currencySelect.innerHTML = '<option value="">لا توجد عملات</option>';
-                            statusEl.textContent = "⚠️ لا توجد أسعار صرف متاحة لهذا التاريخ";
                         }
-                    } catch (err) {
-                        statusEl.textContent = `❌ خطأ: ${err.message}`;
-                    }
+                    } catch (err) { statusEl.textContent = `❌ خطأ: ${err.message}`; }
                 });
                 
                 currencySelect.addEventListener("change", () => {
@@ -720,10 +599,6 @@
                         generateBtn.disabled = false;
                         generateBtn.style.opacity = "1";
                         generateBtn.style.cursor = "pointer";
-                    } else {
-                        generateBtn.disabled = true;
-                        generateBtn.style.opacity = "0.5";
-                        generateBtn.style.cursor = "not-allowed";
                     }
                 });
                 
@@ -733,21 +608,16 @@
                     const date = dateInput.value;
                     const currency = currencySelect.value;
                     if (!date || !currency) return;
-                    
                     generateBtn.disabled = true;
                     generateBtn.textContent = "جارٍ الحساب...";
                     resultEl.innerHTML = '<div class="proposal-status">جارٍ جلب الأرصدة وتحويلها...</div>';
-                    
                     try {
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/balances/report?date=${encodeURIComponent(date)}&currency=${encodeURIComponent(currency)}`);
                         const data = await res.json();
-                        
                         if (!data.ok) throw new Error(data.error || "فشل جلب التقرير");
-                        
                         state.balanceDate = date;
                         state.balanceCurrency = currency;
                         saveState();
-                        
                         renderBalanceReport(resultEl, data);
                         generateBtn.textContent = "تحديث التقرير";
                         generateBtn.disabled = false;
@@ -771,35 +641,26 @@
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                     <div class="proposal-body" style="direction: rtl; text-align: right;">
-                        <p style="margin-bottom: 12px; color: var(--dim); font-size: 12px;">
-                            💡 اترك التاريخ فارغاً لعرض <strong>جميع القيود</strong> بغض النظر عن تاريخها.
-                        </p>
+                        <p style="margin-bottom: 12px; color: var(--dim); font-size: 12px;">💡 اترك التاريخ فارغاً لعرض <strong>جميع القيود</strong>.</p>
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير (اختياري):</label>
-                            <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || '')}" 
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
-                            <button type="button" class="clear-date-btn" style="margin-top:6px; padding:4px 10px; background:var(--bg3); border:1px solid var(--border); color:var(--dim); border-radius:4px; cursor:pointer; font-size:11px; font-family:inherit;">
-                                🗑️ مسح التاريخ (عرض الكل)
-                            </button>
+                            <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || '')}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <button type="button" class="clear-date-btn" style="margin-top:6px; padding:4px 10px; background:var(--bg3); border:1px solid var(--border); color:var(--dim); border-radius:4px; cursor:pointer; font-size:11px; font-family:inherit;">🗑️ مسح التاريخ (عرض الكل)</button>
                         </div>
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">2️⃣ العملة المستهدفة:</label>
-                            <select class="report-currency" disabled
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <select class="report-currency" disabled style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                                 <option value="">اختر التاريخ أولاً أو امسح التاريخ...</option>
                             </select>
                         </div>
                         <div class="report-status" style="font-size: 12px; color: var(--dim); margin-top: 8px;"></div>
                     </div>
                     <div class="proposal-actions">
-                        <button type="button" class="btn-approve" data-action="generate-entries-report" disabled style="opacity:0.5; cursor:not-allowed;">
-                            عرض القيود
-                        </button>
+                        <button type="button" class="btn-approve" data-action="generate-entries-report" disabled style="opacity:0.5; cursor:not-allowed;">عرض القيود</button>
                         <button type="button" class="btn-reject" data-action="cancel-entries-report">إلغاء</button>
                     </div>
                     <div class="report-result" style="margin-top: 12px;"></div>
                 `;
-                
                 const dateInput = card.querySelector(".report-date");
                 const currencySelect = card.querySelector(".report-currency");
                 const statusEl = card.querySelector(".report-status");
@@ -807,20 +668,14 @@
                 const resultEl = card.querySelector(".report-result");
                 const clearDateBtn = card.querySelector(".clear-date-btn");
                 
-                // 🔥 دالة جلب العملات (تعمل مع أو بدون تاريخ)
                 const loadCurrencies = async (date) => {
                     currencySelect.disabled = true;
                     currencySelect.innerHTML = '<option value="">جارٍ جلب العملات...</option>';
-                    
-                    const fetchDate = date || today; // إذا لم يكن تاريخ، استخدم اليوم لجلب الأسعار
-                    statusEl.textContent = date 
-                        ? "جارٍ جلب أسعار الصرف المتاحة..." 
-                        : "📋 سيتم عرض جميع القيود. أسعار الصرف ستُؤخذ من أحدث تاريخ متاح...";
-                    
+                    const fetchDate = date || today;
+                    statusEl.textContent = date ? "جارٍ جلب أسعار الصرف المتاحة..." : "📋 سيتم عرض جميع القيود. أسعار الصرف ستُؤخذ من أحدث تاريخ متاح...";
                     try {
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/available?date=${encodeURIComponent(fetchDate)}`);
                         const data = await res.json();
-                        
                         if (data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
                             currencySelect.innerHTML = '<option value="">-- اختر العملة --</option>';
                             for (const cur of data.rows) {
@@ -830,62 +685,35 @@
                                 currencySelect.appendChild(opt);
                             }
                             currencySelect.disabled = false;
-                            statusEl.textContent = date 
-                                ? `✅ تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}`
-                                : `✅ تم جلب ${data.rows.length} عملة. سيتم عرض جميع القيود بدون فلتر تاريخ.`;
+                            statusEl.textContent = date ? `✅ تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}` : `✅ تم جلب ${data.rows.length} عملة. سيتم عرض جميع القيود بدون فلتر تاريخ.`;
                         }
-                    } catch (err) {
-                        statusEl.textContent = `❌ خطأ: ${err.message}`;
-                    }
+                    } catch (err) { statusEl.textContent = `❌ خطأ: ${err.message}`; }
                 };
                 
-                // عند تغيير التاريخ
-                dateInput.addEventListener("change", () => {
-                    loadCurrencies(dateInput.value || null);
-                });
-                
-                // 🔥 زر مسح التاريخ
-                clearDateBtn.addEventListener("click", () => {
-                    dateInput.value = "";
-                    loadCurrencies(null);
-                });
-                
-                // عند تغيير العملة
+                dateInput.addEventListener("change", () => loadCurrencies(dateInput.value || null));
+                clearDateBtn.addEventListener("click", () => { dateInput.value = ""; loadCurrencies(null); });
                 currencySelect.addEventListener("change", () => {
                     if (currencySelect.value) {
                         generateBtn.disabled = false;
                         generateBtn.style.opacity = "1";
                         generateBtn.style.cursor = "pointer";
-                    } else {
-                        generateBtn.disabled = true;
-                        generateBtn.style.opacity = "0.5";
-                        generateBtn.style.cursor = "not-allowed";
                     }
                 });
-                
-                // تحميل العملات عند ظهور البطاقة
                 setTimeout(() => loadCurrencies(dateInput.value || null), 100);
                 
-                // زر عرض القيود
                 generateBtn.addEventListener("click", async () => {
                     const date = dateInput.value;
                     const currency = currencySelect.value;
                     if (!currency) return;
-                    
                     generateBtn.disabled = true;
                     generateBtn.textContent = "جارٍ الحساب...";
                     resultEl.innerHTML = '<div class="proposal-status">جارٍ جلب القيود...</div>';
-                    
                     try {
-                        // 🔥 بناء الرابط: التاريخ اختياري
                         let url = `${state.backendUrl.replace(/\/+$/, "")}/api/entries/report?currency=${encodeURIComponent(currency)}`;
                         if (date) url += `&date=${encodeURIComponent(date)}`;
-                        
                         const res = await fetch(url);
                         const data = await res.json();
-                        
                         if (!data.ok) throw new Error(data.error || "فشل جلب التقرير");
-                        
                         renderEntriesReport(resultEl, data);
                         generateBtn.textContent = "تحديث التقرير";
                         generateBtn.disabled = false;
@@ -899,12 +727,207 @@
                 card.querySelector('[data-action="cancel-entries-report"]').addEventListener("click", () => {
                     card.innerHTML = `<div class="proposal-status">تم إلغاء التقرير.</div>`;
                 });
-                
                 container.appendChild(card);
                 return;
             }
 
-            
+            if (proposal.proposal_type === "journal_entry_form") {
+                const p = payload;
+                const hasErrors = !p.debit_account || !p.credit_account || !p.amount || !p.currency_code;
+                
+                const searchAccounts = async (query) => {
+                    if (!query || query.length < 2) return [];
+                    try {
+                        const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?name=${encodeURIComponent(query)}`);
+                        const data = await res.json();
+                        if (data.ok && Array.isArray(data.rows)) return data.rows.slice(0, 5);
+                    } catch (err) { console.error("Error searching accounts:", err); }
+                    return [];
+                };
+                
+                const buildAccountSection = async (account, accountName, label) => {
+                    let suggestionsHtml = '';
+                    if (!account && accountName) {
+                        const suggestions = await searchAccounts(accountName);
+                        if (suggestions.length > 0) {
+                            suggestionsHtml = `
+                                <div class="suggestions-container" style="margin-top: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;">
+                                    <div style="font-size: 11px; color: var(--dim); margin-bottom: 6px;">💡 اقتراحات سريعة:</div>
+                                    ${suggestions.map(s => `
+                                        <button type="button" class="suggestion-btn" data-id="${s.id}" data-code="${s.code}" data-name="${escapeHtml(s.name)}" 
+                                            style="display: block; width: 100%; text-align: right; padding: 6px 8px; margin-bottom: 4px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; color: var(--text);">
+                                            <strong>${escapeHtml(s.code)}</strong> - ${escapeHtml(s.name)}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            `;
+                        }
+                    }
+                    return `
+                        <div>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">${label}:</label>
+                            <div class="account-display" style="padding: 8px; background: ${account ? 'var(--bg)' : 'rgba(239, 68, 68, 0.1)'}; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px;">
+                                ${account ? `<strong>${escapeHtml(account.code)}</strong> - ${escapeHtml(account.name)}` : `⚠️ لم يتم العثور على: ${escapeHtml(accountName || 'غير محدد')}`}
+                            </div>
+                            ${!account ? `
+                                <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+                                    <input type="text" class="account-search" placeholder="ابحث عن حساب..." style="flex: 1; padding: 6px 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-size: 12px; font-family: inherit;">
+                                    <button type="button" class="search-btn" style="padding: 6px 12px; background: var(--accent); color: var(--accent-text); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit;">🔍</button>
+                                </div>
+                                <div class="search-results" style="max-height: 150px; overflow-y: auto;"></div>
+                            ` : ''}
+                            ${suggestionsHtml}
+                        </div>
+                    `;
+                };
+                
+                (async () => {
+                    const debitSection = await buildAccountSection(p.debit_account, p.debit_account_name, "الحساب المدين (المستلم)");
+                    const creditSection = await buildAccountSection(p.credit_account, p.credit_account_name, "الحساب الدائن (المُدفِع)");
+                    
+                    card.innerHTML = `
+                        <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
+                        <div class="proposal-body" style="direction: rtl; text-align: right;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                ${debitSection}
+                                ${creditSection}
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                <div>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">المبلغ:</label>
+                                    <input type="number" class="entry-amount" value="${p.amount || ''}" step="0.01" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">العملة:</label>
+                                    <input type="text" class="entry-currency" value="${escapeHtml(p.currency_code || 'SYP')}" maxlength="3" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; text-transform:uppercase;">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">التاريخ:</label>
+                                    <input type="date" class="entry-date" value="${escapeHtml(p.effective_date || new Date().toISOString().slice(0, 10))}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الوصف:</label>
+                                <textarea class="entry-description" rows="2" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;">${escapeHtml(p.description || '')}</textarea>
+                            </div>
+                            ${hasErrors ? '<p style="color:var(--danger); font-size:12px; margin-top:8px;">⚠️ لا يمكن حفظ القيد: يرجى اختيار الحسابين من البحث أو الاقتراحات</p>' : ''}
+                        </div>
+                        <div class="proposal-actions">
+                            <button type="button" class="btn-approve" ${hasErrors ? 'disabled style="opacity:0.5; cursor:not-allowed"' : ''} data-action="save-entry" data-debit-id="${p.debit_account?.id || ''}" data-credit-id="${p.credit_account?.id || ''}">
+                                ${hasErrors ? 'بيانات ناقصة' : 'حفظ القيد'}
+                            </button>
+                            <button type="button" class="btn-reject" data-action="cancel-entry">إلغاء</button>
+                        </div>
+                    `;
+                    
+                    const handleAccountSelect = (btn, parentDiv) => {
+                        const id = btn.dataset.id;
+                        const code = btn.dataset.code;
+                        const name = btn.dataset.name;
+                        const display = parentDiv.querySelector(".account-display");
+                        display.innerHTML = `<strong>${escapeHtml(code)}</strong> - ${escapeHtml(name)}`;
+                        display.style.background = "var(--bg)";
+                        const searchInput = parentDiv.querySelector(".account-search");
+                        if (searchInput) searchInput.parentElement.style.display = "none";
+                        const searchResults = parentDiv.querySelector(".search-results");
+                        if (searchResults) searchResults.innerHTML = "";
+                        const suggestionsContainer = parentDiv.querySelector(".suggestions-container");
+                        if (suggestionsContainer) suggestionsContainer.style.display = "none";
+                        const saveBtn = card.querySelector('[data-action="save-entry"]');
+                        const isDebit = parentDiv.parentElement.firstElementChild === parentDiv;
+                        if (isDebit) saveBtn.dataset.debitId = id;
+                        else saveBtn.dataset.creditId = id;
+                        const debitId = saveBtn.dataset.debitId;
+                        const creditId = saveBtn.dataset.creditId;
+                        if (debitId && creditId) {
+                            saveBtn.disabled = false;
+                            saveBtn.style.opacity = "1";
+                            saveBtn.style.cursor = "pointer";
+                            saveBtn.textContent = "حفظ القيد";
+                        }
+                    };
+                    
+                    card.querySelectorAll(".suggestion-btn").forEach(btn => {
+                        btn.addEventListener("click", () => handleAccountSelect(btn, btn.parentElement));
+                    });
+                    
+                    card.querySelectorAll(".search-btn").forEach(btn => {
+                        btn.addEventListener("click", async () => {
+                            const parentDiv = btn.parentElement.parentElement;
+                            const searchInput = parentDiv.querySelector(".account-search");
+                            const searchResults = parentDiv.querySelector(".search-results");
+                            const query = searchInput.value.trim();
+                            if (query.length < 2) {
+                                searchResults.innerHTML = '<div style="font-size: 11px; color: var(--dim); padding: 6px;">اكتب حرفين على الأقل للبحث</div>';
+                                return;
+                            }
+                            searchResults.innerHTML = '<div style="font-size: 11px; color: var(--dim); padding: 6px;">جارٍ البحث...</div>';
+                            const results = await searchAccounts(query);
+                            if (results.length === 0) {
+                                searchResults.innerHTML = '<div style="font-size: 11px; color: var(--dim); padding: 6px;">لم يتم العثور على نتائج</div>';
+                            } else {
+                                searchResults.innerHTML = results.map(r => `
+                                    <button type="button" class="search-result-btn" data-id="${r.id}" data-code="${r.code}" data-name="${escapeHtml(r.name)}" 
+                                        style="display: block; width: 100%; text-align: right; padding: 6px 8px; margin-bottom: 4px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 12px; font-family: inherit; color: var(--text);">
+                                        <strong>${escapeHtml(r.code)}</strong> - ${escapeHtml(r.name)}
+                                    </button>
+                                `).join('');
+                                searchResults.querySelectorAll(".search-result-btn").forEach(resultBtn => {
+                                    resultBtn.addEventListener("click", () => handleAccountSelect(resultBtn, parentDiv));
+                                });
+                            }
+                        });
+                    });
+                    
+                    card.querySelectorAll(".account-search").forEach(input => {
+                        input.addEventListener("keypress", (e) => {
+                            if (e.key === "Enter") {
+                                e.preventDefault();
+                                input.parentElement.querySelector(".search-btn").click();
+                            }
+                        });
+                    });
+                    
+                    card.querySelector('[data-action="save-entry"]').addEventListener("click", async (e) => {
+                        const btn = e.currentTarget;
+                        btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+                        try {
+                            const entryData = {
+                                debit_account_id: parseInt(btn.dataset.debitId),
+                                credit_account_id: parseInt(btn.dataset.creditId),
+                                amount: parseFloat(card.querySelector(".entry-amount").value),
+                                currency: card.querySelector(".entry-currency").value.toUpperCase(),
+                                entry_date: card.querySelector(".entry-date").value,
+                                description: card.querySelector(".entry-description").value
+                            };
+                            const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/entries`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(entryData)
+                            });
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                            const entryId = data.data?.id || "غير متوفر";
+                            card.innerHTML = `
+                                <div class="proposal-status" style="color: var(--success);">
+                                    ✅ تم حفظ القيد بنجاح!<br>
+                                    <small style="color: var(--dim);">رقم القيد: ${entryId} | التاريخ: ${entryData.entry_date}</small>
+                                </div>
+                            `;
+                        } catch (err) {
+                            btn.disabled = false; btn.textContent = "إعادة المحاولة";
+                            alert("فشل حفظ القيد: " + err.message);
+                        }
+                    });
+                    
+                    card.querySelector('[data-action="cancel-entry"]').addEventListener("click", () => {
+                        card.innerHTML = `<div class="proposal-status">تم إلغاء القيد.</div>`;
+                    });
+                })();
+                
+                container.appendChild(card);
+                return;
+            }
 
             if (proposal.proposal_type === "create_account_draft") {
                 card.innerHTML = `
@@ -912,13 +935,11 @@
                     <div class="proposal-body" style="direction: rtl; text-align: right;">
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الاسم:</label>
-                            <input type="text" class="acc-name" value="${escapeHtml(payload.account_name || '')}" 
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <input type="text" class="acc-name" value="${escapeHtml(payload.account_name || '')}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                         </div>
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الرمز المقترح:</label>
-                            <input type="text" class="acc-code" value="${escapeHtml(payload.suggested_code || payload.account_code || '')}" 
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                            <input type="text" class="acc-code" value="${escapeHtml(payload.suggested_code || payload.account_code || '')}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                         </div>
                         <div style="margin-bottom: 10px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">النوع المقترح:</label>
@@ -932,8 +953,7 @@
                         </div>
                         <div>
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الوصف:</label>
-                            <textarea class="acc-desc" rows="2"
-                                style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;"></textarea>
+                            <textarea class="acc-desc" rows="2" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;"></textarea>
                         </div>
                     </div>
                     <div class="proposal-actions">
@@ -941,11 +961,9 @@
                         <button type="button" class="btn-reject" data-action="cancel-create">إلغاء</button>
                     </div>
                 `;
-                
                 card.querySelector('[data-action="create-account"]').addEventListener("click", async (e) => {
                     const btn = e.currentTarget;
                     btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
-                    
                     try {
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts`, {
                             method: "POST",
@@ -959,21 +977,166 @@
                                 description_ar: card.querySelector(".acc-desc").value
                             })
                         });
-                        
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-                        
                         card.innerHTML = `<div class="proposal-status" style="color: var(--success);">✅ تم إنشاء الحساب بنجاح!</div>`;
                     } catch (err) {
                         btn.disabled = false; btn.textContent = "إعادة المحاولة";
                         alert("فشل الحفظ: " + err.message);
                     }
                 });
-                
                 card.querySelector('[data-action="cancel-create"]').addEventListener("click", () => {
                     card.innerHTML = `<div class="proposal-status">تم إلغاء الإنشاء.</div>`;
                 });
+                container.appendChild(card);
+                return;
+            }
+
+            // 🔥 عرض رصيد الحساب مع جميع العملات ودفتر الأستاذ
+            if (proposal.proposal_type === "account_balance") {
+                card.innerHTML = `
+                    <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
+                    <div class="proposal-body" style="direction: rtl; text-align: right;">
+                        <p><strong>الرمز:</strong> ${escapeHtml(payload.code)}</p>
+                        <p><strong>الاسم:</strong> ${escapeHtml(payload.name)}</p>
+                        <p style="font-size: 22px; font-weight: 800; color: var(--success); margin-top: 12px;">الرصيد: ${formatNumber(payload.balance)}</p>
+                    </div>
+                    <div class="proposal-actions">
+                        <button type="button" class="btn-secondary-mini" data-action="show-all-currencies">💰 عرض بجميع العملات</button>
+                        <button type="button" class="btn-secondary-mini" data-action="show-ledger">📖 دفتر الأستاذ</button>
+                        <button type="button" class="btn-secondary-mini" data-action="edit-direct">✏️ تعديل الحساب</button>
+                    </div>
+                    <div class="balance-details" style="margin-top: 12px;"></div>
+                `;
+                const detailsEl = card.querySelector(".balance-details");
                 
+                card.querySelector('[data-action="show-all-currencies"]').addEventListener("click", async () => {
+                    detailsEl.innerHTML = '<div class="proposal-status">جارٍ جلب الأرصدة بجميع العملات...</div>';
+                    try {
+                        const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts/balance/multi?code=${encodeURIComponent(payload.code)}`);
+                        const data = await res.json();
+                        if (!data.ok) throw new Error(data.error || "فشل جلب البيانات");
+                        if (data.rows.length === 0) {
+                            detailsEl.innerHTML = '<div class="proposal-status">لا توجد أرصدة بهذا الحساب</div>';
+                            return;
+                        }
+                        detailsEl.innerHTML = `
+                            <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;">
+                                <div style="font-size: 12px; color: var(--dim); margin-bottom: 8px;">💰 الأرصدة بجميع العملات:</div>
+                                <table style="width: 100%; font-size: 13px;">
+                                    <thead><tr style="border-bottom: 1px solid var(--border);">
+                                        <th style="text-align: right; padding: 6px;">العملة</th>
+                                        <th style="text-align: left; padding: 6px;">الرصيد</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        ${data.rows.map(r => `
+                                            <tr style="border-bottom: 1px solid var(--border);">
+                                                <td style="padding: 6px;"><strong>${escapeHtml(r.currency_code)}</strong></td>
+                                                <td style="text-align: left; padding: 6px; direction: ltr;">${formatNumber(r.balance)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    } catch (err) {
+                        detailsEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);">❌ خطأ: ${escapeHtml(err.message)}</div>`;
+                    }
+                });
+                
+                card.querySelector('[data-action="show-ledger"]').addEventListener("click", async () => {
+                    detailsEl.innerHTML = `
+                        <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;">
+                            <div style="margin-bottom: 10px;">
+                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">تحويل إلى عملة:</label>
+                                <select class="ledger-currency" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
+                                    <option value="SYP">SYP - ليرة سورية</option>
+                                    <option value="USD">USD - دولار أمريكي</option>
+                                    <option value="EUR">EUR - يورو</option>
+                                    <option value="TRY">TRY - ليرة تركية</option>
+                                    <option value="CAD">CAD - دولار كندي</option>
+                                    <option value="KWD">KWD - دينار كويتي</option>
+                                    <option value="SAR">SAR - ريال سعودي</option>
+                                    <option value="AED">AED - درهم إماراتي</option>
+                                    <option value="JOD">JOD - دينار أردني</option>
+                                    <option value="GBP">GBP - جنيه إسترليني</option>
+                                    <option value="CNY">CNY - يوان صيني</option>
+                                    <option value="AUD">AUD - دولار أسترالي</option>
+                                </select>
+                            </div>
+                            <div class="ledger-content">جارٍ جلب دفتر الأستاذ...</div>
+                        </div>
+                    `;
+                    const ledgerContent = detailsEl.querySelector(".ledger-content");
+                    const currencySelect = detailsEl.querySelector(".ledger-currency");
+                    let currentPage = 0;
+                    const pageSize = 10;
+                    
+                    const loadLedger = async (page) => {
+                        const currency = currencySelect.value;
+                        ledgerContent.innerHTML = '<div style="padding: 10px; color: var(--dim);">جارٍ التحميل...</div>';
+                        try {
+                            const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts/ledger?code=${encodeURIComponent(payload.code)}&currency=${encodeURIComponent(currency)}&limit=${pageSize}&offset=${page * pageSize}`);
+                            const data = await res.json();
+                            if (!data.ok) throw new Error(data.error || "فشل جلب البيانات");
+                            if (data.rows.length === 0 && page === 0) {
+                                ledgerContent.innerHTML = '<div style="padding: 10px; color: var(--dim);">لا توجد قيود لهذا الحساب</div>';
+                                return;
+                            }
+                            const buildRow = (r) => {
+                                const amount = formatNumber(r.converted_amount);
+                                const balance = formatNumber(r.running_balance);
+                                const direction = r.is_debit ? 'مدين' : 'دائن';
+                                const color = r.is_debit ? 'var(--success)' : 'var(--danger)';
+                                return `
+                                    <tr>
+                                        <td>${escapeHtml(r.entry_date)}</td>
+                                        <td>${escapeHtml(r.description || '-')}</td>
+                                        <td>${escapeHtml(r.debit_account_code)} - ${escapeHtml(r.debit_account_name)}</td>
+                                        <td>${escapeHtml(r.credit_account_code)} - ${escapeHtml(r.credit_account_name)}</td>
+                                        <td style="text-align:left; direction:ltr;">${formatNumber(r.original_amount)} ${escapeHtml(r.original_currency)}</td>
+                                        <td style="text-align:left; direction:ltr; color:${color}; font-weight:700;">${direction}: ${amount} ${escapeHtml(currency)}</td>
+                                        <td style="text-align:left; direction:ltr; font-weight:700;">${balance} ${escapeHtml(currency)}</td>
+                                    </tr>
+                                `;
+                            };
+                            const bodyHtml = data.rows.map(buildRow).join("");
+                            ledgerContent.innerHTML = `
+                                <div class="entity-table-wrap" style="max-height: 400px;">
+                                    <table class="entity-table">
+                                        <thead><tr>
+                                            <th>التاريخ</th>
+                                            <th>الوصف</th>
+                                            <th>المدين</th>
+                                            <th>الدائن</th>
+                                            <th style="text-align:left;">المبلغ الأصلي</th>
+                                            <th style="text-align:left;">الحركة</th>
+                                            <th style="text-align:left;">الرصيد</th>
+                                        </tr></thead>
+                                        <tbody>${bodyHtml}</tbody>
+                                    </table>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 8px;">
+                                    <button type="button" class="prev-page" ${page === 0 ? 'disabled style="opacity:0.5"' : ''} style="padding: 6px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-family: inherit;">← السابق</button>
+                                    <span style="font-size: 12px; color: var(--dim);">صفحة ${page + 1}</span>
+                                    <button type="button" class="next-page" ${data.rows.length < pageSize ? 'disabled style="opacity:0.5"' : ''} style="padding: 6px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-family: inherit;">التالي →</button>
+                                </div>
+                            `;
+                            ledgerContent.querySelector(".prev-page").addEventListener("click", () => {
+                                if (currentPage > 0) { currentPage--; loadLedger(currentPage); }
+                            });
+                            ledgerContent.querySelector(".next-page").addEventListener("click", () => {
+                                if (data.rows.length === pageSize) { currentPage++; loadLedger(currentPage); }
+                            });
+                        } catch (err) {
+                            ledgerContent.innerHTML = `<div style="color: var(--danger); padding: 10px;">❌ خطأ: ${escapeHtml(err.message)}</div>`;
+                        }
+                    };
+                    await loadLedger(0);
+                    currencySelect.addEventListener("change", () => { currentPage = 0; loadLedger(0); });
+                });
+                
+                card.querySelector('[data-action="edit-direct"]').addEventListener("click", () => renderUpdateForm(container, payload));
                 container.appendChild(card);
                 return;
             }
@@ -994,23 +1157,6 @@
                 `;
                 card.querySelector('[data-action="balance"]').addEventListener("click", () => handleSend(`رصيد الحساب ${payload.code}`));
                 card.querySelector('[data-action="edit"]').addEventListener("click", () => renderUpdateForm(container, payload));
-                container.appendChild(card);
-                return;
-            }
-
-            if (proposal.proposal_type === "account_balance") {
-                card.innerHTML = `
-                    <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
-                    <div class="proposal-body" style="direction: rtl; text-align: right;">
-                        <p><strong>الرمز:</strong> ${escapeHtml(payload.code)}</p>
-                        <p><strong>الاسم:</strong> ${escapeHtml(payload.name)}</p>
-                        <p style="font-size: 22px; font-weight: 800; color: var(--success); margin-top: 12px;">الرصيد: ${formatNumber(payload.balance)}</p>
-                    </div>
-                    <div class="proposal-actions">
-                        <button type="button" class="btn-secondary-mini" data-action="edit-direct" data-id="${payload.id}">تعديل الحساب</button>
-                    </div>
-                `;
-                card.querySelector('[data-action="edit-direct"]').addEventListener("click", () => renderUpdateForm(container, payload));
                 container.appendChild(card);
                 return;
             }
@@ -1081,7 +1227,6 @@
                     const tds = cols.map(c => `<td>${escapeHtml(String(r[c.key] ?? "-"))}</td>`).join("");
                     return `<tr data-idx="${idx}">${tds}</tr>`;
                 }).join("");
-
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                     <div class="entity-table-wrap">
@@ -1106,33 +1251,23 @@
             const rows = data.rows || [];
             const targetCurrency = data.target_currency;
             const reportDate = data.report_date;
-            
             const totals = { assets: 0, liabilities: 0, equity: 0, revenue: 0, expense: 0 };
-            
             for (const row of rows) {
                 const bal = Number(row.converted_balance) || 0;
-                if (totals[row.type] !== undefined) {
-                    totals[row.type] += bal;
-                }
+                if (totals[row.type] !== undefined) totals[row.type] += bal;
             }
-            
             const buildRow = (r) => {
-                const origBal = formatNumber(r.original_balance);
-                const convBal = formatNumber(r.converted_balance);
-                const sypBal = formatNumber(r.balance_syp);
                 return `
                     <tr data-code="${escapeHtml(r.code)}">
                         <td>${escapeHtml(r.code)}</td>
                         <td>${escapeHtml(r.name)}</td>
-                        <td style="text-align:left; direction:ltr;">${escapeHtml(r.original_currency)} ${origBal}</td>
-                        <td style="text-align:left; direction:ltr;">${sypBal} SYP</td>
-                        <td style="text-align:left; direction:ltr; font-weight:700;">${convBal} ${escapeHtml(targetCurrency)}</td>
+                        <td style="text-align:left; direction:ltr;">${escapeHtml(r.original_currency)} ${formatNumber(r.original_balance)}</td>
+                        <td style="text-align:left; direction:ltr;">${formatNumber(r.balance_syp)} SYP</td>
+                        <td style="text-align:left; direction:ltr; font-weight:700;">${formatNumber(r.converted_balance)} ${escapeHtml(targetCurrency)}</td>
                     </tr>
                 `;
             };
-            
             const bodyHtml = rows.map(buildRow).join("");
-            
             container.innerHTML = `
                 <div style="margin-bottom: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;">
                     <div style="font-size: 12px; color: var(--dim); margin-bottom: 6px;">
@@ -1143,52 +1278,23 @@
                 </div>
                 <div class="entity-table-wrap" style="max-height: 500px;">
                     <table class="entity-table">
-                        <thead>
-                            <tr>
-                                <th>الرمز</th>
-                                <th>اسم الحساب</th>
-                                <th style="text-align:left;">الرصيد الأصلي</th>
-                                <th style="text-align:left;">الرصيد بـ SYP</th>
-                                <th style="text-align:left;">الرصيد بـ ${escapeHtml(targetCurrency)}</th>
-                            </tr>
-                        </thead>
+                        <thead><tr>
+                            <th>الرمز</th><th>اسم الحساب</th>
+                            <th style="text-align:left;">الرصيد الأصلي</th>
+                            <th style="text-align:left;">الرصيد بـ SYP</th>
+                            <th style="text-align:left;">الرصيد بـ ${escapeHtml(targetCurrency)}</th>
+                        </tr></thead>
                         <tbody>${bodyHtml || '<tr><td colspan="5" style="text-align:center; padding:20px;">لا توجد بيانات</td></tr>'}</tbody>
                         <tfoot style="background: var(--bg3); position: sticky; bottom: 0; font-weight: 800;">
-                            <tr>
-                                <td colspan="2" style="padding: 10px 12px;">إجمالي الأصول</td>
-                                <td></td>
-                                <td></td>
-                                <td style="text-align:left; direction:ltr; padding: 10px 12px; color: var(--success);">${formatNumber(totals.assets)} ${escapeHtml(targetCurrency)}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 12px;">إجمالي الخصوم</td>
-                                <td></td>
-                                <td></td>
-                                <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.liabilities)} ${escapeHtml(targetCurrency)}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 12px;">إجمالي حقوق الملكية</td>
-                                <td></td>
-                                <td></td>
-                                <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.equity)} ${escapeHtml(targetCurrency)}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 12px;">إجمالي الإيرادات</td>
-                                <td></td>
-                                <td></td>
-                                <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.revenue)} ${escapeHtml(targetCurrency)}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 12px;">إجمالي المصروفات</td>
-                                <td></td>
-                                <td></td>
-                                <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.expense)} ${escapeHtml(targetCurrency)}</td>
-                            </tr>
+                            <tr><td colspan="2" style="padding: 10px 12px;">إجمالي الأصول</td><td></td><td></td><td style="text-align:left; direction:ltr; padding: 10px 12px; color: var(--success);">${formatNumber(totals.assets)} ${escapeHtml(targetCurrency)}</td></tr>
+                            <tr><td colspan="2" style="padding: 10px 12px;">إجمالي الخصوم</td><td></td><td></td><td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.liabilities)} ${escapeHtml(targetCurrency)}</td></tr>
+                            <tr><td colspan="2" style="padding: 10px 12px;">إجمالي حقوق الملكية</td><td></td><td></td><td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.equity)} ${escapeHtml(targetCurrency)}</td></tr>
+                            <tr><td colspan="2" style="padding: 10px 12px;">إجمالي الإيرادات</td><td></td><td></td><td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.revenue)} ${escapeHtml(targetCurrency)}</td></tr>
+                            <tr><td colspan="2" style="padding: 10px 12px;">إجمالي المصروفات</td><td></td><td></td><td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totals.expense)} ${escapeHtml(targetCurrency)}</td></tr>
                         </tfoot>
                     </table>
                 </div>
             `;
-            
             container.querySelectorAll("tbody tr").forEach(tr => {
                 tr.addEventListener("click", () => {
                     const code = tr.dataset.code;
@@ -1197,30 +1303,19 @@
             });
         }
 
-
         function renderEntriesReport(container, data) {
             const rows = data.rows || [];
             const targetCurrency = data.target_currency;
             const reportDate = data.report_date;
             const isAllDates = reportDate === "all" || !reportDate;
-            
-            let totalOriginal = 0;
-            let totalSyp = 0;
-            let totalConverted = 0;
-            
+            let totalSyp = 0, totalConverted = 0;
             for (const row of rows) {
-                totalOriginal += Number(row.original_amount) || 0;
                 totalSyp += Number(row.amount_syp) || 0;
                 totalConverted += Number(row.converted_amount) || 0;
             }
-            
             const buildRow = (r) => {
-                const origAmount = formatNumber(r.original_amount);
-                const amountSyp = formatNumber(r.amount_syp);
-                const convertedAmount = formatNumber(r.converted_amount);
                 const rateToSyp = formatNumber(r.rate_to_syp);
                 const rateToTarget = formatNumber(r.rate_to_target);
-                
                 return `
                     <tr title="سعر التحويل إلى SYP: ${rateToSyp} | سعر التحويل إلى ${targetCurrency}: ${rateToTarget}">
                         <td>${escapeHtml(r.entry_date)}</td>
@@ -1228,19 +1323,17 @@
                         <td><strong>${escapeHtml(r.debit_account_code)}</strong><br><small>${escapeHtml(r.debit_account_name)}</small></td>
                         <td><strong>${escapeHtml(r.credit_account_code)}</strong><br><small>${escapeHtml(r.credit_account_name)}</small></td>
                         <td style="text-align:left; direction:ltr;">
-                            <strong>${origAmount}</strong> ${escapeHtml(r.original_currency)}<br>
-                            <small style="color:var(--dim);">× ${rateToSyp} = ${amountSyp} SYP</small>
+                            <strong>${formatNumber(r.original_amount)}</strong> ${escapeHtml(r.original_currency)}<br>
+                            <small style="color:var(--dim);">× ${rateToSyp} = ${formatNumber(r.amount_syp)} SYP</small>
                         </td>
                         <td style="text-align:left; direction:ltr; font-weight:700;">
-                            ${convertedAmount} ${escapeHtml(targetCurrency)}<br>
+                            ${formatNumber(r.converted_amount)} ${escapeHtml(targetCurrency)}<br>
                             <small style="color:var(--dim);">÷ ${rateToTarget}</small>
                         </td>
                     </tr>
                 `;
             };
-            
             const bodyHtml = rows.map(buildRow).join("");
-            
             container.innerHTML = `
                 <div style="margin-bottom: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;">
                     <div style="font-size: 12px; color: var(--dim); margin-bottom: 6px;">
@@ -1248,24 +1341,14 @@
                         💱 العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
                         📊 عدد القيود: <strong style="color: var(--text);">${rows.length}</strong>
                     </div>
-                    <div style="font-size: 11px; color: var(--dim);">
-                        ${isAllDates 
-                            ? '⚠️ عرض جميع القيود بدون فلتر تاريخ. أسعار الصرف لكل قيد مأخوذة من تاريخ القيد نفسه.'
-                            : `آلية التحويل: المبلغ الأصلي × سعر الصرف إلى SYP ÷ سعر الصرف إلى ${escapeHtml(targetCurrency)}`}
-                    </div>
                 </div>
                 <div class="entity-table-wrap" style="max-height: 500px;">
                     <table class="entity-table">
-                        <thead>
-                            <tr>
-                                <th>التاريخ</th>
-                                <th>الوصف</th>
-                                <th>الحساب المدين</th>
-                                <th>الحساب الدائن</th>
-                                <th style="text-align:left;">المبلغ الأصلي</th>
-                                <th style="text-align:left;">بـ ${escapeHtml(targetCurrency)}</th>
-                            </tr>
-                        </thead>
+                        <thead><tr>
+                            <th>التاريخ</th><th>الوصف</th><th>المدين</th><th>الدائن</th>
+                            <th style="text-align:left;">المبلغ الأصلي</th>
+                            <th style="text-align:left;">بـ ${escapeHtml(targetCurrency)}</th>
+                        </tr></thead>
                         <tbody>${bodyHtml || '<tr><td colspan="6" style="text-align:center; padding:20px;">لا توجد قيود</td></tr>'}</tbody>
                         ${rows.length > 0 ? `
                         <tfoot style="background: var(--bg3); position: sticky; bottom: 0; font-weight: 800;">
@@ -1274,13 +1357,11 @@
                                 <td style="text-align:left; direction:ltr; padding: 10px 12px;">${formatNumber(totalSyp)} SYP</td>
                                 <td style="text-align:left; direction:ltr; padding: 10px 12px; color: var(--success);">${formatNumber(totalConverted)} ${escapeHtml(targetCurrency)}</td>
                             </tr>
-                        </tfoot>
-                        ` : ''}
+                        </tfoot>` : ''}
                     </table>
                 </div>
             `;
         }
-                         
 
         function renderUpdateForm(container, payload) {
             container.innerHTML = "";
@@ -1318,15 +1399,15 @@
                     <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج</div>
                     <ul class="welcome-list">
                         <li>عرض الأرصدة والقيود بعملة معينة وتاريخ معين</li>
+                        <li>دفتر الأستاذ لجميع الحسابات</li>
                         <li>تسجيل القيود المحاسبية باللغة العربية</li>
-                        <li>إدارة الحسابات وإنشاء تقارير مالية</li>
                     </ul>
                     <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong></span></div>
                     <div class="suggestions" style="margin-top:28px">
                         <button class="suggestion" data-prompt="اعرض الأرصدة بالدولار">📊 الأرصدة بالدولار</button>
                         <button class="suggestion" data-prompt="اعرض القيود المحاسبية">📋 تقرير القيود</button>
                         <button class="suggestion" data-prompt="تم دفع 1000 دولار من رأس المال إلى الصندوق">💸 قيد محاسبي</button>
-                        <button class="suggestion" data-prompt="اعرض الحسابات">📋 دليل الحسابات</button>
+                        <button class="suggestion" data-prompt="رصيد الحساب 1102">💰 رصيد حساب</button>
                     </div>
                 </div>
             `;
@@ -1376,7 +1457,6 @@
             renderChatList();
             if (!state.activeChatId && state.chats.length) state.activeChatId = state.chats[0].id;
             renderMessages();
-
             $("newChatBtn").addEventListener("click", newChat);
             $("settingsBtn").addEventListener("click", openSettings);
             $("saveSettings").addEventListener("click", saveSettings);
@@ -1387,12 +1467,10 @@
             $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); handleSend(); });
             inputEl.addEventListener("input", autoResize);
             inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
-
             if (window.innerWidth > 768) sidebar.classList.remove("hidden");
             if (!state.backendUrl) setTimeout(openSettings, 400);
             inputEl.focus();
         }
-        
         init();
     </script>
 </body>
