@@ -320,14 +320,74 @@
         function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 
         // 🔥 دالة fallback محلية: إذا فشل الـ AI، حاول فهم النية برمجياً
+
+                // 🔥 دالة fallback محلية قوية: تتعرف على الأنماط الثابتة مباشرة
         function localIntentFallback(text) {
-            const t = text.trim().toLowerCase();
+            if (!text || typeof text !== "string") return null;
+            const t = text.trim();
             
-            // قائمة الحسابات (مع دعم الأخطاء الإملائية)
-            if (/(اعرض|عرض|شجرة|دليل).{0,20}(حساب|حساا|حساباا|حسابات|حسااا|حساابات)/.test(t) || 
-                /^حسابات?$/.test(t) || /^حساا+بات$/.test(t) || 
-                t.includes("الحسابات") || t.includes("الحسااابات") || t.includes("الحسبات") ||
-                t.includes("شجرة الحساب")) {
+            // 🔥 نمط 1: [تحديد]: اخترت الحساب XXX (الرمز: YYY)
+            // هذا النمط ثابت تولّده الواجهة نفسها عند النقر على حساب
+            const selectMatch = t.match(/\[تحديد\]:\s*(?:اخترت\s+)?(?:الحساب\s+)?(.+?)\s*[\(（](?:الرمز|رمز|code)[:\s]*(\d+)[\)）]/i);
+            if (selectMatch) {
+                return {
+                    intent: "select_account",
+                    account_name: selectMatch[1].trim(),
+                    account_code: selectMatch[2].trim(),
+                    missing_fields: [],
+                    _local: true
+                };
+            }
+            
+            // نمط 2: [تحديد] مع رمز فقط
+            const selectCodeOnly = t.match(/\[تحديد\]:.*?(?:الرمز|رمز|code)[:\s]*(\d+)/i);
+            if (selectCodeOnly) {
+                return {
+                    intent: "select_account",
+                    account_code: selectCodeOnly[1].trim(),
+                    missing_fields: [],
+                    _local: true
+                };
+            }
+            
+            // نمط 3: رصيد الحساب XXX
+            const balanceMatch = t.match(/^(?:ما\s+هو\s+)?رصيد\s+(?:الحساب\s+)?(\d+)/);
+            if (balanceMatch) {
+                return {
+                    intent: "get_account_balance",
+                    account_code: balanceMatch[1].trim(),
+                    missing_fields: [],
+                    _local: true
+                };
+            }
+            
+            // نمط 4: عدل/تعديل الحساب XXX
+            const updateMatch = t.match(/^(?:عدّل|عدل|تعديل)\s+(?:الحساب\s+)?(\d+)/);
+            if (updateMatch) {
+                return {
+                    intent: "update_account",
+                    account_code: updateMatch[1].trim(),
+                    missing_fields: [],
+                    _local: true
+                };
+            }
+            
+            // نمط 5: احذف/حذف الحساب XXX
+            const deleteMatch = t.match(/^(?:احذف|حذف|إحذف)\s+(?:الحساب\s+)?(\d+)/);
+            if (deleteMatch) {
+                return {
+                    intent: "delete_account",
+                    account_code: deleteMatch[1].trim(),
+                    missing_fields: [],
+                    _local: true
+                };
+            }
+            
+            // نمط 6: قائمة الحسابات (مع دعم الأخطاء الإملائية)
+            if (/(اعرض|عرض|شجرة|دليل|كل).{0,20}(حساب|حسا+|حسابا+|حسابات|حساابات)/.test(t) || 
+                /^حسابات?$/.test(t) || /^حسا+بات$/.test(t) || 
+                t.includes("الحسابات") || t.includes("الحساباا") || t.includes("الحسبات") ||
+                t.includes("شجرة الحساب") || t.includes("دليل الحساب")) {
                 return { intent: "list_accounts", missing_fields: [], _local: true };
             }
             
