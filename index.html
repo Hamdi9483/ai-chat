@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوكيل الذكي v17.2 - تصميم المبرمج حمدي إدلبي</title>
+    <title>الوكيل الذكي v17.3 - تصميم المبرمج حمدي إدلبي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -160,7 +160,7 @@
                 <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
                 <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
             </form>
-            <div class="footer-note">الوكيل الذكي v17.2 - تصميم المبرمج حمدي إدلبي</div>
+            <div class="footer-note">الوكيل الذكي v17.3 - تصميم المبرمج حمدي إدلبي</div>
         </div>
     </main>
     <dialog id="settingsDialog">
@@ -187,6 +187,62 @@
         const AGENT_IMAGE = "assets/me.jpeg";
         const USER_IMAGE = "assets/user.png";
         const DEFAULT_MODEL = "openrouter/free";
+        
+        // 🔥 قائمة العملات الكاملة (23 عملة)
+        const CURRENCIES = [
+            { code: "SYP", name: "ليرة سورية" },
+            { code: "USD", name: "دولار أمريكي" },
+            { code: "EUR", name: "يورو" },
+            { code: "GBP", name: "جنيه إسترليني" },
+            { code: "TRY", name: "ليرة تركية" },
+            { code: "SAR", name: "ريال سعودي" },
+            { code: "AED", name: "درهم إماراتي" },
+            { code: "JOD", name: "دينار أردني" },
+            { code: "KWD", name: "دينار كويتي" },
+            { code: "QAR", name: "ريال قطري" },
+            { code: "BHD", name: "دينار بحريني" },
+            { code: "OMR", name: "ريال عماني" },
+            { code: "EGP", name: "جنيه مصري" },
+            { code: "LBP", name: "ليرة لبنانية" },
+            { code: "IQD", name: "دينار عراقي" },
+            { code: "CAD", name: "دولار كندي" },
+            { code: "AUD", name: "دولار أسترالي" },
+            { code: "CNY", name: "يوان صيني" },
+            { code: "JPY", name: "ين ياباني" },
+            { code: "SGD", name: "دولار سنغافوري" },
+            { code: "CHF", name: "فرنك سويسري" },
+            { code: "SEK", name: "كرونة سويدية" },
+            { code: "RUB", name: "روبل روسي" }
+        ];
+        
+        // 🔥 قاموس التخمين الذكي للحسابات من الكلمات المفتاحية
+        const ACCOUNT_KEYWORDS = {
+            // حسابات مدينة (أصول)
+            "الصندوق": "الصندوق الرئيسي",
+            "الكاش": "الصندوق الرئيسي",
+            "النقد": "الصندوق الرئيسي",
+            "البنك": "البنوك والحسابات الجارية",
+            "البنوك": "البنوك والحسابات الجارية",
+            "الذمم": "الذمم المدينة",
+            "العميل": "الذمم المدينة",
+            "الزبون": "الذمم المدينة",
+            "المخزون": "المخزون",
+            "البضاعة": "مخزون البضاعة الجاهزة",
+            // حسابات دائنة (خصوم)
+            "المورد": "الذمم الدائنة",
+            "الموردين": "الذمم الدائنة",
+            // حقوق الملكية
+            "رأس المال": "رأس المال",
+            "صاحب العمل": "رأس المال",
+            "صاحب الشركة": "رأس المال",
+            "المالك": "رأس المال",
+            "المؤسس": "رأس المال",
+            // إيرادات ومصروفات
+            "المبيعات": "المبيعات",
+            "البيع": "المبيعات",
+            "المشتريات": "المشتريات",
+            "الشراء": "المشتريات"
+        };
 
         const state = {
             backendUrl: localStorage.getItem("or_backend_url") || BACKEND_URL,
@@ -319,12 +375,58 @@
 
         function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 
-        // 🔥 دالة fallback محلية قوية: تتعرف على الأنماط الثابتة مباشرة بدون AI
+        // 🔥 دالة التخمين الذكي للحسابات من النص
+        function guessAccountFromText(text) {
+            if (!text) return null;
+            const t = text.toLowerCase();
+            for (const [keyword, accountName] of Object.entries(ACCOUNT_KEYWORDS)) {
+                if (t.includes(keyword.toLowerCase())) {
+                    return accountName;
+                }
+            }
+            return null;
+        }
+
+        // 🔥 دالة استخراج العملة من النص
+        function guessCurrencyFromText(text) {
+            if (!text) return null;
+            const t = text.toLowerCase();
+            const currencyPatterns = [
+                { pattern: /دولار\s*(أمريكي|امريكي|america)/i, code: "USD" },
+                { pattern: /دولار\s*(كندي|كندا)/i, code: "CAD" },
+                { pattern: /دولار\s*(سنغافوري|سنغافورا)/i, code: "SGD" },
+                { pattern: /دولار\s*(أسترالي|استرالي)/i, code: "AUD" },
+                { pattern: /\bUSD\b/i, code: "USD" },
+                { pattern: /\bEUR\b/i, code: "EUR" },
+                { pattern: /يورو/i, code: "EUR" },
+                { pattern: /\bGBP\b/i, code: "GBP" },
+                { pattern: /جنيه\s*(إسترليني|استرليني)/i, code: "GBP" },
+                { pattern: /\bTRY\b/i, code: "TRY" },
+                { pattern: /ليرة\s*تركية/i, code: "TRY" },
+                { pattern: /\bSYP\b/i, code: "SYP" },
+                { pattern: /ليرة\s*(سورية|سوري)/i, code: "SYP" },
+                { pattern: /\bSAR\b/i, code: "SAR" },
+                { pattern: /ريال\s*سعودي/i, code: "SAR" },
+                { pattern: /\bAED\b/i, code: "AED" },
+                { pattern: /درهم\s*(إماراتي|اماراتي)/i, code: "AED" },
+                { pattern: /\bKWD\b/i, code: "KWD" },
+                { pattern: /دينار\s*كويتي/i, code: "KWD" },
+                { pattern: /\bJOD\b/i, code: "JOD" },
+                { pattern: /دينار\s*(أردني|اردني)/i, code: "JOD" },
+                { pattern: /\bCNY\b/i, code: "CNY" },
+                { pattern: /يوان/i, code: "CNY" },
+                { pattern: /\bSGD\b/i, code: "SGD" }
+            ];
+            for (const { pattern, code } of currencyPatterns) {
+                if (pattern.test(t)) return code;
+            }
+            return null;
+        }
+
         function localIntentFallback(text) {
             if (!text || typeof text !== "string") return null;
             const t = text.trim();
             
-            // نمط 1: [تحديد]: اخترت الحساب XXX (الرمز: YYY)
             const selectMatch = t.match(/\[تحديد\]:\s*(?:اخترت\s+)?(?:الحساب\s+)?(.+?)\s*[\(（](?:الرمز|رمز|code)[:\s]*(\d+)[\)）]/i);
             if (selectMatch) {
                 return {
@@ -336,7 +438,6 @@
                 };
             }
             
-            // نمط 2: [تحديد] مع رمز فقط
             const selectCodeOnly = t.match(/\[تحديد\]:.*?(?:الرمز|رمز|code)[:\s]*(\d+)/i);
             if (selectCodeOnly) {
                 return {
@@ -347,7 +448,6 @@
                 };
             }
             
-            // نمط 3: رصيد الحساب XXX
             const balanceMatch = t.match(/^(?:ما\s+هو\s+)?رصيد\s+(?:الحساب\s+)?(\d+)/);
             if (balanceMatch) {
                 return {
@@ -358,7 +458,6 @@
                 };
             }
             
-            // نمط 4: عدل/تعديل الحساب XXX
             const updateMatch = t.match(/^(?:عدّل|عدل|تعديل)\s+(?:الحساب\s+)?(\d+)/);
             if (updateMatch) {
                 return {
@@ -369,7 +468,6 @@
                 };
             }
             
-            // نمط 5: احذف/حذف الحساب XXX
             const deleteMatch = t.match(/^(?:احذف|حذف|إحذف)\s+(?:الحساب\s+)?(\d+)/);
             if (deleteMatch) {
                 return {
@@ -380,7 +478,6 @@
                 };
             }
             
-            // نمط 6: قائمة الحسابات (مع دعم الأخطاء الإملائية)
             if (/(اعرض|عرض|شجرة|دليل|كل).{0,20}(حساب|حسا+|حسابا+|حسابات|حساابات)/.test(t) || 
                 /^حسابات?$/.test(t) || /^حسا+بات$/.test(t) || 
                 t.includes("الحسابات") || t.includes("الحساباا") || t.includes("الحسبات") ||
@@ -414,7 +511,6 @@
             scrollToBottom();
 
             try {
-                // 🔥 Fallback 0: التحقق من الأنماط الثابتة أولاً (سريع جداً، بدون AI)
                 const localResult = localIntentFallback(text);
                 let aiResult = null;
                 
@@ -439,6 +535,45 @@
                             aiResult = fallback;
                         } else {
                             throw new Error(data.error || `HTTP ${res.status}`);
+                        }
+                    }
+                }
+                
+                // 🔥 تحسين: إذا كان القيد ولم يُستخرج حساب، حاول التخمين من النص
+                if (aiResult.intent === "journal_entry") {
+                    if (!aiResult.debit_account_name) {
+                        const guessed = guessAccountFromText(text);
+                        if (guessed) {
+                            aiResult.debit_account_name = guessed;
+                            console.log("🎯 Guessed debit account:", guessed);
+                        }
+                    }
+                    if (!aiResult.credit_account_name) {
+                        // إذا وجدنا حساب مدين، حاول تخمين الدائن من الكلمات المتبقية
+                        const t = text.toLowerCase();
+                        // إذا كان النص يحتوي على "من" أو "دفع" أو "سحب"، فالحساب بعد هذه الكلمات هو الدائن
+                        const fromMatch = t.match(/(?:من|دفع|سحب|إلى)\s+([^\s,،.]+)/);
+                        if (fromMatch) {
+                            const guessed = guessAccountFromText(fromMatch[1]);
+                            if (guessed && guessed !== aiResult.debit_account_name) {
+                                aiResult.credit_account_name = guessed;
+                                console.log("🎯 Guessed credit account:", guessed);
+                            }
+                        }
+                        // إذا لم يُعثر على دائن، جرب التخمين العام
+                        if (!aiResult.credit_account_name) {
+                            const guessed = guessAccountFromText(text);
+                            if (guessed && guessed !== aiResult.debit_account_name) {
+                                aiResult.credit_account_name = guessed;
+                            }
+                        }
+                    }
+                    // 🔥 تخمين العملة إذا لم تُستخرج
+                    if (!aiResult.currency_code) {
+                        const guessedCurrency = guessCurrencyFromText(text);
+                        if (guessedCurrency) {
+                            aiResult.currency_code = guessedCurrency;
+                            console.log("💱 Guessed currency:", guessedCurrency);
                         }
                     }
                 }
@@ -826,6 +961,11 @@
                 const p = payload;
                 const hasErrors = !p.debit_account || !p.credit_account || !p.amount || !p.currency_code;
                 
+                // 🔥 بناء قائمة العملات المنسدلة
+                const currencyOptions = CURRENCIES.map(c => 
+                    `<option value="${c.code}" ${c.code === (p.currency_code || 'SYP') ? 'selected' : ''}>${c.code} - ${c.name}</option>`
+                ).join('');
+                
                 const searchAccounts = async (query) => {
                     if (!query || query.length < 2) return [];
                     try {
@@ -890,7 +1030,9 @@
                                 </div>
                                 <div>
                                     <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">العملة:</label>
-                                    <input type="text" class="entry-currency" value="${escapeHtml(p.currency_code || 'SYP')}" maxlength="3" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; text-transform:uppercase;">
+                                    <select class="entry-currency" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
+                                        ${currencyOptions}
+                                    </select>
                                 </div>
                                 <div>
                                     <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">التاريخ:</label>
@@ -987,7 +1129,7 @@
                                 debit_account_id: parseInt(btn.dataset.debitId),
                                 credit_account_id: parseInt(btn.dataset.creditId),
                                 amount: parseFloat(card.querySelector(".entry-amount").value),
-                                currency: card.querySelector(".entry-currency").value.toUpperCase(),
+                                currency: card.querySelector(".entry-currency").value,
                                 entry_date: card.querySelector(".entry-date").value,
                                 description: card.querySelector(".entry-description").value
                             };
@@ -1140,18 +1282,7 @@
                             <div style="margin-bottom: 10px;">
                                 <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">تحويل إلى عملة:</label>
                                 <select class="ledger-currency" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
-                                    <option value="SYP">SYP - ليرة سورية</option>
-                                    <option value="USD">USD - دولار أمريكي</option>
-                                    <option value="EUR">EUR - يورو</option>
-                                    <option value="TRY">TRY - ليرة تركية</option>
-                                    <option value="CAD">CAD - دولار كندي</option>
-                                    <option value="KWD">KWD - دينار كويتي</option>
-                                    <option value="SAR">SAR - ريال سعودي</option>
-                                    <option value="AED">AED - درهم إماراتي</option>
-                                    <option value="JOD">JOD - دينار أردني</option>
-                                    <option value="GBP">GBP - جنيه إسترليني</option>
-                                    <option value="CNY">CNY - يوان صيني</option>
-                                    <option value="AUD">AUD - دولار أسترالي</option>
+                                    ${CURRENCIES.map(c => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('')}
                                 </select>
                             </div>
                             <div class="ledger-content">جارٍ جلب دفتر الأستاذ...</div>
@@ -1493,7 +1624,7 @@
                     <div class="suggestions" style="margin-top:28px">
                         <button class="suggestion" data-prompt="اعرض الأرصدة بالدولار">📊 الأرصدة بالدولار</button>
                         <button class="suggestion" data-prompt="اعرض القيود المحاسبية">📋 تقرير القيود</button>
-                        <button class="suggestion" data-prompt="تم دفع 1000 دولار من رأس المال إلى الصندوق">💸 قيد محاسبي</button>
+                        <button class="suggestion" data-prompt="صاحب العمل دفع 200 دولار سنغافوري للصندوق">💸 قيد محاسبي</button>
                         <button class="suggestion" data-prompt="رصيد الحساب 1102">💰 رصيد حساب</button>
                     </div>
                 </div>
