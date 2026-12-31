@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوكيل الذكي v17.5 - تصميم المبرمج حمدي إدلبي</title>
+    <title>الوكيل الذكي - تصميم المبرمج حمدي إدلبي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -20,6 +20,7 @@
             --user: #262626; --user-text: #ffffff; --bot: #141414;
             --danger: #a3a3a3; --shadow: 0 4px 24px rgba(0,0,0,.6);
             --success: #4ade80;
+            --warning: #fbbf24;
         }
         body.light {
             --bg: #f4f4f4; --bg2: #ffffff; --bg3: #eaeaea; --hover: #dcdcdc;
@@ -28,6 +29,7 @@
             --user: #1a1a1a; --user-text: #ffffff; --bot: #ffffff;
             --danger: #404040; --shadow: 0 4px 24px rgba(0,0,0,.08);
             --success: #16a34a;
+            --warning: #d97706;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; }
@@ -167,7 +169,6 @@
         }
         .account-selected-display .clear-btn:hover { background: rgba(163, 163, 163, 0.1); }
         
-        /* 🔥 تنسيقات جديدة للاقتراحات الذكية */
         .smart-suggestions {
             margin-top: 8px; padding: 8px; background: var(--bg3); border: 1px solid var(--border);
             border-radius: 6px;
@@ -183,13 +184,68 @@
         }
         .smart-suggestion-item:last-child { margin-bottom: 0; }
         .smart-suggestion-item:hover { background: var(--hover); border-color: var(--accent); }
-        .smart-suggestion-item .sugg-code {
-            font-weight: 700; color: var(--success); font-size: 11px;
-            background: var(--bg3); padding: 2px 6px; border-radius: 3px;
-        }
         .smart-suggestion-item .sugg-name { flex: 1; font-size: 12px; color: var(--text); }
         .smart-suggestion-item .sugg-confidence {
             font-size: 10px; color: var(--dim); font-style: italic;
+        }
+        
+        /* 🔥 تنسيقات جديدة لمحدد السعر */
+        .rate-selector {
+            margin-top: 8px; padding: 10px; background: var(--bg);
+            border: 1px solid var(--border); border-radius: 6px;
+        }
+        .rate-selector-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px;
+        }
+        .rate-selector-title {
+            font-size: 12px; color: var(--dim); font-weight: 700;
+        }
+        .rate-selector-badge {
+            font-size: 10px; padding: 2px 8px; border-radius: 10px;
+            background: var(--warning); color: #000; font-weight: 700;
+        }
+        .rate-list {
+            max-height: 200px; overflow-y: auto;
+            border: 1px solid var(--border); border-radius: 4px;
+        }
+        .rate-item {
+            padding: 8px 10px; cursor: pointer; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            transition: background .1s;
+        }
+        .rate-item:last-child { border-bottom: none; }
+        .rate-item:hover { background: var(--hover); }
+        .rate-item.selected {
+            background: rgba(74, 222, 128, 0.1);
+            border-right: 3px solid var(--success);
+        }
+        .rate-item.closing-rate {
+            background: rgba(251, 191, 36, 0.05);
+        }
+        .rate-time {
+            font-weight: 700; color: var(--accent); font-size: 12px;
+            min-width: 50px;
+        }
+        .rate-sell {
+            flex: 1; font-size: 13px; color: var(--text);
+            direction: ltr; text-align: right;
+        }
+        .rate-buy {
+            font-size: 11px; color: var(--dim);
+            direction: ltr; text-align: right;
+        }
+        .rate-tag {
+            font-size: 9px; padding: 2px 6px; border-radius: 3px;
+            background: var(--warning); color: #000; font-weight: 700;
+        }
+        .rate-empty {
+            padding: 16px; text-align: center; color: var(--dim); font-size: 12px;
+        }
+        .rate-info {
+            margin-top: 8px; padding: 8px; background: var(--bg3);
+            border-radius: 4px; font-size: 11px; color: var(--dim);
+            display: flex; align-items: center; gap: 6px;
         }
         
         ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -225,7 +281,7 @@
                 <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
                 <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
             </form>
-            <div class="footer-note">الوكيل الذكي v17.5 - تصميم المبرمج حمدي إدلبي</div>
+            <div class="footer-note">الوكيل الذكي v18.0 - تصميم المبرمج حمدي إدلبي</div>
         </div>
     </main>
     <dialog id="settingsDialog">
@@ -268,54 +324,34 @@
             { code: "RUB", name: "روبل روسي" }
         ];
         
-        // 🔥 قاموس متقدم لفهم السياق المحاسبي
         const CONTEXT_PATTERNS = {
-            // أنماط الدفع النقدي
             "دفعة نقدية": { debit: "الصندوق الرئيسي", credit: null, confidence: 0.9 },
             "دفع نقدا": { debit: "الصندوق الرئيسي", credit: null, confidence: 0.9 },
             "دفع نقدي": { debit: "الصندوق الرئيسي", credit: null, confidence: 0.9 },
             "نقدا": { debit: "الصندوق الرئيسي", credit: null, confidence: 0.7 },
-            
-            // أنماط التحويل البنكي
             "تحويل بنكي": { debit: "البنوك والحسابات الجارية", credit: null, confidence: 0.9 },
             "من البنك": { debit: null, credit: "البنوك والحسابات الجارية", confidence: 0.8 },
             "إلى البنك": { debit: "البنوك والحسابات الجارية", credit: null, confidence: 0.8 },
-            
-            // أنماط تسديد الذمم
             "تسديد ذمم": { debit: "الذمم الدائنة", credit: null, confidence: 0.95 },
             "سداد ذمم": { debit: "الذمم الدائنة", credit: null, confidence: 0.95 },
             "دفع ذمم": { debit: "الذمم الدائنة", credit: null, confidence: 0.9 },
             "تسديد ديون": { debit: "الذمم الدائنة", credit: null, confidence: 0.9 },
-            
-            // أنماط القبض
             "قبض من عميل": { debit: null, credit: "الذمم المدينة", confidence: 0.9 },
             "تحصيل ذمم": { debit: null, credit: "الذمم المدينة", confidence: 0.9 },
             "استلام من عميل": { debit: null, credit: "الذمم المدينة", confidence: 0.85 },
-            
-            // أنماط المشتريات
             "شراء بضاعة": { debit: "المشتريات", credit: null, confidence: 0.9 },
             "شراء مخزون": { debit: "مخزون البضاعة الجاهزة", credit: null, confidence: 0.9 },
             "شراء أصول": { debit: "الأصول الثابتة", credit: null, confidence: 0.85 },
-            
-            // أنماط المبيعات
             "بيع بضاعة": { debit: null, credit: "المبيعات", confidence: 0.9 },
             "بيع مخزون": { debit: null, credit: "المبيعات", confidence: 0.9 },
-            
-            // أنماط رأس المال
             "إيداع رأس مال": { debit: null, credit: "رأس المال", confidence: 0.95 },
             "من صاحب العمل": { debit: null, credit: "رأس المال", confidence: 0.9 },
             "من المالك": { debit: null, credit: "رأس المال", confidence: 0.9 },
             "صاحب العمل دفع": { debit: null, credit: "رأس المال", confidence: 0.95 },
-            
-            // أنماط المصروفات
             "دفع إيجار": { debit: "مصروفات الإيجار", credit: null, confidence: 0.9 },
-            "دفع رواتب": { debit: "مصروفات الرواتب", credit: null, confidence: 0.9 },
-            "دفع كهرباء": { debit: "مصروفات الكهرباء", credit: null, confidence: 0.9 },
-            "دفع ماء": { debit: "مصروفات المياه", credit: null, confidence: 0.9 },
-            "دفع هاتف": { debit: "مصروفات الاتصالات", credit: null, confidence: 0.9 }
+            "دفع رواتب": { debit: "مصروفات الرواتب", credit: null, confidence: 0.9 }
         };
         
-        // 🔥 قاموس الكلمات المفتاحية البسيطة
         const ACCOUNT_KEYWORDS = {
             "الصندوق": "الصندوق الرئيسي", "الكاش": "الصندوق الرئيسي", "النقد": "الصندوق الرئيسي",
             "البنك": "البنوك والحسابات الجارية", "البنوك": "البنوك والحسابات الجارية",
@@ -474,77 +510,66 @@
             return [];
         }
 
-        // 🔥 دالة متقدمة لتحليل السياق واستنتاج الحسابات
+        // 🔥 دالة جديدة: جلب أسعار عملة معينة في تاريخ معين
+        async function fetchDailyRates(currency, date) {
+            if (!currency || !date) return null;
+            if (currency.toUpperCase() === 'SYP') {
+                // الليرة السورية = 1 دائماً
+                return {
+                    ok: true,
+                    currency: 'SYP',
+                    date: date,
+                    rows: [{ id: null, currency_code: 'SYP', sell_price: 1, buy_price: 1, rate_date: date, rate_hm: '00:00' }],
+                    closing_rate: { id: null, currency_code: 'SYP', sell_price: 1, buy_price: 1, rate_date: date, rate_hm: '00:00' }
+                };
+            }
+            try {
+                const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/daily-rates?currency=${encodeURIComponent(currency)}&date=${encodeURIComponent(date)}`);
+                const data = await res.json();
+                return data.ok ? data : null;
+            } catch (err) {
+                console.error("Error fetching daily rates:", err);
+                return null;
+            }
+        }
+
         function analyzeContext(text) {
             const t = text.toLowerCase();
             const suggestions = { debit: [], credit: [] };
             
-            // تحليل الأنماط السياقية
             for (const [pattern, mapping] of Object.entries(CONTEXT_PATTERNS)) {
                 if (t.includes(pattern.toLowerCase())) {
                     if (mapping.debit) {
-                        suggestions.debit.push({
-                            name: mapping.debit,
-                            confidence: mapping.confidence,
-                            reason: `نمط: "${pattern}"`
-                        });
+                        suggestions.debit.push({ name: mapping.debit, confidence: mapping.confidence, reason: `نمط: "${pattern}"` });
                     }
                     if (mapping.credit) {
-                        suggestions.credit.push({
-                            name: mapping.credit,
-                            confidence: mapping.confidence,
-                            reason: `نمط: "${pattern}"`
-                        });
+                        suggestions.credit.push({ name: mapping.credit, confidence: mapping.confidence, reason: `نمط: "${pattern}"` });
                     }
                 }
             }
             
-            // تحليل الكلمات المفتاحية البسيطة
             for (const [keyword, accountName] of Object.entries(ACCOUNT_KEYWORDS)) {
                 if (t.includes(keyword.toLowerCase())) {
-                    // تحديد ما إذا كان مدين أو دائن بناءً على السياق
                     const beforeKeyword = t.substring(0, t.indexOf(keyword.toLowerCase()));
                     const afterKeyword = t.substring(t.indexOf(keyword.toLowerCase()) + keyword.length);
                     
-                    // إذا كان قبل الكلمة "من" أو "إلى" أو "دفع" → دائن
                     if (/(من|إلى|دفع|سحب|تحويل\s+من)/.test(beforeKeyword)) {
-                        suggestions.credit.push({
-                            name: accountName,
-                            confidence: 0.8,
-                            reason: `كلمة مفتاحية: "${keyword}"`
-                        });
+                        suggestions.credit.push({ name: accountName, confidence: 0.8, reason: `كلمة مفتاحية: "${keyword}"` });
                     }
-                    // إذا كان بعد الكلمة "إلى" أو "في" أو "استلم" → مدين
                     else if (/(إلى|في|استلم|إيداع|تحويل\s+إلى)/.test(afterKeyword)) {
-                        suggestions.debit.push({
-                            name: accountName,
-                            confidence: 0.8,
-                            reason: `كلمة مفتاحية: "${keyword}"`
-                        });
+                        suggestions.debit.push({ name: accountName, confidence: 0.8, reason: `كلمة مفتاحية: "${keyword}"` });
                     }
-                    // إذا لم يكن واضحاً، أضف لكلا الجانبين
                     else {
-                        suggestions.debit.push({
-                            name: accountName,
-                            confidence: 0.6,
-                            reason: `كلمة مفتاحية: "${keyword}"`
-                        });
-                        suggestions.credit.push({
-                            name: accountName,
-                            confidence: 0.6,
-                            reason: `كلمة مفتاحية: "${keyword}"`
-                        });
+                        suggestions.debit.push({ name: accountName, confidence: 0.6, reason: `كلمة مفتاحية: "${keyword}"` });
+                        suggestions.credit.push({ name: accountName, confidence: 0.6, reason: `كلمة مفتاحية: "${keyword}"` });
                     }
                 }
             }
             
-            // إزالة التكرارات واختيار الأعلى ثقة
             const uniqueDebit = Array.from(new Map(suggestions.debit.map(s => [s.name, s])).values())
-                .sort((a, b) => b.confidence - a.confidence)
-                .slice(0, 3);
+                .sort((a, b) => b.confidence - a.confidence).slice(0, 3);
             const uniqueCredit = Array.from(new Map(suggestions.credit.map(s => [s.name, s])).values())
-                .sort((a, b) => b.confidence - a.confidence)
-                .slice(0, 3);
+                .sort((a, b) => b.confidence - a.confidence).slice(0, 3);
             
             return { debit: uniqueDebit, credit: uniqueCredit };
         }
@@ -648,11 +673,9 @@
                     }
                 }
                 
-                // 🔥 تحليل السياق المتقدم
                 if (aiResult.intent === "journal_entry") {
                     const contextAnalysis = analyzeContext(text);
                     
-                    // إذا لم يستخرج الذكاء الاصطناعي حسابات، استخدم التحليل السياقي
                     if (!aiResult.debit_account_name && contextAnalysis.debit.length > 0) {
                         aiResult.debit_account_name = contextAnalysis.debit[0].name;
                         aiResult._debit_suggestions = contextAnalysis.debit;
@@ -662,13 +685,11 @@
                         aiResult._credit_suggestions = contextAnalysis.credit;
                     }
                     
-                    // إذا لم يستخرج العملة، حاول التخمين
                     if (!aiResult.currency_code) {
                         const guessedCurrency = guessCurrencyFromText(text);
                         if (guessedCurrency) aiResult.currency_code = guessedCurrency;
                     }
                     
-                    // حفظ التحليل السياقي للاستخدام في الواجهة
                     aiResult._contextAnalysis = contextAnalysis;
                 }
                 
@@ -701,7 +722,6 @@
                     replyText = `📝 جارٍ تجهيز مسودة القيد...`;
                     let debitAccount = null, creditAccount = null;
                     
-                    // محاولة العثور على الحسابات من قاعدة البيانات
                     if (aiResult.debit_account_name) {
                         const debitRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?name=${encodeURIComponent(aiResult.debit_account_name)}`);
                         const debitData = await debitRes.json();
@@ -721,8 +741,7 @@
                             amount: aiResult.amount, currency_code: aiResult.currency_code || "SYP",
                             effective_date: aiResult.effective_date || new Date().toISOString().slice(0, 10),
                             description: aiResult.notes || text, missing_fields: aiResult.missing_fields || [],
-                            _contextAnalysis: aiResult._contextAnalysis, // 🔥 تمرير التحليل السياقي
-                            _original_text: text // 🔥 حفظ النص الأصلي
+                            _contextAnalysis: aiResult._contextAnalysis, _original_text: text
                         }
                     };
                 }
@@ -792,7 +811,6 @@
             }
         }
 
-        // 🔥 دالة محسّنة: بناء محدد الحسابات الذكي مع اقتراحات سياقية
         function createAccountPicker(label, initialAccount, initialName, onSelect, smartSuggestions = []) {
             const wrapper = document.createElement("div");
             wrapper.className = "account-picker-wrapper";
@@ -823,14 +841,11 @@
             
             wrapper.appendChild(inputWrapper);
             
-            // 🔥 إضافة الاقتراحات الذكية تحت حقل الإدخال
             if (smartSuggestions && smartSuggestions.length > 0) {
                 const suggestionsEl = document.createElement("div");
                 suggestionsEl.className = "smart-suggestions";
                 suggestionsEl.innerHTML = `
-                    <div class="smart-suggestions-title">
-                        💡 اقتراحات ذكية بناءً على سياق النص:
-                    </div>
+                    <div class="smart-suggestions-title">💡 اقتراحات ذكية بناءً على سياق النص:</div>
                     ${smartSuggestions.map(sugg => `
                         <div class="smart-suggestion-item" data-account-name="${escapeHtml(sugg.name)}">
                             <span class="sugg-name">${escapeHtml(sugg.name)}</span>
@@ -840,11 +855,9 @@
                 `;
                 wrapper.appendChild(suggestionsEl);
                 
-                // ربط النقر على الاقتراحات
                 suggestionsEl.querySelectorAll(".smart-suggestion-item").forEach(item => {
                     item.addEventListener("click", async () => {
                         const accountName = item.dataset.accountName;
-                        // البحث عن الحساب في قاعدة البيانات
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts?name=${encodeURIComponent(accountName)}`);
                         const data = await res.json();
                         if (data.ok && Array.isArray(data.rows) && data.rows.length > 0) {
@@ -852,7 +865,7 @@
                             currentAccount = account;
                             updateDisplay();
                             onSelect(currentAccount);
-                            suggestionsEl.style.display = "none"; // إخفاء الاقتراحات بعد الاختيار
+                            suggestionsEl.style.display = "none";
                         }
                     });
                 });
@@ -960,6 +973,86 @@
             });
             
             updateDisplay();
+            return wrapper;
+        }
+
+        // 🔥 دالة جديدة: بناء محدد السعر مع قائمة أسعار اليوم
+        function createRateSelector(currency, date, onSelect) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "rate-selector";
+            
+            let selectedRate = null;
+            let dailyRatesData = null;
+            
+            const renderContent = async () => {
+                wrapper.innerHTML = `
+                    <div class="rate-selector-header">
+                        <span class="rate-selector-title">💱 سعر التحويل إلى SYP:</span>
+                        <span class="rate-selector-badge" id="rate-badge">جارٍ التحميل...</span>
+                    </div>
+                    <div class="rate-list" id="rate-list">
+                        <div class="rate-empty">جارٍ جلب أسعار ${escapeHtml(currency)} ليوم ${escapeHtml(date)}...</div>
+                    </div>
+                    <div class="rate-info">
+                        💡 <span>السعر الأصفر = سعر الإغلاق (الافتراضي). يمكنك اختيار سعر آخر من القائمة.</span>
+                    </div>
+                `;
+                
+                dailyRatesData = await fetchDailyRates(currency, date);
+                const rateList = wrapper.querySelector("#rate-list");
+                const rateBadge = wrapper.querySelector("#rate-badge");
+                
+                if (!dailyRatesData || !dailyRatesData.rows || dailyRatesData.rows.length === 0) {
+                    rateList.innerHTML = `<div class="rate-empty">⚠️ لا توجد أسعار متاحة لهذه العملة في هذا التاريخ</div>`;
+                    rateBadge.textContent = "غير متاح";
+                    rateBadge.style.background = "var(--danger)";
+                    rateBadge.style.color = "#fff";
+                    onSelect(null);
+                    return;
+                }
+                
+                // تحديد السعر الافتراضي (الإغلاق = أول نتيجة)
+                const closingRate = dailyRatesData.closing_rate || dailyRatesData.rows[0];
+                selectedRate = closingRate;
+                
+                rateBadge.textContent = `سعر الإغلاق: ${formatNumber(closingRate.sell_price)}`;
+                rateBadge.style.background = "var(--warning)";
+                rateBadge.style.color = "#000";
+                
+                rateList.innerHTML = dailyRatesData.rows.map((rate, idx) => {
+                    const isClosing = idx === 0;
+                    return `
+                        <div class="rate-item ${isClosing ? 'closing-rate selected' : ''}" data-rate-id="${rate.id}" data-sell-price="${rate.sell_price}" data-rate-hm="${escapeHtml(rate.rate_hm || '')}">
+                            <span class="rate-time">${escapeHtml(rate.rate_hm || '—')}</span>
+                            <span class="rate-sell">بيع: ${formatNumber(rate.sell_price)}</span>
+                            <span class="rate-buy">شراء: ${formatNumber(rate.buy_price)}</span>
+                            ${isClosing ? '<span class="rate-tag">إغلاق</span>' : ''}
+                        </div>
+                    `;
+                }).join('');
+                
+                rateList.querySelectorAll(".rate-item").forEach(item => {
+                    item.addEventListener("click", () => {
+                        rateList.querySelectorAll(".rate-item").forEach(i => i.classList.remove("selected"));
+                        item.classList.add("selected");
+                        selectedRate = {
+                            id: parseInt(item.dataset.rateId) || null,
+                            sell_price: parseFloat(item.dataset.sellPrice),
+                            rate_hm: item.dataset.rateHm
+                        };
+                        rateBadge.textContent = `مختار: ${formatNumber(selectedRate.sell_price)} (${selectedRate.rate_hm})`;
+                        onSelect(selectedRate);
+                    });
+                });
+                
+                onSelect(selectedRate);
+            };
+            
+            renderContent();
+            
+            // دالة لإعادة التحميل عند تغيير العملة/التاريخ
+            wrapper.refresh = renderContent;
+            
             return wrapper;
         }
 
@@ -1159,7 +1252,7 @@
                 return;
             }
 
-            // 🔥 نموذج القيد المحاسبي مع الاقتراحات الذكية
+            // 🔥 نموذج القيد المحاسبي مع محدد السعر
             if (proposal.proposal_type === "journal_entry_form") {
                 const p = payload;
                 const currencyOptions = CURRENCIES.map(c => 
@@ -1168,6 +1261,7 @@
                 
                 let selectedDebit = p.debit_account;
                 let selectedCredit = p.credit_account;
+                let selectedRate = null; // 🔥 السعر المختار
                 
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
@@ -1192,67 +1286,94 @@
                                 <input type="date" class="entry-date" value="${escapeHtml(p.effective_date || new Date().toISOString().slice(0, 10))}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                             </div>
                         </div>
-                        <div>
+                        <div class="rate-selector-container"></div>
+                        <div style="margin-top: 12px;">
                             <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">الوصف:</label>
                             <textarea class="entry-description" rows="2" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit; resize:vertical;">${escapeHtml(p.description || '')}</textarea>
                         </div>
                         <div class="entry-status" style="margin-top: 8px;"></div>
                     </div>
                     <div class="proposal-actions">
-                        <button type="button" class="btn-approve" data-action="save-entry" disabled style="opacity:0.5; cursor:not-allowed;">اختر الحسابين أولاً</button>
+                        <button type="button" class="btn-approve" data-action="save-entry" disabled style="opacity:0.5; cursor:not-allowed;">اختر الحسابين والسعر أولاً</button>
                         <button type="button" class="btn-reject" data-action="cancel-entry">إلغاء</button>
                     </div>
                 `;
                 
                 const debitContainer = card.querySelector(".debit-picker-container");
                 const creditContainer = card.querySelector(".credit-picker-container");
+                const rateContainer = card.querySelector(".rate-selector-container");
                 const saveBtn = card.querySelector('[data-action="save-entry"]');
                 const statusEl = card.querySelector(".entry-status");
+                const currencySelect = card.querySelector(".entry-currency");
+                const dateInput = card.querySelector(".entry-date");
                 
-                // 🔥 إنشاء محدد الحساب المدين مع الاقتراحات الذكية
                 const debitPicker = createAccountPicker(
                     "الحساب المدين (المستلم) 💰",
                     p.debit_account,
                     p.debit_account_name,
-                    (account) => {
-                        selectedDebit = account;
-                        updateSaveButton();
-                    },
-                    p._contextAnalysis?.debit || [] // 🔥 تمرير الاقتراحات الذكية
+                    (account) => { selectedDebit = account; updateSaveButton(); },
+                    p._contextAnalysis?.debit || []
                 );
                 debitContainer.appendChild(debitPicker);
                 
-                // 🔥 إنشاء محدد الحساب الدائن مع الاقتراحات الذكية
                 const creditPicker = createAccountPicker(
                     "الحساب الدائن (المُدفِع) 💸",
                     p.credit_account,
                     p.credit_account_name,
-                    (account) => {
-                        selectedCredit = account;
-                        updateSaveButton();
-                    },
-                    p._contextAnalysis?.credit || [] // 🔥 تمرير الاقتراحات الذكية
+                    (account) => { selectedCredit = account; updateSaveButton(); },
+                    p._contextAnalysis?.credit || []
                 );
                 creditContainer.appendChild(creditPicker);
                 
+                // 🔥 إنشاء محدد السعر
+                let rateSelector = createRateSelector(
+                    currencySelect.value,
+                    dateInput.value,
+                    (rate) => {
+                        selectedRate = rate;
+                        updateSaveButton();
+                    }
+                );
+                rateContainer.appendChild(rateSelector);
+                
+                // 🔥 تحديث محدد السعر عند تغيير العملة أو التاريخ
+                const refreshRateSelector = () => {
+                    rateContainer.innerHTML = '';
+                    rateSelector = createRateSelector(
+                        currencySelect.value,
+                        dateInput.value,
+                        (rate) => {
+                            selectedRate = rate;
+                            updateSaveButton();
+                        }
+                    );
+                    rateContainer.appendChild(rateSelector);
+                };
+                
+                currencySelect.addEventListener("change", refreshRateSelector);
+                dateInput.addEventListener("change", refreshRateSelector);
+                
                 const updateSaveButton = () => {
-                    if (selectedDebit && selectedCredit) {
+                    const errors = [];
+                    if (!selectedDebit) errors.push("الحساب المدين");
+                    if (!selectedCredit) errors.push("الحساب الدائن");
+                    if (!selectedRate) errors.push("سعر الصرف");
+                    
+                    if (errors.length === 0) {
                         saveBtn.disabled = false;
                         saveBtn.style.opacity = "1";
                         saveBtn.style.cursor = "pointer";
                         saveBtn.textContent = "✅ حفظ القيد";
                         saveBtn.dataset.debitId = selectedDebit.id;
                         saveBtn.dataset.creditId = selectedCredit.id;
-                        statusEl.innerHTML = `<div style="color: var(--success); font-size: 12px;">✅ الحسابان جاهزان للحفظ</div>`;
+                        saveBtn.dataset.ratePrice = selectedRate.sell_price;
+                        statusEl.innerHTML = `<div style="color: var(--success); font-size: 12px;">✅ جاهز للحفظ - السعر المستخدم: ${formatNumber(selectedRate.sell_price)} (${selectedRate.rate_hm || 'إغلاق'})</div>`;
                     } else {
                         saveBtn.disabled = true;
                         saveBtn.style.opacity = "0.5";
                         saveBtn.style.cursor = "not-allowed";
-                        saveBtn.textContent = "اختر الحسابين أولاً";
-                        const missing = [];
-                        if (!selectedDebit) missing.push("المدين");
-                        if (!selectedCredit) missing.push("الدائن");
-                        statusEl.innerHTML = `<div style="color: var(--danger); font-size: 12px;">⚠️ يرجى اختيار الحساب ${missing.join(" و ")}</div>`;
+                        saveBtn.textContent = "أكمل البيانات الناقصة";
+                        statusEl.innerHTML = `<div style="color: var(--danger); font-size: 12px;">⚠️ يرجى اختيار: ${errors.join("، ")}</div>`;
                     }
                 };
                 
@@ -1269,7 +1390,8 @@
                             amount: parseFloat(card.querySelector(".entry-amount").value),
                             currency: card.querySelector(".entry-currency").value,
                             entry_date: card.querySelector(".entry-date").value,
-                            description: card.querySelector(".entry-description").value
+                            description: card.querySelector(".entry-description").value,
+                            manual_syp_rate: parseFloat(btn.dataset.ratePrice) // 🔥 إرسال السعر المختار
                         };
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/entries`, {
                             method: "POST",
@@ -1282,7 +1404,7 @@
                         card.innerHTML = `
                             <div class="proposal-status" style="color: var(--success);">
                                 ✅ تم حفظ القيد بنجاح!<br>
-                                <small style="color: var(--dim);">رقم القيد: ${entryId} | التاريخ: ${entryData.entry_date}</small>
+                                <small style="color: var(--dim);">رقم القيد: ${entryId} | التاريخ: ${entryData.entry_date} | السعر المستخدم: ${formatNumber(entryData.manual_syp_rate)}</small>
                             </div>
                         `;
                         state.allAccountsCache = null;
@@ -1418,25 +1540,40 @@
                 card.querySelector('[data-action="show-ledger"]').addEventListener("click", async () => {
                     detailsEl.innerHTML = `
                         <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;">
-                            <div style="margin-bottom: 10px;">
-                                <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">تحويل إلى عملة:</label>
-                                <select class="ledger-currency" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
-                                    ${CURRENCIES.map(c => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('')}
-                                </select>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                                <div>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">💱 العملة المستهدفة:</label>
+                                    <select class="ledger-currency" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
+                                        ${CURRENCIES.map(c => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">📅 طريقة التحويل:</label>
+                                    <select class="ledger-rate-type" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
+                                        <option value="latest">أحدث سعر متاح</option>
+                                        <option value="entry_date">سعر تاريخ القيد</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="ledger-info" style="font-size: 11px; color: var(--dim); margin-bottom: 8px; padding: 6px; background: var(--bg3); border-radius: 4px;">
+                                💡 <strong>أحدث سعر:</strong> جميع القيود تُحوَّل بسعر اليوم | 
+                                <strong>سعر القيد:</strong> كل قيد يُحوَّل بسعر تاريخه
                             </div>
                             <div class="ledger-content">جارٍ جلب دفتر الأستاذ...</div>
                         </div>
                     `;
                     const ledgerContent = detailsEl.querySelector(".ledger-content");
                     const currencySelect = detailsEl.querySelector(".ledger-currency");
+                    const rateTypeSelect = detailsEl.querySelector(".ledger-rate-type");
                     let currentPage = 0;
                     const pageSize = 10;
                     
                     const loadLedger = async (page) => {
                         const currency = currencySelect.value;
+                        const rateType = rateTypeSelect.value;
                         ledgerContent.innerHTML = '<div style="padding: 10px; color: var(--dim);">جارٍ التحميل...</div>';
                         try {
-                            const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts/ledger?code=${encodeURIComponent(payload.code)}&currency=${encodeURIComponent(currency)}&limit=${pageSize}&offset=${page * pageSize}`);
+                            const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts/ledger?code=${encodeURIComponent(payload.code)}&currency=${encodeURIComponent(currency)}&rate_type=${encodeURIComponent(rateType)}&limit=${pageSize}&offset=${page * pageSize}`);
                             const data = await res.json();
                             if (!data.ok) throw new Error(data.error || "فشل جلب البيانات");
                             if (data.rows.length === 0 && page === 0) {
@@ -1491,6 +1628,7 @@
                     };
                     await loadLedger(0);
                     currencySelect.addEventListener("change", () => { currentPage = 0; loadLedger(0); });
+                    rateTypeSelect.addEventListener("change", () => { currentPage = 0; loadLedger(0); });
                 });
                 
                 card.querySelector('[data-action="edit-direct"]').addEventListener("click", () => renderUpdateForm(container, payload));
@@ -1747,17 +1885,17 @@
             scrollToBottom();
         }
 
-                function renderEmptyState() {
+        function renderEmptyState() {
             messagesEl.innerHTML = `
                 <div class="empty-state">
                     <div class="agent-avatar-large"><img src="${AGENT_IMAGE}" alt="الوكيل الذكي" onerror="this.style.display='none';this.parentElement.textContent='AI'"></div>
                     <div class="empty-title">أهلاً بك في الوكيل الذكي</div>
                     <div class="empty-subtitle">مساعدك المحاسبي ونظام الـ ERP مبني على القيد المزدوج</div>
                     <ul class="welcome-list">
+                        <li>اختيار سعر الصرف يدوياً من قائمة أسعار اليوم</li>
                         <li>اقتراحات ذكية للحسابات بناءً على سياق النص</li>
                         <li>نافذة منسدلة ذكية لاختيار الحسابات بالبحث أو النقر</li>
                         <li>عرض الأرصدة والقيود بعملة معينة وتاريخ معين</li>
-                        <li>دفتر الأستاذ لجميع الحسابات</li>
                     </ul>
                     <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong></span></div>
                     <div class="suggestions" style="margin-top:28px">
