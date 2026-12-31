@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوكيل الذكي v17.0 - تصميم المبرمج حمدي إدلبي</title>
+    <title>الوكيل الذكي v17.1 - تصميم المبرمج حمدي إدلبي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -160,7 +160,7 @@
                 <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
                 <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
             </form>
-            <div class="footer-note">الوكيل الذكي v17.0 - تصميم المبرمج حمدي إدلبي</div>
+            <div class="footer-note">الوكيل الذكي v17.1 - تصميم المبرمج حمدي إدلبي</div>
         </div>
     </main>
     <dialog id="settingsDialog">
@@ -319,6 +319,21 @@
 
         function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 
+        // 🔥 دالة fallback محلية: إذا فشل الـ AI، حاول فهم النية برمجياً
+        function localIntentFallback(text) {
+            const t = text.trim().toLowerCase();
+            
+            // قائمة الحسابات (مع دعم الأخطاء الإملائية)
+            if (/(اعرض|عرض|شجرة|دليل).{0,20}(حساب|حساا|حساباا|حسابات|حسااا|حساابات)/.test(t) || 
+                /^حسابات?$/.test(t) || /^حساا+بات$/.test(t) || 
+                t.includes("الحسابات") || t.includes("الحسااابات") || t.includes("الحسبات") ||
+                t.includes("شجرة الحساب")) {
+                return { intent: "list_accounts", missing_fields: [], _local: true };
+            }
+            
+            return null;
+        }
+
         async function handleSend(overrideText = "") {
             const text = (typeof overrideText === "string" && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
             if (!text || state.isGenerating) return;
@@ -349,9 +364,28 @@
                 });
                 
                 const data = await res.json().catch(() => ({}));
-                if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
                 
-                const aiResult = data.data || {};
+                let aiResult = {};
+                
+                // 🔥 Fallback 1: إذا فشل الـ Worker، استخدم الـ fallback المحلي
+                if (!res.ok || !data.ok) {
+                    console.warn("API failed, using local fallback:", data.error);
+                    const localResult = localIntentFallback(text);
+                    if (localResult) {
+                        aiResult = localResult;
+                    } else {
+                        throw new Error(data.error || `HTTP ${res.status}`);
+                    }
+                } else {
+                    aiResult = data.data || {};
+                    
+                    // 🔥 Fallback 2: إذا كان الـ AIResult فارغاً أو بدون intent
+                    if (!aiResult.intent || Object.keys(aiResult).length === 0) {
+                        const localResult = localIntentFallback(text);
+                        if (localResult) aiResult = localResult;
+                    }
+                }
+                
                 let replyText = "تم تحليل الطلب.";
                 let proposal = null;
 
@@ -992,7 +1026,6 @@
                 return;
             }
 
-            // 🔥 عرض رصيد الحساب مع جميع العملات ودفتر الأستاذ
             if (proposal.proposal_type === "account_balance") {
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
@@ -1105,10 +1138,7 @@
                                 <div class="entity-table-wrap" style="max-height: 400px;">
                                     <table class="entity-table">
                                         <thead><tr>
-                                            <th>التاريخ</th>
-                                            <th>الوصف</th>
-                                            <th>المدين</th>
-                                            <th>الدائن</th>
+                                            <th>التاريخ</th><th>الوصف</th><th>المدين</th><th>الدائن</th>
                                             <th style="text-align:left;">المبلغ الأصلي</th>
                                             <th style="text-align:left;">الحركة</th>
                                             <th style="text-align:left;">الرصيد</th>
