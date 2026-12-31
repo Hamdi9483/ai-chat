@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوكيل الذكي v17.1 - تصميم المبرمج حمدي إدلبي</title>
+    <title>الوكيل الذكي v17.2 - تصميم المبرمج حمدي إدلبي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -160,7 +160,7 @@
                 <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا ... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
                 <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
             </form>
-            <div class="footer-note">الوكيل الذكي v17.1 - تصميم المبرمج حمدي إدلبي</div>
+            <div class="footer-note">الوكيل الذكي v17.2 - تصميم المبرمج حمدي إدلبي</div>
         </div>
     </main>
     <dialog id="settingsDialog">
@@ -319,15 +319,12 @@
 
         function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 
-        // 🔥 دالة fallback محلية: إذا فشل الـ AI، حاول فهم النية برمجياً
-
-                // 🔥 دالة fallback محلية قوية: تتعرف على الأنماط الثابتة مباشرة
+        // 🔥 دالة fallback محلية قوية: تتعرف على الأنماط الثابتة مباشرة بدون AI
         function localIntentFallback(text) {
             if (!text || typeof text !== "string") return null;
             const t = text.trim();
             
-            // 🔥 نمط 1: [تحديد]: اخترت الحساب XXX (الرمز: YYY)
-            // هذا النمط ثابت تولّده الواجهة نفسها عند النقر على حساب
+            // نمط 1: [تحديد]: اخترت الحساب XXX (الرمز: YYY)
             const selectMatch = t.match(/\[تحديد\]:\s*(?:اخترت\s+)?(?:الحساب\s+)?(.+?)\s*[\(（](?:الرمز|رمز|code)[:\s]*(\d+)[\)）]/i);
             if (selectMatch) {
                 return {
@@ -394,11 +391,7 @@
             return null;
         }
 
-
-
-
-
-                async function handleSend(overrideText = "") {
+        async function handleSend(overrideText = "") {
             const text = (typeof overrideText === "string" && overrideText.trim()) ? overrideText.trim() : inputEl.value.trim();
             if (!text || state.isGenerating) return;
             if (!state.backendUrl) { openSettings(); return; }
@@ -426,11 +419,9 @@
                 let aiResult = null;
                 
                 if (localResult) {
-                    // إذا تعرفنا على النمط محلياً، نستخدمه مباشرة
                     aiResult = localResult;
                     console.log("✅ Local fallback matched:", localResult.intent);
                 } else {
-                    // وإلا نستدعي الـ AI
                     const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/interpret`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -442,7 +433,6 @@
                     if (res.ok && data.ok && data.data && data.data.intent) {
                         aiResult = data.data;
                     } else {
-                        // Fallback 1: إذا فشل الـ Worker
                         console.warn("API failed, using local fallback:", data.error);
                         const fallback = localIntentFallback(text);
                         if (fallback) {
@@ -450,17 +440,6 @@
                         } else {
                             throw new Error(data.error || `HTTP ${res.status}`);
                         }
-                    }
-                }
-               
-                    
-                    else {
-                    aiResult = data.data || {};
-                    
-                    // 🔥 Fallback 2: إذا كان الـ AIResult فارغاً أو بدون intent
-                    if (!aiResult.intent || Object.keys(aiResult).length === 0) {
-                        const localResult = localIntentFallback(text);
-                        if (localResult) aiResult = localResult;
                     }
                 }
                 
