@@ -1542,13 +1542,13 @@
                         <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;">
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                                 <div>
-                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">💱 العملة المستهدفة:</label>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;"> العملة المستهدفة:</label>
                                     <select class="ledger-currency" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
                                         ${CURRENCIES.map(c => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('')}
                                     </select>
                                 </div>
                                 <div>
-                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">📅 طريقة التحويل:</label>
+                                    <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;"> طريقة التحويل:</label>
                                     <select class="ledger-rate-type" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:4px; font-family:inherit;">
                                         <option value="latest">أحدث سعر متاح</option>
                                         <option value="entry_date">سعر تاريخ القيد</option>
@@ -1765,9 +1765,9 @@
             container.innerHTML = `
                 <div style="margin-bottom: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;">
                     <div style="font-size: 12px; color: var(--dim); margin-bottom: 6px;">
-                        📅 تاريخ التقرير: <strong style="color: var(--text);">${escapeHtml(reportDate)}</strong> | 
-                        💱 العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
-                        📊 عدد الحسابات: <strong style="color: var(--text);">${rows.length}</strong>
+                         تاريخ التقرير: <strong style="color: var(--text);">${escapeHtml(reportDate)}</strong> | 
+                         العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
+                         عدد الحسابات: <strong style="color: var(--text);">${rows.length}</strong>
                     </div>
                 </div>
                 <div class="entity-table-wrap" style="max-height: 500px;">
@@ -1831,9 +1831,9 @@
             container.innerHTML = `
                 <div style="margin-bottom: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;">
                     <div style="font-size: 12px; color: var(--dim); margin-bottom: 6px;">
-                        📅 الفترة: <strong style="color: var(--text);">${isAllDates ? 'جميع التواريخ' : escapeHtml(reportDate)}</strong> | 
-                        💱 العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
-                        📊 عدد القيود: <strong style="color: var(--text);">${rows.length}</strong>
+                         الفترة: <strong style="color: var(--text);">${isAllDates ? 'جميع التواريخ' : escapeHtml(reportDate)}</strong> | 
+                         العملة: <strong style="color: var(--text);">${escapeHtml(targetCurrency)}</strong> | 
+                         عدد القيود: <strong style="color: var(--text);">${rows.length}</strong>
                     </div>
                 </div>
                 <div class="entity-table-wrap" style="max-height: 500px;">
@@ -1899,10 +1899,10 @@
                     </ul>
                     <div class="agent-signature"><img src="${AGENT_IMAGE}" alt="" onerror="this.style.display='none'"><span>تصميم المبرمج <strong>حمدي إدلبي</strong></span></div>
                     <div class="suggestions" style="margin-top:28px">
-                        <button class="suggestion" data-prompt="اعرض الأرصدة بالدولار">📊 الأرصدة بالدولار</button>
-                        <button class="suggestion" data-prompt="اعرض القيود المحاسبية">📋 تقرير القيود</button>
-                        <button class="suggestion" data-prompt="دفعة نقدية تسديد ذمم 1000 دولار">💸 قيد محاسبي</button>
-                        <button class="suggestion" data-prompt="رصيد الحساب 1102">💰 رصيد حساب</button>
+                        <button class="suggestion" data-prompt="اعرض الأرصدة بالدولار"> الأرصدة بالدولار</button>
+                        <button class="suggestion" data-prompt="اعرض القيود المحاسبية"> تقرير القيود</button>
+                        <button class="suggestion" data-prompt="دفعة نقدية تسديد ذمم 1000 دولار"> قيد محاسبي</button>
+                        <button class="suggestion" data-prompt="رصيد الحساب 1102"> رصيد حساب</button>
                     </div>
                 </div>
             `;
