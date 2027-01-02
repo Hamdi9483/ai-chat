@@ -756,27 +756,27 @@
                         const accData = await accRes.json();
                         if (accData.ok && Array.isArray(accData.rows)) {
                             if (accData.rows.length === 0) {
-                                replyText = `⚠️ لم يتم العثور على أي حساب ${searchLabel}.`;
+                                replyText = ` لم يتم العثور على أي حساب ${searchLabel}.`;
                             } else if (accData.rows.length === 1) {
                                 const acc = accData.rows[0];
                                 if (aiResult.intent === "select_account") {
-                                    replyText = `✅ تم العثور على الحساب.`;
+                                    replyText = ` تم العثور على الحساب.`;
                                     proposal = { proposal_type: "account_details", title: `تفاصيل الحساب: ${acc.name}`, payload: { id: acc.id, code: acc.code, name: acc.name, type: acc.type, normal: acc.normal, description: acc.description_ar || "لا يوجد وصف", is_postable: acc.is_postable ? "نعم (فرعي)" : "لا (تجميعي)" } };
                                 } else if (aiResult.intent === "get_account_balance") {
                                     replyText = `جارٍ حساب الرصيد...`;
                                     const balRes = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/accounts/balance?code=${encodeURIComponent(acc.code)}`);
                                     const balData = await balRes.json();
                                     if (balData.ok) {
-                                        replyText = `✅ تم حساب الرصيد.`;
+                                        replyText = ` تم حساب الرصيد.`;
                                         proposal = { proposal_type: "account_balance", title: `رصيد الحساب: ${acc.name}`, payload: { id: acc.id, code: acc.code, name: acc.name, type: acc.type, normal: acc.normal, balance: balData.balance } };
                                     } else {
-                                        replyText = `⚠️ تعذر حساب الرصيد: ${balData.error}`;
+                                        replyText = ` تعذر حساب الرصيد: ${balData.error}`;
                                     }
                                 } else if (aiResult.intent === "update_account") {
                                     replyText = ` جاهز لتعديل الحساب.`;
                                     proposal = { proposal_type: "update_account_form", title: `تعديل الحساب: ${acc.name}`, payload: { id: acc.id, code: acc.code, name: acc.name, type: acc.type, normal: acc.normal, description_ar: acc.description_ar || "" } };
                                 } else if (aiResult.intent === "delete_account") {
-                                    replyText = `⚠️ تأكيد الحذف.`;
+                                    replyText = ` تأكيد الحذف.`;
                                     proposal = { proposal_type: "delete_account_confirm", title: `تأكيد حذف الحساب: ${acc.name}`, payload: { id: acc.id, code: acc.code, name: acc.name } };
                                 }
                             } else {
@@ -994,7 +994,7 @@
                         <div class="rate-empty">جارٍ جلب أسعار ${escapeHtml(currency)} ليوم ${escapeHtml(date)}...</div>
                     </div>
                     <div class="rate-info">
-                        💡 <span>السعر الأصفر = سعر الإغلاق (الافتراضي). يمكنك اختيار سعر آخر من القائمة.</span>
+                         <span>السعر الأصفر = سعر الإغلاق (الافتراضي). يمكنك اختيار سعر آخر من القائمة.</span>
                     </div>
                 `;
                 
@@ -1003,7 +1003,7 @@
                 const rateBadge = wrapper.querySelector("#rate-badge");
                 
                 if (!dailyRatesData || !dailyRatesData.rows || dailyRatesData.rows.length === 0) {
-                    rateList.innerHTML = `<div class="rate-empty">⚠️ لا توجد أسعار متاحة لهذه العملة في هذا التاريخ</div>`;
+                    rateList.innerHTML = `<div class="rate-empty"> لا توجد أسعار متاحة لهذه العملة في هذا التاريخ</div>`;
                     rateBadge.textContent = "غير متاح";
                     rateBadge.style.background = "var(--danger)";
                     rateBadge.style.color = "#fff";
@@ -1111,7 +1111,7 @@
                                 currencySelect.appendChild(opt);
                             }
                             currencySelect.disabled = false;
-                            statusEl.textContent = `✅ تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}`;
+                            statusEl.textContent = ` تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}`;
                         }
                     } catch (err) { statusEl.textContent = ` خطأ: ${err.message}`; }
                 });
@@ -1206,7 +1206,7 @@
                                 currencySelect.appendChild(opt);
                             }
                             currencySelect.disabled = false;
-                            statusEl.textContent = date ? `✅ تم جلب ${data.rows.length} عملة` : `✅ تم جلب ${data.rows.length} عملة.`;
+                            statusEl.textContent = date ? ` تم جلب ${data.rows.length} عملة` : ` تم جلب ${data.rows.length} عملة.`;
                         }
                     } catch (err) { statusEl.textContent = ` خطأ: ${err.message}`; }
                 };
@@ -1363,11 +1363,11 @@
                         saveBtn.disabled = false;
                         saveBtn.style.opacity = "1";
                         saveBtn.style.cursor = "pointer";
-                        saveBtn.textContent = "✅ حفظ القيد";
+                        saveBtn.textContent = " حفظ القيد";
                         saveBtn.dataset.debitId = selectedDebit.id;
                         saveBtn.dataset.creditId = selectedCredit.id;
                         saveBtn.dataset.ratePrice = selectedRate.sell_price;
-                        statusEl.innerHTML = `<div style="color: var(--success); font-size: 12px;">✅ جاهز للحفظ - السعر المستخدم: ${formatNumber(selectedRate.sell_price)} (${selectedRate.rate_hm || 'إغلاق'})</div>`;
+                        statusEl.innerHTML = `<div style="color: var(--success); font-size: 12px;"> جاهز للحفظ - السعر المستخدم: ${formatNumber(selectedRate.sell_price)} (${selectedRate.rate_hm || 'إغلاق'})</div>`;
                     } else {
                         saveBtn.disabled = true;
                         saveBtn.style.opacity = "0.5";
@@ -1403,13 +1403,13 @@
                         const entryId = data.data?.id || "غير متوفر";
                         card.innerHTML = `
                             <div class="proposal-status" style="color: var(--success);">
-                                ✅ تم حفظ القيد بنجاح!<br>
+                                 تم حفظ القيد بنجاح!<br>
                                 <small style="color: var(--dim);">رقم القيد: ${entryId} | التاريخ: ${entryData.entry_date} | السعر المستخدم: ${formatNumber(entryData.manual_syp_rate)}</small>
                             </div>
                         `;
                         state.allAccountsCache = null;
                     } catch (err) {
-                        btn.disabled = false; btn.textContent = "✅ حفظ القيد";
+                        btn.disabled = false; btn.textContent = " حفظ القيد";
                         alert("فشل حفظ القيد: " + err.message);
                     }
                 });
@@ -1556,7 +1556,7 @@
                                 </div>
                             </div>
                             <div class="ledger-info" style="font-size: 11px; color: var(--dim); margin-bottom: 8px; padding: 6px; background: var(--bg3); border-radius: 4px;">
-                                💡 <strong>أحدث سعر:</strong> جميع القيود تُحوَّل بسعر اليوم | 
+                                 <strong>أحدث سعر:</strong> جميع القيود تُحوَّل بسعر اليوم | 
                                 <strong>سعر القيد:</strong> كل قيد يُحوَّل بسعر تاريخه
                             </div>
                             <div class="ledger-content">جارٍ جلب دفتر الأستاذ...</div>
@@ -1703,7 +1703,7 @@
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
                         state.allAccountsCache = null;
-                        card.innerHTML = `<div class="proposal-status" style="color: var(--success);">✅ تم حفظ التعديلات بنجاح.</div>`;
+                        card.innerHTML = `<div class="proposal-status" style="color: var(--success);"> تم حفظ التعديلات بنجاح.</div>`;
                     } catch (err) {
                         btn.disabled = false; btn.textContent = "إعادة المحاولة";
                         alert("فشل الحفظ: " + err.message);
