@@ -189,7 +189,7 @@
             font-size: 10px; color: var(--dim); font-style: italic;
         }
         
-        /* 🔥 تنسيقات جديدة لمحدد السعر */
+        /*  تنسيقات جديدة لمحدد السعر */
         .rate-selector {
             margin-top: 8px; padding: 10px; background: var(--bg);
             border: 1px solid var(--border); border-radius: 6px;
@@ -510,7 +510,7 @@
             return [];
         }
 
-        // 🔥 دالة جديدة: جلب أسعار عملة معينة في تاريخ معين
+        //  دالة جديدة: جلب أسعار عملة معينة في تاريخ معين
         async function fetchDailyRates(currency, date) {
             if (!currency || !date) return null;
             if (currency.toUpperCase() === 'SYP') {
@@ -697,16 +697,16 @@
                 let proposal = null;
 
                 if (aiResult.intent === "show_balances_report") {
-                    replyText = `📊 جاهز لإعداد تقرير الأرصدة.`;
+                    replyText = ` جاهز لإعداد تقرير الأرصدة.`;
                     proposal = { proposal_type: "balance_report_form", title: "تقرير الأرصدة المحولة", payload: { initial_date: aiResult.report_date || state.balanceDate, initial_currency: aiResult.currency_code || state.balanceCurrency } };
                 }
                 else if (aiResult.intent === "show_entries_report") {
-                    replyText = `📋 جاهز لإعداد تقرير القيود.`;
+                    replyText = ` جاهز لإعداد تقرير القيود.`;
                     proposal = { proposal_type: "entries_report_form", title: "تقرير القيود المحولة", payload: { initial_date: aiResult.report_date || state.balanceDate, initial_currency: aiResult.currency_code || state.balanceCurrency } };
                 }
                 else if (aiResult.intent === "list_accounts") {
                     if (aiResult._show_balances || aiResult.currency_code || aiResult.report_date) {
-                        replyText = `📊 جاهز لعرض الحسابات مع الأرصدة.`;
+                        replyText = ` جاهز لعرض الحسابات مع الأرصدة.`;
                         proposal = { proposal_type: "balance_report_form", title: "الحسابات مع الأرصدة", payload: { initial_date: aiResult.report_date || state.balanceDate, initial_currency: aiResult.currency_code || state.balanceCurrency } };
                     } else {
                         replyText = `جارٍ جلب القائمة...`;
@@ -719,7 +719,7 @@
                     }
                 }
                 else if (aiResult.intent === "journal_entry") {
-                    replyText = `📝 جارٍ تجهيز مسودة القيد...`;
+                    replyText = ` جارٍ تجهيز مسودة القيد...`;
                     let debitAccount = null, creditAccount = null;
                     
                     if (aiResult.debit_account_name) {
@@ -773,7 +773,7 @@
                                         replyText = `⚠️ تعذر حساب الرصيد: ${balData.error}`;
                                     }
                                 } else if (aiResult.intent === "update_account") {
-                                    replyText = `📝 جاهز لتعديل الحساب.`;
+                                    replyText = ` جاهز لتعديل الحساب.`;
                                     proposal = { proposal_type: "update_account_form", title: `تعديل الحساب: ${acc.name}`, payload: { id: acc.id, code: acc.code, name: acc.name, type: acc.type, normal: acc.normal, description_ar: acc.description_ar || "" } };
                                 } else if (aiResult.intent === "delete_account") {
                                     replyText = `⚠️ تأكيد الحذف.`;
@@ -831,7 +831,7 @@
             const input = document.createElement("input");
             input.type = "text";
             input.className = "account-picker-input";
-            input.placeholder = initialName ? `🔍 ابحث عن حساب... (مثال: ${initialName})` : "🔍 ابحث عن حساب أو انقر لعرض الكل...";
+            input.placeholder = initialName ? ` ابحث عن حساب... (مثال: ${initialName})` : " ابحث عن حساب أو انقر لعرض الكل...";
             if (initialName && !initialAccount) input.value = initialName;
             inputWrapper.appendChild(input);
             
@@ -845,7 +845,7 @@
                 const suggestionsEl = document.createElement("div");
                 suggestionsEl.className = "smart-suggestions";
                 suggestionsEl.innerHTML = `
-                    <div class="smart-suggestions-title">💡 اقتراحات ذكية بناءً على سياق النص:</div>
+                    <div class="smart-suggestions-title"> اقتراحات ذكية بناءً على سياق النص:</div>
                     ${smartSuggestions.map(sugg => `
                         <div class="smart-suggestion-item" data-account-name="${escapeHtml(sugg.name)}">
                             <span class="sugg-name">${escapeHtml(sugg.name)}</span>
@@ -976,7 +976,7 @@
             return wrapper;
         }
 
-        // 🔥 دالة جديدة: بناء محدد السعر مع قائمة أسعار اليوم
+        //  دالة جديدة: بناء محدد السعر مع قائمة أسعار اليوم
         function createRateSelector(currency, date, onSelect) {
             const wrapper = document.createElement("div");
             wrapper.className = "rate-selector";
@@ -987,7 +987,7 @@
             const renderContent = async () => {
                 wrapper.innerHTML = `
                     <div class="rate-selector-header">
-                        <span class="rate-selector-title">💱 سعر التحويل إلى SYP:</span>
+                        <span class="rate-selector-title"> سعر التحويل إلى SYP:</span>
                         <span class="rate-selector-badge" id="rate-badge">جارٍ التحميل...</span>
                     </div>
                     <div class="rate-list" id="rate-list">
@@ -1069,11 +1069,11 @@
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                     <div class="proposal-body" style="direction: rtl; text-align: right;">
                         <div style="margin-bottom: 10px;">
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير:</label>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;"> تاريخ التقرير:</label>
                             <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || today)}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                         </div>
                         <div style="margin-bottom: 10px;">
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">2️⃣ العملة المستهدفة:</label>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;"> العملة المستهدفة:</label>
                             <select class="report-currency" disabled style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                                 <option value="">اختر التاريخ أولاً...</option>
                             </select>
@@ -1113,7 +1113,7 @@
                             currencySelect.disabled = false;
                             statusEl.textContent = `✅ تم جلب ${data.rows.length} عملة متاحة بتاريخ ${date}`;
                         }
-                    } catch (err) { statusEl.textContent = `❌ خطأ: ${err.message}`; }
+                    } catch (err) { statusEl.textContent = ` خطأ: ${err.message}`; }
                 });
                 
                 currencySelect.addEventListener("change", () => {
@@ -1144,7 +1144,7 @@
                         generateBtn.textContent = "تحديث التقرير";
                         generateBtn.disabled = false;
                     } catch (err) {
-                        resultEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);">❌ خطأ: ${escapeHtml(err.message)}</div>`;
+                        resultEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);"> خطأ: ${escapeHtml(err.message)}</div>`;
                         generateBtn.disabled = false;
                         generateBtn.textContent = "عرض الأرصدة";
                     }
@@ -1162,14 +1162,14 @@
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
                     <div class="proposal-body" style="direction: rtl; text-align: right;">
-                        <p style="margin-bottom: 12px; color: var(--dim); font-size: 12px;">💡 اترك التاريخ فارغاً لعرض <strong>جميع القيود</strong>.</p>
+                        <p style="margin-bottom: 12px; color: var(--dim); font-size: 12px;"> اترك التاريخ فارغاً لعرض <strong>جميع القيود</strong>.</p>
                         <div style="margin-bottom: 10px;">
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">1️⃣ تاريخ التقرير (اختياري):</label>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;"> تاريخ التقرير (اختياري):</label>
                             <input type="date" class="report-date" value="${escapeHtml(payload.initial_date || '')}" style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                             <button type="button" class="clear-date-btn" style="margin-top:6px; padding:4px 10px; background:var(--bg3); border:1px solid var(--border); color:var(--dim); border-radius:4px; cursor:pointer; font-size:11px; font-family:inherit;">🗑️ مسح التاريخ (عرض الكل)</button>
                         </div>
                         <div style="margin-bottom: 10px;">
-                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;">2️⃣ العملة المستهدفة:</label>
+                            <label style="display:block; font-size:12px; color:var(--dim); margin-bottom:4px;"> العملة المستهدفة:</label>
                             <select class="report-currency" disabled style="width:100%; padding:8px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:6px; font-family:inherit;">
                                 <option value="">اختر التاريخ أولاً أو امسح التاريخ...</option>
                             </select>
@@ -1193,7 +1193,7 @@
                     currencySelect.disabled = true;
                     currencySelect.innerHTML = '<option value="">جارٍ جلب العملات...</option>';
                     const fetchDate = date || today;
-                    statusEl.textContent = date ? "جارٍ جلب أسعار الصرف المتاحة..." : "📋 سيتم عرض جميع القيود.";
+                    statusEl.textContent = date ? "جارٍ جلب أسعار الصرف المتاحة..." : " سيتم عرض جميع القيود.";
                     try {
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/currencies/available?date=${encodeURIComponent(fetchDate)}`);
                         const data = await res.json();
@@ -1208,7 +1208,7 @@
                             currencySelect.disabled = false;
                             statusEl.textContent = date ? `✅ تم جلب ${data.rows.length} عملة` : `✅ تم جلب ${data.rows.length} عملة.`;
                         }
-                    } catch (err) { statusEl.textContent = `❌ خطأ: ${err.message}`; }
+                    } catch (err) { statusEl.textContent = ` خطأ: ${err.message}`; }
                 };
                 
                 dateInput.addEventListener("change", () => loadCurrencies(dateInput.value || null));
@@ -1239,7 +1239,7 @@
                         generateBtn.textContent = "تحديث التقرير";
                         generateBtn.disabled = false;
                     } catch (err) {
-                        resultEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);">❌ خطأ: ${escapeHtml(err.message)}</div>`;
+                        resultEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);"> خطأ: ${escapeHtml(err.message)}</div>`;
                         generateBtn.disabled = false;
                         generateBtn.textContent = "عرض القيود";
                     }
@@ -1252,7 +1252,7 @@
                 return;
             }
 
-            // 🔥 نموذج القيد المحاسبي مع محدد السعر
+            //  نموذج القيد المحاسبي مع محدد السعر
             if (proposal.proposal_type === "journal_entry_form") {
                 const p = payload;
                 const currencyOptions = CURRENCIES.map(c => 
@@ -1261,7 +1261,7 @@
                 
                 let selectedDebit = p.debit_account;
                 let selectedCredit = p.credit_account;
-                let selectedRate = null; // 🔥 السعر المختار
+                let selectedRate = null; //  السعر المختار
                 
                 card.innerHTML = `
                     <div class="proposal-title"><span>${escapeHtml(proposal.title)}</span></div>
@@ -1308,7 +1308,7 @@
                 const dateInput = card.querySelector(".entry-date");
                 
                 const debitPicker = createAccountPicker(
-                    "الحساب المدين (المستلم) 💰",
+                    "الحساب المدين (المستلم) ",
                     p.debit_account,
                     p.debit_account_name,
                     (account) => { selectedDebit = account; updateSaveButton(); },
@@ -1317,7 +1317,7 @@
                 debitContainer.appendChild(debitPicker);
                 
                 const creditPicker = createAccountPicker(
-                    "الحساب الدائن (المُدفِع) 💸",
+                    "الحساب الدائن (المُدفِع) ",
                     p.credit_account,
                     p.credit_account_name,
                     (account) => { selectedCredit = account; updateSaveButton(); },
@@ -1325,7 +1325,7 @@
                 );
                 creditContainer.appendChild(creditPicker);
                 
-                // 🔥 إنشاء محدد السعر
+                //  إنشاء محدد السعر
                 let rateSelector = createRateSelector(
                     currencySelect.value,
                     dateInput.value,
@@ -1336,7 +1336,7 @@
                 );
                 rateContainer.appendChild(rateSelector);
                 
-                // 🔥 تحديث محدد السعر عند تغيير العملة أو التاريخ
+                //  تحديث محدد السعر عند تغيير العملة أو التاريخ
                 const refreshRateSelector = () => {
                     rateContainer.innerHTML = '';
                     rateSelector = createRateSelector(
@@ -1373,7 +1373,7 @@
                         saveBtn.style.opacity = "0.5";
                         saveBtn.style.cursor = "not-allowed";
                         saveBtn.textContent = "أكمل البيانات الناقصة";
-                        statusEl.innerHTML = `<div style="color: var(--danger); font-size: 12px;">⚠️ يرجى اختيار: ${errors.join("، ")}</div>`;
+                        statusEl.innerHTML = `<div style="color: var(--danger); font-size: 12px;"> يرجى اختيار: ${errors.join("، ")}</div>`;
                     }
                 };
                 
@@ -1391,7 +1391,7 @@
                             currency: card.querySelector(".entry-currency").value,
                             entry_date: card.querySelector(".entry-date").value,
                             description: card.querySelector(".entry-description").value,
-                            manual_syp_rate: parseFloat(btn.dataset.ratePrice) // 🔥 إرسال السعر المختار
+                            manual_syp_rate: parseFloat(btn.dataset.ratePrice) //  إرسال السعر المختار
                         };
                         const res = await fetch(`${state.backendUrl.replace(/\/+$/, "")}/api/entries`, {
                             method: "POST",
@@ -1473,7 +1473,7 @@
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
                         state.allAccountsCache = null;
-                        card.innerHTML = `<div class="proposal-status" style="color: var(--success);">✅ تم إنشاء الحساب بنجاح!</div>`;
+                        card.innerHTML = `<div class="proposal-status" style="color: var(--success);"> تم إنشاء الحساب بنجاح!</div>`;
                     } catch (err) {
                         btn.disabled = false; btn.textContent = "إعادة المحاولة";
                         alert("فشل الحفظ: " + err.message);
@@ -1495,9 +1495,9 @@
                         <p style="font-size: 22px; font-weight: 800; color: var(--success); margin-top: 12px;">الرصيد: ${formatNumber(payload.balance)}</p>
                     </div>
                     <div class="proposal-actions">
-                        <button type="button" class="btn-secondary-mini" data-action="show-all-currencies">💰 عرض بجميع العملات</button>
-                        <button type="button" class="btn-secondary-mini" data-action="show-ledger">📖 دفتر الأستاذ</button>
-                        <button type="button" class="btn-secondary-mini" data-action="edit-direct">✏️ تعديل الحساب</button>
+                        <button type="button" class="btn-secondary-mini" data-action="show-all-currencies"> عرض بجميع العملات</button>
+                        <button type="button" class="btn-secondary-mini" data-action="show-ledger"> دفتر الأستاذ</button>
+                        <button type="button" class="btn-secondary-mini" data-action="edit-direct"> تعديل الحساب</button>
                     </div>
                     <div class="balance-details" style="margin-top: 12px;"></div>
                 `;
@@ -1515,7 +1515,7 @@
                         }
                         detailsEl.innerHTML = `
                             <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;">
-                                <div style="font-size: 12px; color: var(--dim); margin-bottom: 8px;">💰 الأرصدة بجميع العملات:</div>
+                                <div style="font-size: 12px; color: var(--dim); margin-bottom: 8px;"> الأرصدة بجميع العملات:</div>
                                 <table style="width: 100%; font-size: 13px;">
                                     <thead><tr style="border-bottom: 1px solid var(--border);">
                                         <th style="text-align: right; padding: 6px;">العملة</th>
@@ -1533,7 +1533,7 @@
                             </div>
                         `;
                     } catch (err) {
-                        detailsEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);">❌ خطأ: ${escapeHtml(err.message)}</div>`;
+                        detailsEl.innerHTML = `<div class="proposal-status" style="color: var(--danger);"> خطأ: ${escapeHtml(err.message)}</div>`;
                     }
                 });
                 
